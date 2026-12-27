@@ -29,4 +29,13 @@ jobs:
         run: xcodebuild -scheme KilitKit-Package -destination 'generic/platform=iOS' -skipPackagePluginValidation build CODE_SIGNING_ALLOWED=NO
       - name: Uygulama ve eklentiler (iOS)
         working-directory: Apps/NamazKilidi
-        run: xcodebuild -project NamazKilidi.xcodeproj -scheme NamazKilidi -destination 'generic/platform=iOS' build CODE_SIGNING_ALLOWED=NO
+        run: xcodebuild -project NamazKilidi.xcodeproj -scheme NamazKilidi -destination 'generic/platform=iOS' -skipPackagePluginValidation build CODE_SIGNING_ALLOWED=NO
+      - name: Uygulama (iOS Simulator)
+        working-directory: Apps/NamazKilidi
+        run: xcodebuild -project NamazKilidi.xcodeproj -scheme NamazKilidi -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation build CODE_SIGNING_ALLOWED=NO
+      - name: Xcode projesini sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NamazKilidi-xcodeproj
+          path: Apps/NamazKilidi/NamazKilidi.xcodeproj
