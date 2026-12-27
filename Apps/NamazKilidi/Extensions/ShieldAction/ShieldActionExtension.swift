@@ -37,7 +37,8 @@ final class ShieldActionExtension: ShieldActionDelegate {
             guard state.useEmergencyUnlock(now: Date(), calendar: AppConfig.calendar) else { return .none }
             ShieldController().clear()
             return .close
-        @unknown default:
+        default:
+            // Alt menü düğmeleri gibi yeni eylemler şimdilik kullanılmıyor.
             return .none
         }
     }

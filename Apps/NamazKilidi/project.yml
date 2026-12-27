@@ -42,6 +42,7 @@ targets:
         CFBundleDevelopmentRegion: tr
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
     entitlements:
       path: NamazKilidi/NamazKilidi.entitlements
       properties:
