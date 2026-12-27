@@ -1,0 +1,67 @@
+import Foundation
+
+/// Şu an devrede olan kilit. İzleme eklentisi yazar, kilit ekranı eklentisi okur.
+public struct ActiveLock: Codable, Hashable, Sendable {
+    public let prayer: Prayer
+    public let day: DayKey
+    public let activityName: String
+
+    public init(prayer: Prayer, day: DayKey, activityName: String) {
+        self.prayer = prayer
+        self.day = day
+        self.activityName = activityName
+    }
+}
+
+/// Uygulama ile eklentilerin paylaştığı durum. Her şey App Group deposunda, cihazda kalır.
+public final class KilitState {
+    public let store: KeyValueStore
+
+    public init(store: KeyValueStore) {
+        self.store = store
+    }
+
+    public var settings: LockSettings {
+        get { store.decode(LockSettings.self, forKey: LockSettings.storageKey) ?? LockSettings() }
+        set { store.encode(newValue, forKey: LockSettings.storageKey) }
+    }
+
+    public var log: PrayerLog {
+        get { store.decode(PrayerLog.self, forKey: PrayerLog.storageKey) ?? PrayerLog() }
+        set { store.encode(newValue, forKey: PrayerLog.storageKey) }
+    }
+
+    public var emergencyHistory: [Date] {
+        get { store.decode([Date].self, forKey: EmergencyUnlockPolicy.historyKey) ?? [] }
+        set { store.encode(newValue, forKey: EmergencyUnlockPolicy.historyKey) }
+    }
+
+    public var activeLock: ActiveLock? {
+        get { store.decode(ActiveLock.self, forKey: "kilit.activeLock") }
+        set { store.encode(newValue, forKey: "kilit.activeLock") }
+    }
+
+    public var hasCompletedOnboarding: Bool {
+        get { store.decode(Bool.self, forKey: "kilit.onboarded") ?? false }
+        set { store.encode(newValue, forKey: "kilit.onboarded") }
+    }
+
+    public func markCompleted(_ prayer: Prayer, on day: DayKey) {
+        var current = log
+        current.markCompleted(prayer, on: day)
+        log = current
+    }
+
+    /// Acil açma hakkı varsa kullanır ve `true` döner. 30 günden eski kayıtları temizler.
+    public func useEmergencyUnlock(now: Date, calendar: Calendar) -> Bool {
+        let policy = EmergencyUnlockPolicy.forSettings(settings)
+        var history = emergencyHistory.filter { now.timeIntervalSince($0) < 30 * 24 * 3600 }
+        guard policy.canUnlock(history: history, now: now, calendar: calendar) else {
+            emergencyHistory = history
+            return false
+        }
+        history.append(now)
+        emergencyHistory = history
+        return true
+    }
+}

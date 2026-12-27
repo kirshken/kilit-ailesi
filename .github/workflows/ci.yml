@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core-tests:
+    # Ortak çekirdek (KilitCore) Linux'ta test edilir: ucuz ve hızlı.
+    runs-on: ubuntu-latest
+    container: swift:5.10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testler
+        run: swift test --package-path Packages/KilitKit
+
+  ios-build:
+    # iPhone'a özel kodun (Ekran Süresi, SwiftUI, eklentiler) derlenmesi.
+    # macOS makineleri özel depolarda dakika kotasını hızlı harcar; bu yüzden elle çalıştırılır.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen
+        run: brew install xcodegen && cd Apps/NamazKilidi && xcodegen generate
+      - name: Paket (iOS)
+        working-directory: Packages/KilitKit
+        run: xcodebuild -scheme KilitKit-Package -destination 'generic/platform=iOS' -skipPackagePluginValidation build CODE_SIGNING_ALLOWED=NO
+      - name: Uygulama ve eklentiler (iOS)
+        working-directory: Apps/NamazKilidi
+        run: xcodebuild -project NamazKilidi.xcodeproj -scheme NamazKilidi -destination 'generic/platform=iOS' build CODE_SIGNING_ALLOWED=NO

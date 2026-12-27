@@ -1,0 +1,44 @@
+import Foundation
+import ManagedSettings
+import KilitCore
+import KilitBlocking
+
+/// Kilit ekranındaki düğmeler.
+/// "Kıldım": vakti kılındı olarak işaretler ve kilidi açar.
+/// "Acil durum": günlük hak varsa kilidi açar, yoksa kilit ekranında kalır.
+final class ShieldActionExtension: ShieldActionDelegate {
+    override func handle(action: ShieldAction, for application: ApplicationToken,
+                         completionHandler: @escaping (ShieldActionResponse) -> Void) {
+        completionHandler(respond(to: action))
+    }
+
+    override func handle(action: ShieldAction, for webDomain: WebDomainToken,
+                         completionHandler: @escaping (ShieldActionResponse) -> Void) {
+        completionHandler(respond(to: action))
+    }
+
+    override func handle(action: ShieldAction, for category: ActivityCategoryToken,
+                         completionHandler: @escaping (ShieldActionResponse) -> Void) {
+        completionHandler(respond(to: action))
+    }
+
+    private func respond(to action: ShieldAction) -> ShieldActionResponse {
+        let state = AppConfig.makeState()
+        switch action {
+        case .primaryButtonPressed:
+            if let lock = state.activeLock {
+                state.markCompleted(lock.prayer, on: lock.day)
+            }
+            state.activeLock = nil
+            ShieldController().clear()
+            return .close
+        case .secondaryButtonPressed:
+            // TODO: Uygulamada birkaç saniyelik bekleme ekranı (EmergencyUnlockPolicy.waitSeconds).
+            guard state.useEmergencyUnlock(now: Date(), calendar: AppConfig.calendar) else { return .none }
+            ShieldController().clear()
+            return .close
+        @unknown default:
+            return .none
+        }
+    }
+}
