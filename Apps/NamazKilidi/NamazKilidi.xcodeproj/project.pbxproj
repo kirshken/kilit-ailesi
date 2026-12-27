@@ -1,0 +1,779 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		09660C676C0F8A1C4CAC4C4D /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1936ED71208825D6F906655 /* AppConfig.swift */; };
+		0DB1A7B5F7182AFD13DF6D12 /* KilitShieldAction.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8CC3C4058064A6E814992BB5 /* KilitShieldAction.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0EB3BD5914A5527FD1E942BB /* NamazKilidiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585DB42C9D6E236F8D11C4BE /* NamazKilidiApp.swift */; };
+		1CBA72970FD5FD30C97647FA /* KilitMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4F940CE7E7AD962A9D002CF0 /* KilitMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		261AE750E4B61A6480855983 /* KilitBlocking in Frameworks */ = {isa = PBXBuildFile; productRef = 5F731AD0DD7D9D63F2BFA4DA /* KilitBlocking */; };
+		4130C0576A630CB452ACCF43 /* KilitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3DF1867375B15BA9122253CE /* KilitCore */; };
+		475B119B86F7E8B2129A2119 /* ShieldActionExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90A3C130795614ED4328EFE /* ShieldActionExtension.swift */; };
+		520CDDE1BA3F825815F4526B /* KilitCore in Frameworks */ = {isa = PBXBuildFile; productRef = C6A7F2971A7E55E2E9A25538 /* KilitCore */; };
+		6515C2F27A0DB10B507CB38F /* KilitBlocking in Frameworks */ = {isa = PBXBuildFile; productRef = B350F18DEFAF543225A44790 /* KilitBlocking */; };
+		66B17411C36559C3810C4E90 /* MonitorExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52F395D7676363EE0B9A2DBA /* MonitorExtension.swift */; };
+		9BF3BB9D49C1B7281DA70F77 /* KilitDesign in Frameworks */ = {isa = PBXBuildFile; productRef = D2F4FAF560716F548F8AC8A8 /* KilitDesign */; };
+		9D015E88E1608235F964D1CE /* KilitBlocking in Frameworks */ = {isa = PBXBuildFile; productRef = 961B334A5C2111037A17261B /* KilitBlocking */; };
+		9F98B2B6A5F9A08C587C83CD /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D3C1D498712C177D59EFEF5 /* HomeView.swift */; };
+		A2C646E14B0B5B7A077CCE9E /* KilitShield.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 83FBEAE92076D5821C4DFA8D /* KilitShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C6250BC5A9BFDDD25175F338 /* DemoPrayerTimes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9588CA059FEC34B231AF1CCB /* DemoPrayerTimes.swift */; };
+		CAF4A02F5851344A6A6C3DF1 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1936ED71208825D6F906655 /* AppConfig.swift */; };
+		D1A76225C206387059D39DBC /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1936ED71208825D6F906655 /* AppConfig.swift */; };
+		D1E3816BDE4CB894CD626944 /* KilitCore in Frameworks */ = {isa = PBXBuildFile; productRef = D10E7468CC1A45692666D8B9 /* KilitCore */; };
+		E416C35F51AD0E95EE7EE542 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E86329BF251915081C2ABA /* OnboardingView.swift */; };
+		E63331B8CE5DEA5BB4406DF2 /* ShieldConfigurationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC05EFD14EBF12220E65D4A9 /* ShieldConfigurationExtension.swift */; };
+		ED01C0BE3AA273DFBF85C06F /* KilitCore in Frameworks */ = {isa = PBXBuildFile; productRef = BF76C1F418511421A4CAB852 /* KilitCore */; };
+		F722F6EC78D4264D223C5093 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1936ED71208825D6F906655 /* AppConfig.swift */; };
+		FEFF9E5BB5B487CC3E2765E3 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF19F0BED10F5872367F7E7 /* AppModel.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		01FB8EE823AF17D643D5C304 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3A2D0CD442A40EC474275B1D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E28909C30F8EF8CBD1453104;
+			remoteInfo = KilitMonitor;
+		};
+		956CD3233CA5DE55FBE4DC34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3A2D0CD442A40EC474275B1D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D8977A569386ED39ED70936D;
+			remoteInfo = KilitShieldAction;
+		};
+		A3D3521F134A6901709B8404 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3A2D0CD442A40EC474275B1D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 93893D9A31FAAECF1C5F9ED1;
+			remoteInfo = KilitShield;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		2FAD85E709C3ED71F910C8B7 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				1CBA72970FD5FD30C97647FA /* KilitMonitor.appex in Embed Foundation Extensions */,
+				A2C646E14B0B5B7A077CCE9E /* KilitShield.appex in Embed Foundation Extensions */,
+				0DB1A7B5F7182AFD13DF6D12 /* KilitShieldAction.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0FF19F0BED10F5872367F7E7 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		3854B1414A54CCE8C9118A9F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3D3C1D498712C177D59EFEF5 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		4F940CE7E7AD962A9D002CF0 /* KilitMonitor.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KilitMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		52F395D7676363EE0B9A2DBA /* MonitorExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorExtension.swift; sourceTree = "<group>"; };
+		585DB42C9D6E236F8D11C4BE /* NamazKilidiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NamazKilidiApp.swift; sourceTree = "<group>"; };
+		61F703C8DBD6D6C548448D7F /* NamazKilidi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NamazKilidi.entitlements; sourceTree = "<group>"; };
+		62F471EC6BC368B61C857A21 /* Monitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Monitor.entitlements; sourceTree = "<group>"; };
+		66CADF4A9BCBBA708EB171FE /* Shield.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Shield.entitlements; sourceTree = "<group>"; };
+		83FBEAE92076D5821C4DFA8D /* KilitShield.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KilitShield.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8CC3C4058064A6E814992BB5 /* KilitShieldAction.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KilitShieldAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		9588CA059FEC34B231AF1CCB /* DemoPrayerTimes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPrayerTimes.swift; sourceTree = "<group>"; };
+		9698D1A681DD2D04C7F800C8 /* ShieldAction.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShieldAction.entitlements; sourceTree = "<group>"; };
+		9A24DA1E8CC0B65B2B281ED8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A90A3C130795614ED4328EFE /* ShieldActionExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldActionExtension.swift; sourceTree = "<group>"; };
+		B2E86329BF251915081C2ABA /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		C1936ED71208825D6F906655 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		D2F5B3E4D06AEB192B407AE2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		DE60065885BD2B2F9363B484 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		EAD0611AE6AE19A57B50EC03 /* NamazKilidi.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NamazKilidi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F3047B55611131671B0266C7 /* KilitKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = KilitKit; path = ../../Packages/KilitKit; sourceTree = SOURCE_ROOT; };
+		FC05EFD14EBF12220E65D4A9 /* ShieldConfigurationExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldConfigurationExtension.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		238057638D8523B35098F566 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ED01C0BE3AA273DFBF85C06F /* KilitCore in Frameworks */,
+				261AE750E4B61A6480855983 /* KilitBlocking in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		337100AF419407E5DF91A788 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D1E3816BDE4CB894CD626944 /* KilitCore in Frameworks */,
+				9D015E88E1608235F964D1CE /* KilitBlocking in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		73E13305E597417F8865B3AA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				520CDDE1BA3F825815F4526B /* KilitCore in Frameworks */,
+				6515C2F27A0DB10B507CB38F /* KilitBlocking in Frameworks */,
+				9BF3BB9D49C1B7281DA70F77 /* KilitDesign in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		910FAC90687F89DB4181AEDD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4130C0576A630CB452ACCF43 /* KilitCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		14AF228427E6E52558380B3F /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				F3047B55611131671B0266C7 /* KilitKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		17D52AAADB5E79AF3D72BBBD /* Shield */ = {
+			isa = PBXGroup;
+			children = (
+				D2F5B3E4D06AEB192B407AE2 /* Info.plist */,
+				66CADF4A9BCBBA708EB171FE /* Shield.entitlements */,
+				FC05EFD14EBF12220E65D4A9 /* ShieldConfigurationExtension.swift */,
+			);
+			path = Shield;
+			sourceTree = "<group>";
+		};
+		3D3A4B7FA8788B1C346AA8F2 /* NamazKilidi */ = {
+			isa = PBXGroup;
+			children = (
+				0FF19F0BED10F5872367F7E7 /* AppModel.swift */,
+				9588CA059FEC34B231AF1CCB /* DemoPrayerTimes.swift */,
+				3D3C1D498712C177D59EFEF5 /* HomeView.swift */,
+				3854B1414A54CCE8C9118A9F /* Info.plist */,
+				61F703C8DBD6D6C548448D7F /* NamazKilidi.entitlements */,
+				585DB42C9D6E236F8D11C4BE /* NamazKilidiApp.swift */,
+				B2E86329BF251915081C2ABA /* OnboardingView.swift */,
+			);
+			path = NamazKilidi;
+			sourceTree = "<group>";
+		};
+		4755BFAC4997BF004830EF0C /* Monitor */ = {
+			isa = PBXGroup;
+			children = (
+				DE60065885BD2B2F9363B484 /* Info.plist */,
+				62F471EC6BC368B61C857A21 /* Monitor.entitlements */,
+				52F395D7676363EE0B9A2DBA /* MonitorExtension.swift */,
+			);
+			path = Monitor;
+			sourceTree = "<group>";
+		};
+		9C35097F3812C2A4A4841603 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4F940CE7E7AD962A9D002CF0 /* KilitMonitor.appex */,
+				83FBEAE92076D5821C4DFA8D /* KilitShield.appex */,
+				8CC3C4058064A6E814992BB5 /* KilitShieldAction.appex */,
+				EAD0611AE6AE19A57B50EC03 /* NamazKilidi.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B692CB7DA8D99E18511BB3DB = {
+			isa = PBXGroup;
+			children = (
+				FBC638B3E8CC71FC68E19581 /* Extensions */,
+				3D3A4B7FA8788B1C346AA8F2 /* NamazKilidi */,
+				14AF228427E6E52558380B3F /* Packages */,
+				FE288477A63AC0ECE5D6A8F0 /* Shared */,
+				9C35097F3812C2A4A4841603 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C369DC9EDBE02A9C91418D83 /* ShieldAction */ = {
+			isa = PBXGroup;
+			children = (
+				9A24DA1E8CC0B65B2B281ED8 /* Info.plist */,
+				9698D1A681DD2D04C7F800C8 /* ShieldAction.entitlements */,
+				A90A3C130795614ED4328EFE /* ShieldActionExtension.swift */,
+			);
+			path = ShieldAction;
+			sourceTree = "<group>";
+		};
+		FBC638B3E8CC71FC68E19581 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				4755BFAC4997BF004830EF0C /* Monitor */,
+				17D52AAADB5E79AF3D72BBBD /* Shield */,
+				C369DC9EDBE02A9C91418D83 /* ShieldAction */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		FE288477A63AC0ECE5D6A8F0 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				C1936ED71208825D6F906655 /* AppConfig.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		93893D9A31FAAECF1C5F9ED1 /* KilitShield */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5BB2DF79B73A7AE2CF801B58 /* Build configuration list for PBXNativeTarget "KilitShield" */;
+			buildPhases = (
+				650D93EDA17672EECC472A4C /* Sources */,
+				910FAC90687F89DB4181AEDD /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KilitShield;
+			packageProductDependencies = (
+				3DF1867375B15BA9122253CE /* KilitCore */,
+			);
+			productName = KilitShield;
+			productReference = 83FBEAE92076D5821C4DFA8D /* KilitShield.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		D8977A569386ED39ED70936D /* KilitShieldAction */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1C93BF4E510BF3267B7F1706 /* Build configuration list for PBXNativeTarget "KilitShieldAction" */;
+			buildPhases = (
+				518AA9A5137182BC69673E1E /* Sources */,
+				337100AF419407E5DF91A788 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KilitShieldAction;
+			packageProductDependencies = (
+				D10E7468CC1A45692666D8B9 /* KilitCore */,
+				961B334A5C2111037A17261B /* KilitBlocking */,
+			);
+			productName = KilitShieldAction;
+			productReference = 8CC3C4058064A6E814992BB5 /* KilitShieldAction.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		E28909C30F8EF8CBD1453104 /* KilitMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DCBC89E04F7D7F92C5CED5FC /* Build configuration list for PBXNativeTarget "KilitMonitor" */;
+			buildPhases = (
+				F8E40A1EDC97CEA34F253A44 /* Sources */,
+				238057638D8523B35098F566 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KilitMonitor;
+			packageProductDependencies = (
+				BF76C1F418511421A4CAB852 /* KilitCore */,
+				5F731AD0DD7D9D63F2BFA4DA /* KilitBlocking */,
+			);
+			productName = KilitMonitor;
+			productReference = 4F940CE7E7AD962A9D002CF0 /* KilitMonitor.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		F3A3C2758EB790A49FA29EEB /* NamazKilidi */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FAA83E59CBD8144CC5EB3284 /* Build configuration list for PBXNativeTarget "NamazKilidi" */;
+			buildPhases = (
+				ACF32BA536AE443B5A62146C /* Sources */,
+				73E13305E597417F8865B3AA /* Frameworks */,
+				2FAD85E709C3ED71F910C8B7 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3ECDCCF60F71BECAECBE83AD /* PBXTargetDependency */,
+				335F65E86BD8D1E3645AB322 /* PBXTargetDependency */,
+				118B6D5A0F3C9F796536DAED /* PBXTargetDependency */,
+			);
+			name = NamazKilidi;
+			packageProductDependencies = (
+				C6A7F2971A7E55E2E9A25538 /* KilitCore */,
+				B350F18DEFAF543225A44790 /* KilitBlocking */,
+				D2F4FAF560716F548F8AC8A8 /* KilitDesign */,
+			);
+			productName = NamazKilidi;
+			productReference = EAD0611AE6AE19A57B50EC03 /* NamazKilidi.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3A2D0CD442A40EC474275B1D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					93893D9A31FAAECF1C5F9ED1 = {
+						DevelopmentTeam = "";
+					};
+					D8977A569386ED39ED70936D = {
+						DevelopmentTeam = "";
+					};
+					E28909C30F8EF8CBD1453104 = {
+						DevelopmentTeam = "";
+					};
+					F3A3C2758EB790A49FA29EEB = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = 345A5CF2CBF8F5EAF62F7B75 /* Build configuration list for PBXProject "NamazKilidi" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B692CB7DA8D99E18511BB3DB;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F364B263866E448CDD77C12A /* XCLocalSwiftPackageReference "../../Packages/KilitKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 9C35097F3812C2A4A4841603 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F3A3C2758EB790A49FA29EEB /* NamazKilidi */,
+				E28909C30F8EF8CBD1453104 /* KilitMonitor */,
+				93893D9A31FAAECF1C5F9ED1 /* KilitShield */,
+				D8977A569386ED39ED70936D /* KilitShieldAction */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		518AA9A5137182BC69673E1E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CAF4A02F5851344A6A6C3DF1 /* AppConfig.swift in Sources */,
+				475B119B86F7E8B2129A2119 /* ShieldActionExtension.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		650D93EDA17672EECC472A4C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				09660C676C0F8A1C4CAC4C4D /* AppConfig.swift in Sources */,
+				E63331B8CE5DEA5BB4406DF2 /* ShieldConfigurationExtension.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ACF32BA536AE443B5A62146C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D1A76225C206387059D39DBC /* AppConfig.swift in Sources */,
+				FEFF9E5BB5B487CC3E2765E3 /* AppModel.swift in Sources */,
+				C6250BC5A9BFDDD25175F338 /* DemoPrayerTimes.swift in Sources */,
+				9F98B2B6A5F9A08C587C83CD /* HomeView.swift in Sources */,
+				0EB3BD5914A5527FD1E942BB /* NamazKilidiApp.swift in Sources */,
+				E416C35F51AD0E95EE7EE542 /* OnboardingView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F8E40A1EDC97CEA34F253A44 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F722F6EC78D4264D223C5093 /* AppConfig.swift in Sources */,
+				66B17411C36559C3810C4E90 /* MonitorExtension.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		118B6D5A0F3C9F796536DAED /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D8977A569386ED39ED70936D /* KilitShieldAction */;
+			targetProxy = 956CD3233CA5DE55FBE4DC34 /* PBXContainerItemProxy */;
+		};
+		335F65E86BD8D1E3645AB322 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 93893D9A31FAAECF1C5F9ED1 /* KilitShield */;
+			targetProxy = A3D3521F134A6901709B8404 /* PBXContainerItemProxy */;
+		};
+		3ECDCCF60F71BECAECBE83AD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E28909C30F8EF8CBD1453104 /* KilitMonitor */;
+			targetProxy = 01FB8EE823AF17D643D5C304 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0F04547B8C4455A80D194641 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Extensions/Monitor/Monitor.entitlements;
+				INFOPLIST_FILE = Extensions/Monitor/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ornek.namazkilidi.monitor;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		3C6850EECCACFAC8D19AC24C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		3F4D6C42D0C89203ABF8AA67 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = NamazKilidi/NamazKilidi.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = NamazKilidi/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ornek.namazkilidi;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4CCD778EB00740941DB90535 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Extensions/Shield/Shield.entitlements;
+				INFOPLIST_FILE = Extensions/Shield/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ornek.namazkilidi.shield;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		740B7D646BE821E9E1651A13 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Extensions/ShieldAction/ShieldAction.entitlements;
+				INFOPLIST_FILE = Extensions/ShieldAction/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ornek.namazkilidi.shieldaction;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A3C78D93460BF37DB74F13A2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Extensions/Monitor/Monitor.entitlements;
+				INFOPLIST_FILE = Extensions/Monitor/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ornek.namazkilidi.monitor;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B68025D83CFD1F3D290424B3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Extensions/ShieldAction/ShieldAction.entitlements;
+				INFOPLIST_FILE = Extensions/ShieldAction/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ornek.namazkilidi.shieldaction;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C10E94618D789C3A6AC6C52A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Extensions/Shield/Shield.entitlements;
+				INFOPLIST_FILE = Extensions/Shield/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ornek.namazkilidi.shield;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C625013A8AE789BB5639DF9B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		CAF88D3E1EAB8C58481B8BFC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = NamazKilidi/NamazKilidi.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = NamazKilidi/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ornek.namazkilidi;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1C93BF4E510BF3267B7F1706 /* Build configuration list for PBXNativeTarget "KilitShieldAction" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				740B7D646BE821E9E1651A13 /* Debug */,
+				B68025D83CFD1F3D290424B3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		345A5CF2CBF8F5EAF62F7B75 /* Build configuration list for PBXProject "NamazKilidi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C625013A8AE789BB5639DF9B /* Debug */,
+				3C6850EECCACFAC8D19AC24C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5BB2DF79B73A7AE2CF801B58 /* Build configuration list for PBXNativeTarget "KilitShield" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4CCD778EB00740941DB90535 /* Debug */,
+				C10E94618D789C3A6AC6C52A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DCBC89E04F7D7F92C5CED5FC /* Build configuration list for PBXNativeTarget "KilitMonitor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0F04547B8C4455A80D194641 /* Debug */,
+				A3C78D93460BF37DB74F13A2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FAA83E59CBD8144CC5EB3284 /* Build configuration list for PBXNativeTarget "NamazKilidi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3F4D6C42D0C89203ABF8AA67 /* Debug */,
+				CAF88D3E1EAB8C58481B8BFC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		F364B263866E448CDD77C12A /* XCLocalSwiftPackageReference "../../Packages/KilitKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Packages/KilitKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		3DF1867375B15BA9122253CE /* KilitCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KilitCore;
+		};
+		5F731AD0DD7D9D63F2BFA4DA /* KilitBlocking */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KilitBlocking;
+		};
+		961B334A5C2111037A17261B /* KilitBlocking */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KilitBlocking;
+		};
+		B350F18DEFAF543225A44790 /* KilitBlocking */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KilitBlocking;
+		};
+		BF76C1F418511421A4CAB852 /* KilitCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KilitCore;
+		};
+		C6A7F2971A7E55E2E9A25538 /* KilitCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KilitCore;
+		};
+		D10E7468CC1A45692666D8B9 /* KilitCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KilitCore;
+		};
+		D2F4FAF560716F548F8AC8A8 /* KilitDesign */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KilitDesign;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 3A2D0CD442A40EC474275B1D /* Project object */;
+}
