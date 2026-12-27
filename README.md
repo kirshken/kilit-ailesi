@@ -28,18 +28,15 @@ Tüm veriler (seçilen uygulamalar, namaz geçmişi, ayarlar) App Group içinde,
 
 ## Mac'te çalıştırma
 
-```bash
-brew install xcodegen
-cd Apps/NamazKilidi
-xcodegen generate
-open NamazKilidi.xcodeproj
-```
+Proje dosyası depoda hazır; kurulum komutu gerekmez.
 
-Sonra Xcode'da:
+1. Depoyu indirin (GitHub'da **Code > Download ZIP** ya da `git clone`).
+2. `Apps/NamazKilidi/NamazKilidi.xcodeproj` dosyasını çift tıklayıp Xcode'da açın.
+3. Üstten bir iPhone simülatörü seçip Çalıştır (▶) düğmesine basın.
 
-1. `project.yml` içindeki `com.ornek.namazkilidi` kimliklerini ve `group.com.ornek.namazkilidi` App Group'unu kendi kimliğinizle değiştirin; aynı App Group'u `Shared/AppConfig.swift` içinde de güncelleyin.
-2. `DEVELOPMENT_TEAM` alanına Apple ekip kimliğinizi yazın.
-3. Gerçek bir iPhone'da çalıştırın. Ekran Süresi simülatörde tam çalışmaz. Geliştirme sırasında Family Controls izni otomatik vardır.
+Gerçek iPhone'da denemek için: Xcode'da her hedefin **Signing & Capabilities** sekmesinde ekibinizi seçin ve `com.ornek...` kimliklerini kendi kimliğinizle değiştirin. Ekran Süresi kilidi simülatörde çalışmaz; yalnızca gerçek iPhone'da denenebilir.
+
+`project.yml` değişirse proje dosyası yeniden üretilmeli: `brew install xcodegen && cd Apps/NamazKilidi && xcodegen generate`. GitHub Actions'taki elle başlatılan iPhone derlemesi bunu kendisi yapar ve dala ekler.
 
 ## Yayın öncesi zorunlu adımlar
 
