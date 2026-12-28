@@ -34,7 +34,7 @@ Proje dosyası depoda hazır; kurulum komutu gerekmez.
 2. `Apps/NamazKilidi/NamazKilidi.xcodeproj` dosyasını çift tıklayıp Xcode'da açın.
 3. Üstten bir iPhone simülatörü seçip Çalıştır (▶) düğmesine basın.
 
-Gerçek iPhone'da denemek için: Xcode'da her hedefin **Signing & Capabilities** sekmesinde ekibinizi seçin ve `com.ornek...` kimliklerini kendi kimliğinizle değiştirin. Ekran Süresi kilidi simülatörde çalışmaz; yalnızca gerçek iPhone'da denenebilir.
+Gerçek iPhone'da denemek için: Xcode'da dört hedefin (NamazKilidi, KilitMonitor, KilitShield, KilitShieldAction) **Signing & Capabilities** sekmesinde ekibinizi seçin. Kimlikler `com.saglam.namazkilidi` ile başlar. Ekran Süresi kilidi simülatörde çalışmaz; yalnızca gerçek iPhone'da denenebilir.
 
 `project.yml` değişirse proje dosyası yeniden üretilmeli: `brew install xcodegen && cd Apps/NamazKilidi && xcodegen generate`. GitHub Actions'taki elle başlatılan iPhone derlemesi bunu kendisi yapar ve dala ekler.
 

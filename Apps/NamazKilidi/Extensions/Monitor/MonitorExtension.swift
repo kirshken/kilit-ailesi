@@ -27,5 +27,17 @@ final class MonitorExtension: DeviceActivityMonitor {
             state.activeLock = nil
         }
         ShieldController().clear()
+        planAhead(state: state)
+    }
+
+    /// Uygulama uzun süre açılmasa da kilitler sürsün: vakitleri tazeler ve
+    /// önümüzdeki pencereleri yeniden kaydeder. Hesap hafiftir, internet gerekmez.
+    private func planAhead(state: KilitState) {
+        guard state.hasCompletedOnboarding else { return }
+        let calendar = AppConfig.calendar
+        let now = Date()
+        let times = PrayerTimeUpdater(state: state).update(today: DayKey(now, calendar: calendar), calendar: calendar)
+        let windows = LockPlanner().windows(from: times, settings: state.settings, now: now)
+        try? LockScheduler().schedule(windows, calendar: calendar)
     }
 }

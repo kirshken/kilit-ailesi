@@ -4,7 +4,7 @@ import KilitCore
 /// Uygulama ve eklentilerin ortak ayarları.
 /// Yayından önce kendi Apple ekip kimliğinize göre değiştirin (README'ye bakın).
 enum AppConfig {
-    static let appGroup = "group.com.ornek.namazkilidi"
+    static let appGroup = "group.com.saglam.namazkilidi"
 
     static func makeState() -> KilitState {
         let store: KeyValueStore = UserDefaultsStore(suiteName: appGroup) ?? UserDefaultsStore(defaults: .standard)

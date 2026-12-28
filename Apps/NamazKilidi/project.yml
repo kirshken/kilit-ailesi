@@ -34,7 +34,7 @@ targets:
       - target: KilitShieldAction
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ornek.namazkilidi
+        PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi
     info:
       path: NamazKilidi/Info.plist
       properties:
@@ -43,11 +43,12 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
+        NSLocationWhenInUseUsageDescription: Namaz vakitlerini bulunduğunuz yere göre hesaplamak için. Konumunuz telefonda kalır, hiçbir yere gönderilmez.
     entitlements:
       path: NamazKilidi/NamazKilidi.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.com.ornek.namazkilidi]
+        com.apple.security.application-groups: [group.com.saglam.namazkilidi]
 
   KilitMonitor:
     type: app-extension
@@ -62,7 +63,7 @@ targets:
         product: KilitBlocking
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ornek.namazkilidi.monitor
+        PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi.monitor
     info:
       path: Extensions/Monitor/Info.plist
       properties:
@@ -74,7 +75,7 @@ targets:
       path: Extensions/Monitor/Monitor.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.com.ornek.namazkilidi]
+        com.apple.security.application-groups: [group.com.saglam.namazkilidi]
 
   KilitShield:
     type: app-extension
@@ -87,7 +88,7 @@ targets:
         product: KilitCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ornek.namazkilidi.shield
+        PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi.shield
     info:
       path: Extensions/Shield/Info.plist
       properties:
@@ -99,7 +100,7 @@ targets:
       path: Extensions/Shield/Shield.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.com.ornek.namazkilidi]
+        com.apple.security.application-groups: [group.com.saglam.namazkilidi]
 
   KilitShieldAction:
     type: app-extension
@@ -114,7 +115,7 @@ targets:
         product: KilitBlocking
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ornek.namazkilidi.shieldaction
+        PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi.shieldaction
     info:
       path: Extensions/ShieldAction/Info.plist
       properties:
@@ -126,4 +127,4 @@ targets:
       path: Extensions/ShieldAction/ShieldAction.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.com.ornek.namazkilidi]
+        com.apple.security.application-groups: [group.com.saglam.namazkilidi]

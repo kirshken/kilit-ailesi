@@ -41,6 +41,16 @@ public final class KilitState {
         set { store.encode(newValue, forKey: "kilit.activeLock") }
     }
 
+    /// Vakitlerin hesaplandığı yer. Seçilmediyse İstanbul.
+    public var location: PrayerLocation {
+        get { store.decode(PrayerLocation.self, forKey: PrayerLocation.storageKey) ?? .fallback }
+        set { store.encode(newValue, forKey: PrayerLocation.storageKey) }
+    }
+
+    public var hasChosenLocation: Bool {
+        store.decode(PrayerLocation.self, forKey: PrayerLocation.storageKey) != nil
+    }
+
     public var hasCompletedOnboarding: Bool {
         get { store.decode(Bool.self, forKey: "kilit.onboarded") ?? false }
         set { store.encode(newValue, forKey: "kilit.onboarded") }

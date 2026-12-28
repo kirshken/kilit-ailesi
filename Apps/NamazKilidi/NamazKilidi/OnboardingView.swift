@@ -2,54 +2,64 @@ import SwiftUI
 import FamilyControls
 import KilitDesign
 
-/// 4 adımlı karşılama: tanıtım, Ekran Süresi izni, uygulama seçimi, hazır.
-/// Kural: her ekranda tek ana düğme, ilk açılıştan sonra 60 saniyede kilit kurulu.
+/// Karşılama: tanıtım, şehir, kilit anlatımı (atlanabilir), uygulama seçimi, hazır.
+/// Kural: her ekranda tek ana düğme. Kilit kurulumu atlanırsa Ayarlar'dan sonra yapılır.
 struct OnboardingView: View {
     @EnvironmentObject private var model: AppModel
-    @State private var step = 0
+    @State private var step = Step.welcome
     @State private var showPicker = false
+    @State private var showLocations = false
+    @StateObject private var finder = LocationFinder()
+
+    enum Step { case welcome, city, lock, apps, done }
 
     var body: some View {
         Group {
             switch step {
-            case 0:
+            case .welcome:
                 OnboardingPage(
                     systemImage: "moon.stars.fill",
                     title: "Vakit girince telefon beklesin",
-                    message: "Namaz vakti girdiğinde seçtiğiniz uygulamalar kilitlenir. \"Kıldım\" deyince açılır.",
+                    message: "Namaz vakitlerini Diyanet'in yöntemiyle gösterir, isterseniz vakit girince seçtiğiniz uygulamaları kilitler.",
                     buttonTitle: "Başlayalım"
-                ) { step = 1 }
-            case 1:
-                OnboardingPage(
-                    systemImage: "hourglass",
-                    title: "Ekran Süresi izni",
-                    message: "Kilit için Apple'ın Ekran Süresi iznine ihtiyaç var. Hangi uygulamaları kullandığınızı göremeyiz; her şey telefonunuzda kalır.",
-                    buttonTitle: "İzin ver"
-                ) {
-                    Task {
-                        await model.requestAuthorization()
-                        step = 2
-                    }
-                }
-            case 2:
+                ) { step = .city }
+            case .city:
+                cityStep
+            case .lock:
+                LockExplainerView(
+                    maxLockMinutes: model.settings.maxLockMinutes,
+                    primaryTitle: "Kilidi kur",
+                    primaryAction: {
+                        Task {
+                            let ok = await model.requestAuthorization()
+                            step = ok ? .apps : .done
+                        }
+                    },
+                    secondaryTitle: "Şimdilik geç",
+                    secondaryAction: { step = .done }
+                )
+            case .apps:
                 OnboardingPage(
                     systemImage: "apps.iphone",
                     title: "Hangi uygulamalar kilitlensin?",
-                    message: "Genelde sosyal medya ve oyunlar seçilir. Acil durumlar için Telefon, Mesajlar ve Haritalar'ı seçmemenizi öneririz.",
+                    message: "Genelde sosyal medya ve oyunlar seçilir. Telefon, Mesajlar ve Haritalar'ı seçmemenizi öneririz.",
                     buttonTitle: model.hasSelection ? "Devam" : "Uygulamaları seç"
                 ) {
-                    if model.hasSelection { step = 3 } else { showPicker = true }
+                    if model.hasSelection { step = .done } else { showPicker = true }
                 }
                 .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
-            default:
+            case .done:
                 OnboardingPage(
                     systemImage: "checkmark.circle.fill",
                     title: "Hazır",
-                    message: "Bir sonraki vakitte kilit devreye girecek. Ayarlardan vakitleri ve süreyi değiştirebilirsiniz.",
+                    message: model.isLockReady
+                        ? "Bir sonraki vakitte kilit devreye girecek. Vakitleri ve süreyi Ayarlar'dan değiştirebilirsiniz."
+                        : "Vakitler hazır. Kilidi istediğiniz zaman Ayarlar'dan kurabilirsiniz.",
                     buttonTitle: "Bitir"
                 ) { model.finishOnboarding() }
             }
         }
+        .sheet(isPresented: $showLocations) { LocationPickerView() }
         .alert("Bir sorun var", isPresented: Binding(
             get: { model.errorMessage != nil },
             set: { if !$0 { model.errorMessage = nil } }
@@ -58,5 +68,39 @@ struct OnboardingView: View {
         } message: {
             Text(model.errorMessage ?? "")
         }
+    }
+
+    private var cityStep: some View {
+        VStack(spacing: Spacing.l) {
+            Spacer()
+            Image(systemName: "mappin.and.ellipse")
+                .font(.system(size: 56))
+                .foregroundStyle(KilitTheme.namaz.accent)
+            Text("Hangi şehirdesiniz?")
+                .font(.title.bold())
+            Text("Vakitler şehre göre değişir. Konumunuz yalnızca hesap için kullanılır ve telefonda kalır.")
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            if model.hasChosenLocation {
+                Label(model.location.name, systemImage: "checkmark.circle.fill")
+                    .font(.headline)
+                    .foregroundStyle(KilitTheme.namaz.accent)
+            }
+            if let message = finder.message {
+                Text(message).font(.footnote).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if model.hasChosenLocation {
+                PrimaryButton("Devam") { step = .lock }
+                SecondaryButton("Şehri değiştir") { showLocations = true }
+            } else {
+                PrimaryButton(finder.isSearching ? "Konum bulunuyor…" : "Konumumu kullan") {
+                    finder.find { model.setLocation($0) }
+                }
+                SecondaryButton("Listeden seç") { showLocations = true }
+            }
+        }
+        .padding(Spacing.l)
     }
 }

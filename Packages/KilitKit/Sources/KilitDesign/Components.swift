@@ -96,4 +96,33 @@ public struct OnboardingPage: View {
         .padding(Spacing.l)
     }
 }
+/// Simgeli bilgi satırı: küçük renkli simge, kalın başlık, kısa açıklama.
+public struct InfoRow: View {
+    @Environment(\.kilitTheme) private var theme
+    private let systemImage: String
+    private let title: String
+    private let message: String
+
+    public init(systemImage: String, title: String, message: String) {
+        self.systemImage = systemImage
+        self.title = title
+        self.message = message
+    }
+
+    public var body: some View {
+        HStack(alignment: .top, spacing: Spacing.m) {
+            Image(systemName: systemImage)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(theme.accent)
+                .frame(width: 40, height: 40)
+                .background(theme.accentSoft, in: RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.subheadline.weight(.semibold))
+                Text(message).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
 #endif
