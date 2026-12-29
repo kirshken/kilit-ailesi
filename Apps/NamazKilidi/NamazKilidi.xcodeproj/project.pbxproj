@@ -23,6 +23,7 @@
 		2244AD3EAE1E52D36FD192CB /* RamadanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB84B1D206FF2449F89EE6E4 /* RamadanView.swift */; };
 		261AE750E4B61A6480855983 /* KilitBlocking in Frameworks */ = {isa = PBXBuildFile; productRef = 5F731AD0DD7D9D63F2BFA4DA /* KilitBlocking */; };
 		3D2E62D04D989305A6A77DB8 /* CalculationSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9F1DAAAD270689C1CD89536 /* CalculationSettingsSection.swift */; };
+		3DDE5E1A6CA2F33D48EE2835 /* MealSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54C899C43320453694A31C14 /* MealSettingsSection.swift */; };
 		3EB4C8F2890607BDCE9EA4A5 /* TrackingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D5857F0BD597FE55CDCF1F /* TrackingView.swift */; };
 		4130C0576A630CB452ACCF43 /* KilitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3DF1867375B15BA9122253CE /* KilitCore */; };
 		41903AD84BCE7BE5A92E22BE /* ReligiousDaysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA139BC0220D68DB1B2B75C3 /* ReligiousDaysView.swift */; };
@@ -37,6 +38,7 @@
 		6515C2F27A0DB10B507CB38F /* KilitBlocking in Frameworks */ = {isa = PBXBuildFile; productRef = B350F18DEFAF543225A44790 /* KilitBlocking */; };
 		66B17411C36559C3810C4E90 /* MonitorExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52F395D7676363EE0B9A2DBA /* MonitorExtension.swift */; };
 		68A52E4EEC96FBD8FC9F6C57 /* KazaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B8F547FCF483CC942FBF076 /* KazaView.swift */; };
+		6CD620CE1B73E0309BE4C865 /* MealSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54C899C43320453694A31C14 /* MealSettingsSection.swift */; };
 		6ECFEEDBFDB2772C5EA2E062 /* AgeGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F0FC10E453F03159A3CE818 /* AgeGateView.swift */; };
 		7BF5B275C2EB4567D605251C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 52E43B085EE7716C1FCE2A48 /* PrivacyInfo.xcprivacy */; };
 		89AFF062870B2583B95DC07D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0ED06EC4F11DA886F941246F /* PrivacyInfo.xcprivacy */; };
@@ -133,6 +135,7 @@
 		4F940CE7E7AD962A9D002CF0 /* KilitMonitor.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KilitMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		52E43B085EE7716C1FCE2A48 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		52F395D7676363EE0B9A2DBA /* MonitorExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorExtension.swift; sourceTree = "<group>"; };
+		54C899C43320453694A31C14 /* MealSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealSettingsSection.swift; sourceTree = "<group>"; };
 		585DB42C9D6E236F8D11C4BE /* NamazKilidiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NamazKilidiApp.swift; sourceTree = "<group>"; };
 		61F703C8DBD6D6C548448D7F /* NamazKilidi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NamazKilidi.entitlements; sourceTree = "<group>"; };
 		62F471EC6BC368B61C857A21 /* Monitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Monitor.entitlements; sourceTree = "<group>"; };
@@ -259,6 +262,7 @@
 				91AD011CE448951AC97794FD /* LocationViews.swift */,
 				18E98FC030031492C15F609E /* LockExplainerView.swift */,
 				9B413042F05004DE2FFC93B6 /* LockTabView.swift */,
+				54C899C43320453694A31C14 /* MealSettingsSection.swift */,
 				61F703C8DBD6D6C548448D7F /* NamazKilidi.entitlements */,
 				585DB42C9D6E236F8D11C4BE /* NamazKilidiApp.swift */,
 				B2E86329BF251915081C2ABA /* OnboardingView.swift */,
@@ -595,6 +599,7 @@
 				47322FA27CA29276FEE03E56 /* LocationViews.swift in Sources */,
 				B23FF7F06DB97FF1533ED6F1 /* LockExplainerView.swift in Sources */,
 				ECFA452CEDB2011C3E75C7F2 /* LockTabView.swift in Sources */,
+				6CD620CE1B73E0309BE4C865 /* MealSettingsSection.swift in Sources */,
 				4AA980638D18F4B6716A4FEB /* NamazKilidiApp.swift in Sources */,
 				F3457ED5753044F2076058EE /* OnboardingView.swift in Sources */,
 				CF6E0B3DBA27460F8150DCB6 /* PrayerSchedule.swift in Sources */,
@@ -642,6 +647,7 @@
 				DF0D99D6AD1A391B7BD8E57B /* LocationViews.swift in Sources */,
 				5C4B2874AC2D0B678D4A3EF7 /* LockExplainerView.swift in Sources */,
 				16FDFA173D96228803426FBE /* LockTabView.swift in Sources */,
+				3DDE5E1A6CA2F33D48EE2835 /* MealSettingsSection.swift in Sources */,
 				0EB3BD5914A5527FD1E942BB /* NamazKilidiApp.swift in Sources */,
 				E416C35F51AD0E95EE7EE542 /* OnboardingView.swift in Sources */,
 				57D23AB235A64258AC126981 /* PrayerSchedule.swift in Sources */,
