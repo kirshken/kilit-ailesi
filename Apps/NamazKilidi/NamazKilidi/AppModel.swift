@@ -81,7 +81,7 @@ final class AppModel: ObservableObject {
     /// Dün: gece yarısından sonra "akşamdan beri" hesabı için. Önbellekte tutulmaz, anında hesaplanır.
     var yesterdayTimes: DailyPrayerTimes? {
         guard let day = today.adding(days: -1, calendar: calendar) else { return nil }
-        return DiyanetCalculator().times(for: day, at: location)
+        return state.calculator.times(for: day, at: location)
     }
 
     var hijriToday: String { HijriDate(today)?.text ?? "" }

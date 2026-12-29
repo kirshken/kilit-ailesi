@@ -7,14 +7,17 @@ public struct PrayerLocation: Codable, Hashable, Sendable, Identifiable {
     public var longitude: Double
     /// İl plaka kodu; kullanıcının kendi konumu için `nil`.
     public var plate: Int?
+    /// Ülke kodu (ISO 3166, ör. "TR"). Hesap yöntemini otomatik seçmek için.
+    public var countryCode: String?
 
     public var id: String { plate.map { "il-\($0)" } ?? "konum-\(latitude),\(longitude)" }
 
-    public init(name: String, latitude: Double, longitude: Double, plate: Int? = nil) {
+    public init(name: String, latitude: Double, longitude: Double, plate: Int? = nil, countryCode: String? = nil) {
         self.name = name
         self.latitude = latitude
         self.longitude = longitude
         self.plate = plate
+        self.countryCode = countryCode ?? (plate != nil ? "TR" : nil)
     }
 
     /// Seçim yapılmadıysa kullanılan yer.

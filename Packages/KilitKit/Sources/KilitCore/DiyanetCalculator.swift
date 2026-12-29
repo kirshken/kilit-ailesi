@@ -10,6 +10,7 @@ import Foundation
 ///
 /// Hesap tamamen cihazda yapılır: internet gerekmez, konum hiçbir yere gönderilmez.
 public struct DiyanetCalculator: Sendable {
+    // Not: adı tarihî; artık her yöntemi hesaplar (`PrayerCalculator`).
     public var fajrAngle: Double = 18
     public var ishaAngle: Double = 17
     /// Güneşin görünen doğuş/batışı için ufuk düzeltmesi (kırılma + yarıçap).
@@ -21,8 +22,34 @@ public struct DiyanetCalculator: Sendable {
     public var ikindiOffset: Double = 3.5
     public var aksamOffset: Double = 6.5
     public var yatsiOffset: Double = -0.5
+    /// İkindi için gölge katsayısı: 1 standart (Şafii, Mâlikî, Hanbelî; Diyanet), 2 Hanefi.
+    public var asrShadowFactor: Double = 1
+    /// Yatsı açı yerine akşamdan sonra sabit dakikayla (ör. Ümmülkurâ 90 dk).
+    public var ishaMinutesAfterMaghrib: Double? = nil
+    /// Ramazan'da yatsıya eklenen dakika (Ümmülkurâ: 30).
+    public var ramadanIshaExtra: Double = 0
+    /// Yüksek enlemlerde imsak ve yatsı için kural.
+    public var highLatitude: HighLatitudeRule = .none
 
     public init() {}
+
+    /// Seçilen yöntem, ikindi görüşü, yüksek enlem kuralı ve kullanıcının dakika ayarlarıyla hesaplayıcı.
+    public init(method: CalculationMethod, asr: AsrMethod = .standard,
+                highLatitude: HighLatitudeRule = .none, adjustments: PrayerAdjustments = PrayerAdjustments()) {
+        let p = method.parameters
+        fajrAngle = p.fajrAngle
+        ishaAngle = p.ishaAngle ?? 0
+        ishaMinutesAfterMaghrib = p.ishaMinutes
+        ramadanIshaExtra = p.ramadanIshaExtra
+        imsakOffset = p.offsets.imsak + Double(adjustments.imsak)
+        gunesOffset = p.offsets.gunes + Double(adjustments.gunes)
+        ogleOffset = p.offsets.ogle + Double(adjustments.ogle)
+        ikindiOffset = p.offsets.ikindi + Double(adjustments.ikindi)
+        aksamOffset = p.offsets.aksam + Double(adjustments.aksam)
+        yatsiOffset = p.offsets.yatsi + Double(adjustments.yatsi)
+        asrShadowFactor = asr == .hanafi ? 2 : 1
+        self.highLatitude = highLatitude
+    }
 
     /// Bir günün vakitleri. Saatler dakikaya yuvarlanır (Diyanet'in yayınladığı gibi).
     public func times(for day: DayKey, at location: PrayerLocation) -> DailyPrayerTimes? {
@@ -65,6 +92,14 @@ public struct DiyanetCalculator: Sendable {
             return 720 - 4 * lng - s.equationOfTime
         }
 
+        /// Güneş bu yüksekliğe hiç ulaşmıyorsa (yüksek enlem yazı) `nil`.
+        func reachable(altitude: Double, at t: Double) -> Bool {
+            let s = Self.solar(j0 + t / 1440)
+            let x = (sin(rad(altitude)) - sin(rad(lat)) * sin(rad(s.declination)))
+                / (cos(rad(lat)) * cos(rad(s.declination)))
+            return x >= -1 && x <= 1
+        }
+
         func time(altitude: Double, afterNoon: Bool, guess: Double) -> Double {
             var t = guess
             for _ in 0..<3 {
@@ -84,18 +119,34 @@ public struct DiyanetCalculator: Sendable {
         var asr = n + 180
         for _ in 0..<3 {
             let s = Self.solar(j0 + asr / 1440)
-            let altitude = deg(atan(1 / (1 + tan(rad(abs(lat - s.declination))))))
+            let altitude = deg(atan(1 / (asrShadowFactor + tan(rad(abs(lat - s.declination))))))
             asr = time(altitude: altitude, afterNoon: true, guess: asr)
         }
 
-        return RawTimes(
-            fajr: time(altitude: -fajrAngle, afterNoon: false, guess: n - 300),
-            sunrise: time(altitude: horizon, afterNoon: false, guess: n - 300),
-            dhuhr: n,
-            asr: asr,
-            sunset: time(altitude: horizon, afterNoon: true, guess: n + 300),
-            isha: time(altitude: -ishaAngle, afterNoon: true, guess: n + 360)
-        )
+        let sunrise = time(altitude: horizon, afterNoon: false, guess: n - 300)
+        let sunset = time(altitude: horizon, afterNoon: true, guess: n + 300)
+        var fajr: Double? = reachable(altitude: -fajrAngle, at: n - 360)
+            ? time(altitude: -fajrAngle, afterNoon: false, guess: n - 300) : nil
+        var isha: Double?
+        if let minutes = ishaMinutesAfterMaghrib {
+            let ramadan = HijriDate(day)?.month == 9
+            isha = sunset + minutes + (ramadan ? ramadanIshaExtra : 0)
+        } else {
+            isha = reachable(altitude: -ishaAngle, at: n + 360)
+                ? time(altitude: -ishaAngle, afterNoon: true, guess: n + 360) : nil
+        }
+
+        // Yüksek enlem: gece süresinin bir payıyla sınırla (ya da ulaşılamayan açıyı yerine koy).
+        let night = 1440 - (sunset - sunrise)
+        let rule = highLatitude == .none ? HighLatitudeRule.angleBased : highLatitude
+        let fajrSafe = sunrise - rule.portion(angle: fajrAngle) * night
+        if fajr == nil || (highLatitude != .none && fajr! < fajrSafe) { fajr = fajrSafe }
+        if ishaMinutesAfterMaghrib == nil {
+            let ishaSafe = sunset + rule.portion(angle: ishaAngle) * night
+            if isha == nil || (highLatitude != .none && isha! > ishaSafe) { isha = ishaSafe }
+        }
+
+        return RawTimes(fajr: fajr!, sunrise: sunrise, dhuhr: n, asr: asr, sunset: sunset, isha: isha!)
     }
 
     /// Güneşin deklinasyonu (derece) ve zaman denklemi (dakika). NOAA/Meeus yaklaşımı.
@@ -138,3 +189,6 @@ public struct DiyanetCalculator: Sendable {
 
 private func rad(_ d: Double) -> Double { d * .pi / 180 }
 private func deg(_ r: Double) -> Double { r * 180 / .pi }
+
+/// Tüm yöntemler için ortak hesaplayıcı adı.
+public typealias PrayerCalculator = DiyanetCalculator

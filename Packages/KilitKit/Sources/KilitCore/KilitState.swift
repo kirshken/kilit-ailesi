@@ -51,6 +51,14 @@ public final class KilitState {
         store.decode(PrayerLocation.self, forKey: PrayerLocation.storageKey) != nil
     }
 
+    public var calculation: CalculationSettings {
+        get { store.decode(CalculationSettings.self, forKey: CalculationSettings.storageKey) ?? CalculationSettings() }
+        set { store.encode(newValue, forKey: CalculationSettings.storageKey) }
+    }
+
+    /// Geçerli ayarlarla vakit hesaplayıcı.
+    public var calculator: PrayerCalculator { calculation.calculator(for: location) }
+
     public var notifications: NotificationSettings {
         get { store.decode(NotificationSettings.self, forKey: NotificationSettings.storageKey) ?? NotificationSettings() }
         set { store.encode(newValue, forKey: NotificationSettings.storageKey) }

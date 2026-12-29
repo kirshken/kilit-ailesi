@@ -64,12 +64,12 @@ extension PrayerTimeCache {
 public struct PrayerTimeUpdater {
     public static let locationKey = "kilit.prayerTimes.location"
 
-    private let state: KilitState
-    private let calculator: DiyanetCalculator
+    public static let settingsKey = "kilit.prayerTimes.calculation"
 
-    public init(state: KilitState, calculator: DiyanetCalculator = DiyanetCalculator()) {
+    private let state: KilitState
+
+    public init(state: KilitState) {
         self.state = state
-        self.calculator = calculator
     }
 
     /// Önbellekte bugünden itibaren en az `minimumDays` gün yoksa ya da yer değiştiyse
@@ -79,15 +79,18 @@ public struct PrayerTimeUpdater {
         let cache = PrayerTimeCache(store: state.store)
         let location = state.location
         let cachedLocation = state.store.decode(PrayerLocation.self, forKey: Self.locationKey)
+        let settings = state.calculation
+        let cachedSettings = state.store.decode(CalculationSettings.self, forKey: Self.settingsKey) ?? CalculationSettings()
         let cached = cache.all().filter { $0.day >= today }
         let lastNeeded = today.adding(days: minimumDays - 1, calendar: calendar) ?? today
 
-        if cachedLocation == location, let last = cached.last?.day, last >= lastNeeded, cached.first?.day == today {
+        if cachedLocation == location, cachedSettings == settings, let last = cached.last?.day, last >= lastNeeded, cached.first?.day == today {
             return cached
         }
-        let fresh = calculator.times(from: today, days: days, at: location, calendar: calendar)
+        let fresh = settings.calculator(for: location).times(from: today, days: days, at: location, calendar: calendar)
         cache.replace(with: fresh)
         state.store.encode(location, forKey: Self.locationKey)
+        state.store.encode(settings, forKey: Self.settingsKey)
         return fresh
     }
 }
