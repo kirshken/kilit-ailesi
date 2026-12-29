@@ -3,228 +3,195 @@ import FamilyControls
 import KilitCore
 import KilitDesign
 
-/// Ana ekran: bugünün tarihi (miladi ve hicri), sıradaki vakte geri sayım,
-/// günün altı vakti, kilit durumu ve haftalık seri.
+/// Vakitler sekmesi: şehir, gökyüzü yayı ve geri sayım, günün altı vakti, kilit özeti.
 struct HomeView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.kilitTheme) private var theme
     @State private var showLocations = false
     @State private var showLockSetup = false
+    @State private var showSettings = false
 
     var body: some View {
-        NavigationStack {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                let now = context.date
-                let moment = PrayerMoment(now: now, today: model.todayTimes, tomorrow: model.tomorrowTimes)
-                ScrollView {
-                    VStack(spacing: Spacing.m) {
-                        header(now: now)
-                        if let moment { hero(moment, now: now) }
-                        timesCard(moment)
-                        lockCard
-                        streakCard
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let now = context.date
+            let moment = PrayerMoment(now: now, today: model.todayTimes, tomorrow: model.tomorrowTimes)
+            ScrollView {
+                VStack(spacing: Spacing.m - 4) {
+                    header
+                    if let moment {
+                        SkyCard(
+                            now: now,
+                            arc: SkyArc(now: now, yesterday: model.yesterdayTimes, today: model.todayTimes, tomorrow: model.tomorrowTimes),
+                            next: moment.next,
+                            nextDate: moment.nextDate,
+                            dateLine: "\(TurkishDate.gregorian(now, calendar: model.calendar)) · \(model.hijriToday)",
+                            calendar: model.calendar
+                        )
                     }
-                    .padding(Spacing.m)
+                    timesCard(moment, now: now)
+                    lockSummary
                 }
+                .padding(.horizontal, Spacing.m)
+                .padding(.bottom, Spacing.l)
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("Namaz Kilidi")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                NavigationLink {
-                    SettingsView()
-                } label: {
-                    Image(systemName: "gearshape")
-                }
+        }
+        .background(theme.background.ignoresSafeArea())
+        .sheet(isPresented: $showLocations) { LocationPickerView() }
+        .sheet(isPresented: $showLockSetup) { LockSetupView() }
+        .sheet(isPresented: $showSettings) {
+            NavigationStack {
+                SettingsView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Bitti") { showSettings = false }
+                        }
+                    }
             }
-            .sheet(isPresented: $showLocations) { LocationPickerView() }
-            .sheet(isPresented: $showLockSetup) { LockSetupView() }
         }
     }
 
-    // MARK: Başlık: şehir ve tarih
+    // MARK: Başlık
 
-    private func header(now: Date) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
+    private var header: some View {
+        HStack(spacing: Spacing.s) {
             Button {
                 showLocations = true
             } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "mappin.circle.fill")
-                    Text(model.location.name).font(.title3.weight(.semibold))
-                    Image(systemName: "chevron.down").font(.caption.weight(.bold))
+                HStack(spacing: Spacing.s) {
+                    Image(systemName: "sun.horizon.fill")
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(theme.sun, theme.accent)
+                    Text(model.location.name.uppercased(with: Locale(identifier: "tr_TR")))
+                        .font(.subheadline.weight(.semibold))
+                        .tracking(0.8)
+                        .lineLimit(1)
+                    Image(systemName: "chevron.down")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
                 }
                 .foregroundStyle(.primary)
             }
             .buttonStyle(.plain)
-            HStack(spacing: Spacing.s) {
-                Label(TurkishDate.gregorian(now, calendar: model.calendar), systemImage: "calendar")
-                Text("·")
-                Label(TurkishDate.hijri(now, timeZone: model.calendar.timeZone), systemImage: "moon")
+            .accessibilityLabel("Şehir: \(model.location.name). Değiştir")
+            Spacer()
+            Button {
+                showSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.body.weight(.medium))
+                    .frame(width: 40, height: 40)
+                    .background(theme.card, in: Circle())
+                    .overlay(Circle().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
             }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .labelStyle(CompactLabelStyle())
+            .buttonStyle(.plain)
+            .accessibilityLabel("Ayarlar")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    // MARK: Sıradaki vakit
-
-    private func hero(_ moment: PrayerMoment, now: Date) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            HStack {
-                Image(systemName: moment.next.symbol)
-                Text("\(moment.next.title) vaktine")
-                Spacer()
-                Text(TurkishDate.time(moment.nextDate, calendar: model.calendar))
-                    .monospacedDigit()
-            }
-            .font(.headline)
-            .foregroundStyle(.white.opacity(0.9))
-
-            Text(timerInterval: now...max(now, moment.nextDate), countsDown: true)
-                .font(.system(size: 52, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(.white)
-
-            ProgressView(value: moment.progress(at: now))
-                .tint(.white)
-                .background(Color.white.opacity(0.25), in: Capsule())
-
-            if let current = moment.current {
-                Text("Şu an \(current.title) vakti")
-                    .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.85))
-            }
-        }
-        .padding(Spacing.m + 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            LinearGradient(colors: [theme.accent, theme.accent.opacity(0.75)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing),
-            in: RoundedRectangle(cornerRadius: Spacing.radius + 4)
-        )
+        .padding(.top, Spacing.s)
     }
 
     // MARK: Günün vakitleri
 
-    private func timesCard(_ moment: PrayerMoment?) -> some View {
+    private func timesCard(_ moment: PrayerMoment?, now: Date) -> some View {
         VStack(spacing: 0) {
             if let times = model.todayTimes {
                 ForEach(TimeSlot.allCases, id: \.self) { slot in
-                    timeRow(slot, times: times, isCurrent: moment?.current == slot)
-                    if slot != .yatsi { Divider().padding(.leading, 52) }
+                    let isCurrent = moment?.current == slot
+                    timeRow(slot, times: times, now: now, isCurrent: isCurrent, progress: isCurrent ? (moment?.progress(at: now) ?? 0) : nil)
+                    if slot != .yatsi && !isCurrent && moment?.current != TimeSlot.allCases.after(slot) {
+                        Divider().padding(.leading, 56).padding(.trailing, Spacing.m)
+                    }
                 }
             } else {
                 Text("Vakitler hesaplanıyor…").foregroundStyle(.secondary).padding()
             }
         }
-        .padding(.vertical, Spacing.xs)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Spacing.radius))
+        .padding(Spacing.s)
+        .background(theme.card, in: RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous).stroke(theme.track.opacity(0.6), lineWidth: 0.5))
     }
 
-    private func timeRow(_ slot: TimeSlot, times: DailyPrayerTimes, isCurrent: Bool) -> some View {
-        let prayer = slot.prayer
-        let done = prayer.map { model.log.isCompleted($0, on: times.day) } ?? false
-        return HStack(spacing: Spacing.m) {
-            Image(systemName: slot.symbol)
-                .foregroundStyle(isCurrent ? theme.accent : .secondary)
-                .frame(width: 24)
-            Text(slot.title).font(isCurrent ? .body.weight(.semibold) : .body)
-            Spacer()
-            Text(TurkishDate.time(slot.date(in: times), calendar: model.calendar))
-                .monospacedDigit()
-                .font(isCurrent ? .body.weight(.semibold) : .body)
-            if let prayer {
-                Button {
-                    model.toggleCompleted(prayer)
-                } label: {
-                    Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                        .font(.title3)
-                        .foregroundStyle(done ? theme.accent : Color(.tertiaryLabel))
+    private func timeRow(_ slot: TimeSlot, times: DailyPrayerTimes, now: Date, isCurrent: Bool, progress: Double?) -> some View {
+        let start = slot.date(in: times)
+        let passed = start <= now
+        let isPastSlot = passed && !isCurrent
+        return VStack(spacing: Spacing.s) {
+            HStack(spacing: Spacing.m) {
+                Image(systemName: slot.symbol)
+                    .symbolRenderingMode(.hierarchical)
+                    .font(.body)
+                    .frame(width: 26)
+                Text(slot.title)
+                    .font(.title3.weight(isCurrent ? .semibold : .regular))
+                Spacer()
+                Text(TurkishDate.time(start, calendar: model.calendar))
+                    .font(.title3.weight(isCurrent ? .semibold : .medium))
+                    .monospacedDigit()
+                if let prayer = slot.prayer, passed {
+                    let done = model.log.isCompleted(prayer, on: times.day)
+                    Button {
+                        model.toggleCompleted(prayer)
+                    } label: {
+                        Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                            .font(.title3)
+                            .foregroundStyle(done ? theme.accent : Color.secondary.opacity(0.5))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(done ? "\(prayer.displayName) kılındı" : "\(prayer.displayName) kıldım")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(done ? "\(prayer.displayName) kılındı" : "\(prayer.displayName) kıldım olarak işaretle")
-            } else {
-                Image(systemName: "circle").font(.title3).hidden()
             }
-        }
-        .padding(.horizontal, Spacing.m)
-        .frame(minHeight: 48)
-        .background(isCurrent ? theme.accentSoft : .clear)
-    }
-
-    // MARK: Kilit durumu
-
-    @ViewBuilder private var lockCard: some View {
-        Card {
-            if !model.isLockReady {
-                HStack(alignment: .top, spacing: Spacing.m) {
-                    Image(systemName: "lock.open").font(.title2).foregroundStyle(theme.accent)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Kilit henüz kurulmadı").font(.headline)
-                        Text("Vakitler çalışıyor. İsterseniz vakit girince uygulamaları kilitleyebiliriz.")
-                            .font(.footnote).foregroundStyle(.secondary)
+            .foregroundStyle(isCurrent ? theme.accent : (isPastSlot ? Color.secondary : Color.primary))
+            if let progress {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(theme.track)
+                        Capsule().fill(theme.accent).frame(width: max(6, geo.size.width * progress))
                     }
                 }
-                SecondaryButton("Kilidi kur") { showLockSetup = true }
+                .frame(height: 5)
+            }
+        }
+        .padding(.horizontal, Spacing.s + 4)
+        .padding(.vertical, isCurrent ? Spacing.m - 2 : Spacing.m - 4)
+        .background(isCurrent ? theme.accentSoft : .clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    // MARK: Kilit özeti
+
+    @ViewBuilder private var lockSummary: some View {
+        Card {
+            SectionLabel("Kilit")
+            if !model.isLockReady {
+                HStack(spacing: Spacing.m) {
+                    Text("Kilit henüz kurulmadı. Vakitler kilit olmadan da çalışır.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Kur") { showLockSetup = true }
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, Spacing.m).padding(.vertical, Spacing.s)
+                        .background(theme.accentSoft, in: Capsule())
+                        .foregroundStyle(theme.accent)
+                }
             } else if let lock = model.activeLock {
                 Label("\(lock.prayer.displayName) vakti: uygulamalar kilitli", systemImage: "lock.fill")
-                    .font(.headline)
-                Text("Kıldıktan sonra yukarıdaki listeden işaretleyin, kilit hemen açılır.")
-                    .font(.footnote).foregroundStyle(.secondary)
-            } else if model.settings.isPaused(at: Date()), let until = model.settings.pausedUntil {
-                Label("Kilitler duraklatıldı", systemImage: "pause.circle.fill").font(.headline)
-                Text("\(until.formatted(date: .abbreviated, time: .shortened)) tarihine kadar")
-                    .font(.footnote).foregroundStyle(.secondary)
-                SecondaryButton("Şimdi devam et") { model.resume() }
+                    .font(.subheadline.weight(.semibold))
+            } else if model.settings.isPaused(at: Date()) {
+                Label("Kilitler duraklatıldı", systemImage: "pause.circle.fill").font(.subheadline.weight(.semibold))
             } else if let next = model.upcomingLocks().first {
-                Label("Sıradaki kilit: \(next.prayer.displayName)", systemImage: "lock")
-                    .font(.headline)
-                Text("\(TurkishDate.time(next.start, calendar: model.calendar)) – \(TurkishDate.time(next.end, calendar: model.calendar))")
-                    .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                Label("Sıradaki kilit \(next.prayer.displayName), \(TurkishDate.time(next.start, calendar: model.calendar)) – \(TurkishDate.time(next.end, calendar: model.calendar))",
+                      systemImage: "lock")
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
             } else {
-                Label("Açık kilit vakti yok", systemImage: "lock.open").font(.headline)
-                Text("Ayarlar'dan kilitlenecek vakitleri seçebilirsiniz.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                Text("Açık kilit vakti yok.").font(.subheadline).foregroundStyle(.secondary)
             }
         }
     }
+}
 
-    // MARK: Seri
-
-    private var streakCard: some View {
-        Card {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Seri").font(.subheadline).foregroundStyle(.secondary)
-                    Text("\(model.streak) gün").font(.title2.bold())
-                }
-                Spacer()
-                Image(systemName: "flame.fill").font(.title).foregroundStyle(.orange)
-            }
-            HStack(spacing: 0) {
-                ForEach(model.lastSevenDays(), id: \.self) { item in
-                    VStack(spacing: 6) {
-                        DayDot(done: item.done, total: item.total, accent: theme.accent)
-                        Text(weekdayShort(item.day)).font(.caption2).foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-            Text("Haftada bir kaçırılan vakit seriyi bozmaz.")
-                .font(.footnote).foregroundStyle(.secondary)
-        }
-    }
-
-    private func weekdayShort(_ day: DayKey) -> String {
-        guard let date = day.startDate(calendar: model.calendar) else { return "" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "tr_TR")
-        f.timeZone = model.calendar.timeZone
-        f.dateFormat = "EEEEEE"
-        return f.string(from: date)
+extension Array where Element == TimeSlot {
+    func after(_ slot: TimeSlot) -> TimeSlot? {
+        guard let i = firstIndex(of: slot), i + 1 < count else { return nil }
+        return self[i + 1]
     }
 }
 
@@ -248,14 +215,5 @@ struct DayDot: View {
         }
         .frame(width: 28, height: 28)
         .accessibilityLabel("\(total) vakitten \(done) kılındı")
-    }
-}
-
-struct CompactLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 4) {
-            configuration.icon.font(.caption)
-            configuration.title
-        }
     }
 }

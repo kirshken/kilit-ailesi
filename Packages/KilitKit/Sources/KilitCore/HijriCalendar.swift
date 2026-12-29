@@ -1,0 +1,115 @@
+import Foundation
+
+/// Hicri tarih. Diyanet'in takvimiyle örtüşen Ümmülkurâ takvimi kullanılır
+/// (2026 sonu ve 2027 için Diyanet'in açıkladığı dini günlerle karşılaştırıldı).
+public struct HijriDate: Hashable, Sendable {
+    public let year: Int
+    public let month: Int
+    public let day: Int
+
+    public static let monthNames = ["Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir",
+                                    "Recep", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"]
+
+    public var monthName: String { (1...12).contains(month) ? Self.monthNames[month - 1] : "" }
+
+    /// Ör. "19 Recep 1448"
+    public var text: String { "\(day) \(monthName) \(year)" }
+
+    /// Verilen miladi günün hicri karşılığı (gün değişimi gece yarısı kabul edilir).
+    public init?(_ day: DayKey) {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = TimeZone(identifier: "UTC")!
+        var hijri = Calendar(identifier: .islamicUmmAlQura)
+        hijri.timeZone = TimeZone(identifier: "UTC")!
+        guard let noon = gregorian.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12)) else { return nil }
+        let c = hijri.dateComponents([.year, .month, .day], from: noon)
+        guard let y = c.year, let m = c.month, let d = c.day else { return nil }
+        year = y; month = m; day = d
+    }
+
+    public init(year: Int, month: Int, day: Int) {
+        self.year = year; self.month = month; self.day = day
+    }
+}
+
+/// Dini gün ve geceler. Kandiller, gecesi idrak edilen günün miladi tarihiyle verilir.
+public struct ReligiousDay: Hashable, Sendable, Identifiable {
+    public enum Kind: String, Sendable { case kandil, ramazan, bayram, arefe, takvim }
+
+    public let name: String
+    public let kind: Kind
+    public let day: DayKey
+    public let hijri: HijriDate
+
+    public var id: String { "\(name)-\(day)" }
+}
+
+public enum ReligiousCalendar {
+    /// `from` gününden itibaren `days` gün içindeki dini gün ve geceler, tarih sırasıyla.
+    public static func upcoming(from start: DayKey, days: Int = 370, calendar: Calendar) -> [ReligiousDay] {
+        var result: [ReligiousDay] = []
+        // Regaib için 1 Recep'ten önceki birkaç güne de bakmak gerekir.
+        let scanStart = start.adding(days: -7, calendar: calendar) ?? start
+        var all: [(DayKey, HijriDate)] = []
+        for offset in 0..<(days + 14) {
+            guard let d = scanStart.adding(days: offset, calendar: calendar), let h = HijriDate(d) else { continue }
+            all.append((d, h))
+        }
+        for (index, (day, h)) in all.enumerated() {
+            func add(_ name: String, _ kind: ReligiousDay.Kind) {
+                result.append(ReligiousDay(name: name, kind: kind, day: day, hijri: h))
+            }
+            switch (h.month, h.day) {
+            case (7, 1): add("Üç Ayların Başlangıcı", .takvim)
+            case (7, 26): add("Miraç Kandili", .kandil)
+            case (8, 14): add("Berat Kandili", .kandil)
+            case (9, 1): add("Ramazan Başlangıcı", .ramazan)
+            case (9, 26): add("Kadir Gecesi", .kandil)
+            case (10, 1): add("Ramazan Bayramı", .bayram)
+            case (12, 9): add("Kurban Bayramı Arefesi", .arefe)
+            case (12, 10): add("Kurban Bayramı", .bayram)
+            case (1, 1): add("Hicri Yılbaşı", .takvim)
+            case (1, 10): add("Aşure Günü", .takvim)
+            case (3, 11): add("Mevlid Kandili", .kandil)
+            default: break
+            }
+            // Ramazan Bayramı arefesi: Şevval'in ilk gününden önceki gün.
+            if index + 1 < all.count, all[index + 1].1.month == 10, all[index + 1].1.day == 1 {
+                add("Ramazan Bayramı Arefesi", .arefe)
+            }
+            // Regaib Kandili: Recep'in ilk cumasından önceki perşembe gecesi.
+            if index + 1 < all.count {
+                let next = all[index + 1]
+                let weekday = calendar.component(.weekday, from: next.0.startDate(calendar: calendar) ?? Date())
+                let nextIsFirstFridayOfRecep = weekday == 6 && next.1.month == 7 && next.1.day <= 7
+                if nextIsFirstFridayOfRecep { add("Regaib Kandili", .kandil) }
+            }
+        }
+        return result.filter { $0.day >= start }.sorted { $0.day < $1.day }
+    }
+}
+
+/// Kâbe yönü ve uzaklığı.
+public enum Qibla {
+    public static let kaabaLatitude = 21.4225
+    public static let kaabaLongitude = 39.8262
+
+    /// Gerçek kuzeye göre derece (0–360), büyük daire rotası.
+    public static func bearing(latitude: Double, longitude: Double) -> Double {
+        let p1 = latitude * .pi / 180, p2 = kaabaLatitude * .pi / 180
+        let dl = (kaabaLongitude - longitude) * .pi / 180
+        let y = sin(dl)
+        let x = cos(p1) * tan(p2) - sin(p1) * cos(dl)
+        let deg = atan2(y, x) * 180 / .pi
+        return (deg + 360).truncatingRemainder(dividingBy: 360)
+    }
+
+    /// Kilometre cinsinden uzaklık.
+    public static func distanceKm(latitude: Double, longitude: Double) -> Double {
+        let r = 6371.0
+        let p1 = latitude * .pi / 180, p2 = kaabaLatitude * .pi / 180
+        let dp = p2 - p1, dl = (kaabaLongitude - longitude) * .pi / 180
+        let a = sin(dp / 2) * sin(dp / 2) + cos(p1) * cos(p2) * sin(dl / 2) * sin(dl / 2)
+        return 2 * r * asin(min(1, sqrt(a)))
+    }
+}

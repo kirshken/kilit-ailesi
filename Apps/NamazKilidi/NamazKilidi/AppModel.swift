@@ -52,6 +52,18 @@ final class AppModel: ObservableObject {
 
     var todayTimes: DailyPrayerTimes? { times.first { $0.day == today } }
 
+    /// Dün: gece yarısından sonra "akşamdan beri" hesabı için. Önbellekte tutulmaz, anında hesaplanır.
+    var yesterdayTimes: DailyPrayerTimes? {
+        guard let day = today.adding(days: -1, calendar: calendar) else { return nil }
+        return DiyanetCalculator().times(for: day, at: location)
+    }
+
+    var hijriToday: String { HijriDate(today)?.text ?? "" }
+
+    func religiousDays() -> [ReligiousDay] {
+        ReligiousCalendar.upcoming(from: today, calendar: calendar)
+    }
+
     var tomorrowTimes: DailyPrayerTimes? {
         guard let next = today.adding(days: 1, calendar: calendar) else { return nil }
         return times.first { $0.day == next }

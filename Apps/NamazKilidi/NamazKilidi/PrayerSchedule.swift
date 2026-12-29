@@ -85,9 +85,6 @@ struct PrayerMoment {
 }
 
 enum TurkishDate {
-    private static let hijriMonths = ["Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir",
-                                      "Recep", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"]
-
     static func gregorian(_ date: Date, calendar: Calendar) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: "tr_TR")
@@ -97,20 +94,20 @@ enum TurkishDate {
         return f.string(from: date)
     }
 
-    /// Diyanet'in kullandığı Ümmülkurâ takvimine göre hicri tarih, ör. "19 Recep 1448".
-    static func hijri(_ date: Date, timeZone: TimeZone) -> String {
-        var c = Calendar(identifier: .islamicUmmAlQura)
-        c.timeZone = timeZone
-        let p = c.dateComponents([.year, .month, .day], from: date)
-        guard let d = p.day, let m = p.month, let y = p.year, (1...12).contains(m) else { return "" }
-        return "\(d) \(hijriMonths[m - 1]) \(y)"
-    }
-
     static func time(_ date: Date, calendar: Calendar) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: "tr_TR")
         f.timeZone = calendar.timeZone
         f.dateFormat = "HH:mm"
+        return f.string(from: date)
+    }
+
+    static func short(_ day: DayKey, calendar: Calendar) -> String {
+        guard let date = day.startDate(calendar: calendar) else { return day.description }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "tr_TR")
+        f.timeZone = calendar.timeZone
+        f.dateFormat = "d MMM yyyy"
         return f.string(from: date)
     }
 }

@@ -17,8 +17,8 @@ public struct PrimaryButton: View {
             Text(title)
                 .font(.headline)
                 .frame(maxWidth: .infinity, minHeight: 52)
-                .foregroundStyle(.white)
-                .background(theme.accent, in: RoundedRectangle(cornerRadius: Spacing.radius))
+                .foregroundStyle(theme.card)
+                .background(theme.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -56,7 +56,8 @@ public struct Card<Content: View>: View {
         VStack(alignment: .leading, spacing: Spacing.s) { content }
             .padding(Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.accentSoft, in: RoundedRectangle(cornerRadius: Spacing.radius))
+            .background(theme.card, in: RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous).stroke(theme.track.opacity(0.6), lineWidth: 0.5))
     }
 }
 

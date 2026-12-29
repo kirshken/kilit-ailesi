@@ -8,10 +8,11 @@ struct SettingsView: View {
     @State private var showPicker = false
     @State private var showLocations = false
     @State private var showLockSetup = false
+    @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
 
     var body: some View {
         Form {
-            Section("Şehir") {
+            Section("Konum") {
                 Button {
                     showLocations = true
                 } label: {
@@ -22,6 +23,13 @@ struct SettingsView: View {
                         Text("Değiştir").foregroundStyle(.secondary)
                     }
                 }
+            }
+
+            Section("Görünüm") {
+                Picker("Tema", selection: $appearance) {
+                    ForEach(Appearance.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                .pickerStyle(.segmented)
             }
 
             Section {
@@ -73,6 +81,8 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Ayarlar")
+        .scrollContentBackground(.hidden)
+        .background(KilitTheme.sandBackground.ignoresSafeArea())
         .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
         .sheet(isPresented: $showLocations) { LocationPickerView() }
         .sheet(isPresented: $showLockSetup) { LockSetupView() }
