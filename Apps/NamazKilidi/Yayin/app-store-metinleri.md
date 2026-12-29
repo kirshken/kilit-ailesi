@@ -29,7 +29,8 @@ Vakit Geldi, namaz vakitlerini bulunduğunuz yere göre telefonda hesaplar; inte
 • Ezan ve vakit bildirimleri
 • Ramazan: iftar ve sahur sayacı, sahur uyandırması, oruç takvimi, teravih
 • Kaza namazı ve kaza orucu takibi
-• Kıble pusulası, zikirmatik, Kur'an
+• Kur'an-ı Kerîm: Arapça metin, 8 dilde meal ve her gün bir ayet; indirdiğiniz meal internetsiz okunur
+• Kıble pusulası ve zikirmatik
 • Ana ekran ve kilit ekranı widget'ları
 • İsteğe bağlı odak molası: vakit girince seçtiğiniz uygulamalara kısa bir ara verin
 
@@ -50,7 +51,8 @@ Time to Pray calculates prayer times on your phone for wherever you are, with no
 • Adhan and prayer notifications
 • Ramadan: iftar and suhoor countdown, suhoor alarm, fasting calendar, taraweeh
 • Missed prayer (qada) and missed fast tracking
-• Qibla compass, tasbih counter, Quran
+• Quran: Arabic text, translations in 8 languages and a verse every day; downloaded translations work offline
+• Qibla compass and tasbih counter
 • Home and Lock Screen widgets
 • Optional focus break: pause the apps you choose when prayer time comes
 
@@ -71,7 +73,8 @@ No account, no ads. Your data stays on your phone.
 • تنبيهات الأذان ومواقيت الصلاة
 • رمضان: عدّاد الإفطار والسحور، منبّه السحور، تقويم الصيام، التراويح
 • متابعة قضاء الصلوات والصيام
-• بوصلة القبلة، المسبحة، القرآن
+• القرآن الكريم: النص العربي، وترجمات معانيه بثماني لغات، وآية كل يوم؛ الترجمات المنزّلة تعمل دون إنترنت
+• بوصلة القبلة والمسبحة
 • أدوات للشاشة الرئيسية وشاشة القفل
 • استراحة تركيز اختيارية: أوقف مؤقتًا التطبيقات التي تختارها عند دخول وقت الصلاة
 
@@ -92,7 +95,8 @@ Hora de Orar calcula los horarios de oración en tu teléfono según el lugar do
 • Avisos del adhan y de las oraciones
 • Ramadán: cuenta atrás para el iftar y el suhur, alarma de suhur, calendario de ayuno, tarawih
 • Registro de oraciones y ayunos pendientes de recuperar
-• Brújula de la qibla, contador de tasbih, Corán
+• Corán: texto árabe, traducciones en 8 idiomas y una aleya cada día; las traducciones descargadas se leen sin internet
+• Brújula de la qibla y contador de tasbih
 • Widgets para la pantalla de inicio y la pantalla de bloqueo
 • Pausa de concentración opcional: pausa las apps que elijas cuando llegue la hora de la oración
 
@@ -113,7 +117,8 @@ Sin cuenta y sin anuncios. Tus datos se quedan en tu teléfono.
 • 宣礼与礼拜时间通知
 • 斋月：开斋与封斋倒计时、封斋闹钟、斋戒日历、泰拉威哈拜
 • 补礼与补斋记录
-• 朝向指南针、赞念计数器、古兰经
+• 古兰经：阿拉伯语原文、8 种语言的译文和每日经文；译文下载后无需联网即可阅读
+• 朝向指南针与赞念计数器
 • 主屏幕与锁定屏幕小组件
 • 可选的专注休息：礼拜时间到时，暂停你选择的应用
 
@@ -134,7 +139,8 @@ Sin cuenta y sin anuncios. Tus datos se quedan en tu teléfono.
 • Benachrichtigungen für Adhan und Gebetszeiten
 • Ramadan: Countdown für Iftar und Sahur, Sahur-Wecker, Fastenkalender, Tarawih
 • Übersicht über nachzuholende Gebete und Fastentage
-• Qibla-Kompass, Tasbih-Zähler, Koran
+• Koran: arabischer Text, Übersetzungen in 8 Sprachen und jeden Tag ein Vers; geladene Übersetzungen sind offline lesbar
+• Qibla-Kompass und Tasbih-Zähler
 • Widgets für Home-Bildschirm und Sperrbildschirm
 • Optionale Fokuspause: pausiert die von dir gewählten Apps, wenn die Gebetszeit beginnt
 
@@ -155,7 +161,8 @@ Waktu Salat menghitung waktu salat di ponsel Anda sesuai lokasi Anda, tanpa inte
 • Notifikasi azan dan waktu salat
 • Ramadan: hitung mundur buka puasa dan sahur, alarm sahur, kalender puasa, tarawih
 • Catatan qadha salat dan utang puasa
-• Kompas kiblat, penghitung tasbih, Al-Qur'an
+• Al-Qur'an: teks Arab, terjemahan dalam 8 bahasa, dan satu ayat setiap hari; terjemahan yang diunduh bisa dibaca tanpa internet
+• Kompas kiblat dan penghitung tasbih
 • Widget untuk Layar Utama dan Layar Terkunci
 • Jeda fokus opsional: jeda aplikasi pilihan Anda saat waktu salat tiba
 
@@ -176,7 +183,8 @@ Tanpa akun, tanpa iklan. Data Anda tetap di ponsel Anda.
 • اذان اور نماز کے اوقات کی اطلاعات
 • رمضان: افطار اور سحری کی الٹی گنتی، سحری کا الارم، روزوں کا کیلنڈر، تراویح
 • قضا نمازوں اور قضا روزوں کا حساب
-• قبلہ کمپاس، تسبیح کاؤنٹر، قرآن
+• قرآنِ مجید: عربی متن، 8 زبانوں میں ترجمہ اور ہر روز ایک آیت؛ ڈاؤن لوڈ کیا ہوا ترجمہ انٹرنیٹ کے بغیر پڑھیں
+• قبلہ کمپاس اور تسبیح کاؤنٹر
 • ہوم اسکرین اور لاک اسکرین کے ویجیٹس
 • اختیاری توجہ کا وقفہ: نماز کا وقت ہونے پر اپنی منتخب ایپس کو روک دیں
 
@@ -197,7 +205,8 @@ Heure de Prière calcule les horaires de prière sur votre téléphone, là où 
 • Notifications de l'adhan et des prières
 • Ramadan : compte à rebours de l'iftar et du suhur, réveil du suhur, calendrier de jeûne, tarawih
 • Suivi des prières et des jeûnes à rattraper
-• Boussole de la qibla, compteur de tasbih, Coran
+• Coran : texte arabe, traductions en 8 langues et un verset chaque jour ; les traductions téléchargées se lisent sans internet
+• Boussole de la qibla et compteur de tasbih
 • Widgets pour l'écran d'accueil et l'écran verrouillé
 • Pause de concentration facultative : mettez en pause les apps de votre choix à l'heure de la prière
 
