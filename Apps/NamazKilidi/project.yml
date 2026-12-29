@@ -34,6 +34,7 @@ targets:
       - target: KilitMonitor
       - target: KilitShield
       - target: KilitShieldAction
+      - target: KilitWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi
@@ -58,7 +59,7 @@ targets:
 
 
   # Kilitsiz ilk sürüm: Ekran Süresi izni gelmeden App Store'a çıkmak için.
-  # Aynı kimlikle derlenir; eklentiler ve Ekran Süresi yetkisi yoktur.
+  # Aynı kimlikle derlenir; Ekran Süresi eklentileri ve yetkisi yoktur; widget vardır.
   NamazKilidiLite:
     type: application
     platform: iOS
@@ -77,6 +78,7 @@ targets:
         product: KilitBlocking
       - package: KilitKit
         product: KilitDesign
+      - target: KilitWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi
@@ -183,4 +185,32 @@ targets:
       path: Extensions/ShieldAction/ShieldAction.entitlements
       properties:
         com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.saglam.namazkilidi]
+
+  KilitWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extensions/Widget
+      - path: Shared
+      - path: Privacy/Widget/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - package: KilitKit
+        product: KilitCore
+      - package: KilitKit
+        product: KilitDesign
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi.widget
+    info:
+      path: Extensions/Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Namaz Kilidi
+        CFBundleDevelopmentRegion: tr
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Extensions/Widget/Widget.entitlements
+      properties:
         com.apple.security.application-groups: [group.com.saglam.namazkilidi]

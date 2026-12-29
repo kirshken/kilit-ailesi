@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import UIKit
 import FamilyControls
+import WidgetKit
 import KilitCore
 import KilitBlocking
 import KilitDesign
@@ -27,7 +28,7 @@ final class AppModel: ObservableObject {
     @Published var errorMessage: String?
     /// Vakit hesap yöntemi, ikindi görüşü ve dakika ayarları.
     @Published var calculation: CalculationSettings {
-        didSet { state.calculation = calculation; refresh() }
+        didSet { state.calculation = calculation; refresh(); WidgetCenter.shared.reloadAllTimelines() }
     }
     @Published var notificationSettings: NotificationSettings {
         didSet { state.notifications = notificationSettings; rescheduleNotifications() }
@@ -50,6 +51,7 @@ final class AppModel: ObservableObject {
             guard themeChoice != oldValue else { return }
             state.theme = themeChoice
             theme = KilitTheme(themeChoice)
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
     @Published private(set) var theme: KilitTheme
@@ -160,6 +162,7 @@ final class AppModel: ObservableObject {
         location = newLocation
         hasChosenLocation = true
         refresh()
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     /// Uygulama her öne geldiğinde çağrılır: vakitleri ve kilit planını tazeler.

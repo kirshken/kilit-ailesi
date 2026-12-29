@@ -10,10 +10,11 @@ Packages/KilitKit/          Ortak Swift paketi (her uygulama bunu kullanır)
   KilitCore                 Vakit, kilit penceresi, seri, acil açma, paylaşılan durum (her platformda derlenir, testli)
   KilitBlocking             Ekran Süresi sarmalayıcıları: izin, uygulama seçimi, kilit, zamanlama (yalnız iOS)
   KilitDesign               Tasarım sistemi: tema, boşluklar, düğme ve kart bileşenleri (SwiftUI)
-Apps/NamazKilidi/           İlk uygulama + 3 Ekran Süresi eklentisi (XcodeGen ile proje üretilir)
+Apps/NamazKilidi/           İlk uygulama + 3 Ekran Süresi eklentisi + widget (XcodeGen ile proje üretilir)
   Extensions/Monitor        Vakit girince kilitler, pencere bitince açar
   Extensions/Shield         Kilit ekranının görünümü ("Öğle vakti", "Kıldım", "Acil durum")
   Extensions/ShieldAction   Kilit ekranı düğmeleri
+  Extensions/Widget         Ana ekran ve kilit ekranı widget'ı (sıradaki vakit)
 Apps/OdakKilidi/            İkinci uygulama (planlama aşamasında)
 ```
 
@@ -34,7 +35,7 @@ Proje dosyası depoda hazır; kurulum komutu gerekmez.
 2. `Apps/NamazKilidi/NamazKilidi.xcodeproj` dosyasını çift tıklayıp Xcode'da açın.
 3. Üstten bir iPhone simülatörü seçip Çalıştır (▶) düğmesine basın.
 
-Gerçek iPhone'da denemek için: Xcode'da dört hedefin (NamazKilidi, KilitMonitor, KilitShield, KilitShieldAction) **Signing & Capabilities** sekmesinde ekibinizi seçin. Kimlikler `com.saglam.namazkilidi` ile başlar. Ekran Süresi kilidi simülatörde çalışmaz; yalnızca gerçek iPhone'da denenebilir.
+Gerçek iPhone'da denemek için: Xcode'da beş hedefin (NamazKilidi, KilitMonitor, KilitShield, KilitShieldAction, KilitWidget) **Signing & Capabilities** sekmesinde ekibinizi seçin. Kimlikler `com.saglam.namazkilidi` ile başlar. Ekran Süresi kilidi simülatörde çalışmaz; yalnızca gerçek iPhone'da denenebilir.
 
 `project.yml` değişirse proje dosyası yeniden üretilmeli: `brew install xcodegen && cd Apps/NamazKilidi && xcodegen generate`. GitHub Actions'taki elle başlatılan iPhone derlemesi bunu kendisi yapar ve dala ekler.
 
@@ -42,7 +43,8 @@ Gerçek iPhone'da denemek için: Xcode'da dört hedefin (NamazKilidi, KilitMonit
 
 - **Ekran Süresi dağıtım izni:** TestFlight ve App Store için Apple'a ayrı başvuru gerekir. Uygulama ve 3 eklentinin her biri için ayrı istenir. Bekleme haftalar sürebilir; erken başvurun.
 - **Hava durumu:** Apple Developer hesabında App ID için WeatherKit hem App Services hem App Capabilities sekmesinde açık olmalı.
-- **Gizlilik:** Gizlilik politikası ve KVKK aydınlatma metni.
+- **Widget:** Apple Developer hesabında `com.saglam.namazkilidi.widget` kimliğine `group.com.saglam.namazkilidi` App Group'u bağlı olmalı.
+- **Gizlilik:** Politika `docs/gizlilik` içinde 9 dilde yayında; iletişim e-postası doldurulmalı. KVKK aydınlatma metni taslağı `Apps/NamazKilidi/Yayin/kvkk-aydinlatma-taslak.md` (web'de yayınlanmaz); hukukçuya okutulmalı.
 
 ## Testler
 
@@ -59,5 +61,3 @@ GitHub Actions her gönderimde çekirdek testleri Linux'ta çalıştırır. iPho
 ## Sıradaki işler
 
 - Abonelik ve ödeme ekranı (RevenueCat)
-- Widget ve kilit ekranı widget'ı (sonraki vakte geri sayım)
-- Ramazan modu
