@@ -24,7 +24,7 @@ public struct HijriDate: Hashable, Sendable {
         guard let noon = gregorian.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12)) else { return nil }
         let c = hijri.dateComponents([.year, .month, .day], from: noon)
         guard let y = c.year, let m = c.month, let d = c.day else { return nil }
-        year = y; month = m; day = d
+        self.year = y; self.month = m; self.day = d
     }
 
     public init(year: Int, month: Int, day: Int) {
