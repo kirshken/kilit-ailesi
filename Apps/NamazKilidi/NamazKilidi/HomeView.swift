@@ -120,22 +120,25 @@ struct HomeView: View {
             .accessibilityLabel("Şehir: \(model.location.name). Değiştir")
             Spacer()
             if let w = weather.current {
-                Button {
-                    showWeather = true
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: w.symbol).symbolRenderingMode(.multicolor)
-                        Text("\(w.temperature)°").monospacedDigit()
-                        weatherMark
+                VStack(spacing: 3) {
+                    Button {
+                        showWeather = true
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: w.symbol).symbolRenderingMode(.multicolor)
+                            Text("\(w.temperature)°").monospacedDigit()
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .padding(.horizontal, 12)
+                        .frame(height: 40)
+                        .background(theme.card, in: Capsule())
+                        .overlay(Capsule().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
                     }
-                    .font(.subheadline.weight(.medium))
-                    .padding(.horizontal, 12)
-                    .frame(height: 40)
-                    .background(theme.card, in: Capsule())
-                    .overlay(Capsule().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Hava \(w.temperature) derece, \(w.condition)")
+                    // Apple'ın kuralı: küçük Apple Weather işareti sıcaklığın hemen altında.
+                    weatherMark
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Hava \(w.temperature) derece, \(w.condition)")
             } else if weather.failed {
                 Button {
                     showWeather = true

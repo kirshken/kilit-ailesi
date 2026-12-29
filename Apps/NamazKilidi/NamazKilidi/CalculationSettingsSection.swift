@@ -19,7 +19,10 @@ struct CalculationSettingsSection: View {
                 get: { model.calculation.effectiveAsr(for: loc) },
                 set: { model.calculation.asr = $0; model.calculation.automatic = false }
             )) {
-                Text("Standart (Şafii, Mâlikî, Hanbelî)").tag(AsrMethod.standard)
+                // Türkiye'de Diyanet ikindiyi bu yöntemle (asr-ı evvel) hesaplar.
+                Text(model.calculation.effectiveMethod(for: loc) == .diyanet
+                     ? "Standart (Şafii, Mâlikî, Hanbelî) · Diyanet standardı"
+                     : "Standart (Şafii, Mâlikî, Hanbelî)").tag(AsrMethod.standard)
                 Text("Hanefi").tag(AsrMethod.hanafi)
             }
             Picker("Yüksek enlem", selection: $model.calculation.highLatitude) {
