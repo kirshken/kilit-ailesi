@@ -51,20 +51,20 @@ public enum CalculationMethod: String, CaseIterable, Codable, Sendable {
     /// Kısa ad (yerelleştirme anahtarı olarak da kullanılır).
     public var title: String {
         switch self {
-        case .diyanet: return "Diyanet İşleri Başkanlığı (Türkiye)"
-        case .mwl: return "Muslim World League"
-        case .isna: return "ISNA (Kuzey Amerika)"
-        case .egypt: return "Mısır Genel Araştırma Kurumu"
-        case .karachi: return "Karaçi İslami İlimler Üniversitesi"
-        case .ummAlQura: return "Ümmülkurâ (Mekke)"
-        case .dubai: return "Dubai (BAE)"
-        case .kuwait: return "Kuveyt"
-        case .qatar: return "Katar"
-        case .muis: return "MUIS (Singapur)"
-        case .jakim: return "JAKIM (Malezya)"
-        case .kemenag: return "Kemenag (Endonezya)"
-        case .uoif: return "UOIF (Fransa)"
-        case .russia: return "Rusya Müslümanları Dini İdaresi"
+        case .diyanet: return L("Diyanet İşleri Başkanlığı (Türkiye)")
+        case .mwl: return L("Muslim World League")
+        case .isna: return L("ISNA (Kuzey Amerika)")
+        case .egypt: return L("Mısır Genel Araştırma Kurumu")
+        case .karachi: return L("Karaçi İslami İlimler Üniversitesi")
+        case .ummAlQura: return L("Ümmülkurâ (Mekke)")
+        case .dubai: return L("Dubai (BAE)")
+        case .kuwait: return L("Kuveyt")
+        case .qatar: return L("Katar")
+        case .muis: return L("MUIS (Singapur)")
+        case .jakim: return L("JAKIM (Malezya)")
+        case .kemenag: return L("Kemenag (Endonezya)")
+        case .uoif: return L("UOIF (Fransa)")
+        case .russia: return L("Rusya Müslümanları Dini İdaresi")
         }
     }
 

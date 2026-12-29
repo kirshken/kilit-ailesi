@@ -208,7 +208,7 @@ final class QuranStore: ObservableObject {
             installed.insert(pack.id)
             selectMeal(pack.id)
         } catch {
-            mealError = "Meal indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin."
+            mealError = L("Meal indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.")
         }
     }
 
@@ -352,7 +352,7 @@ final class QuranStore: ObservableObject {
             state = .ready
             applySelectedMeal()
         } catch {
-            state = .failed("İndirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.")
+            state = .failed(L("İndirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin."))
         }
     }
 

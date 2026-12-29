@@ -11,8 +11,8 @@ packages:
 settings:
   base:
     DEVELOPMENT_TEAM: ""
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "2"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1,2"
 targets:
@@ -42,7 +42,11 @@ targets:
       path: NamazKilidi/Info.plist
       properties:
         CFBundleDisplayName: Vakit Geldi
-        CFBundleDevelopmentRegion: tr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Desteklenmeyen dilde İngilizce gösterilir; metinler Shared/Localizable.xcstrings içinde.
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
         UILaunchScreen: {}
         # remote-notification: aile verisi iCloud'da değişince (sessiz bildirim) kilit planı tazelenir.
         UIBackgroundModes: [fetch, remote-notification]
@@ -98,7 +102,11 @@ targets:
       path: Lite/Info.plist
       properties:
         CFBundleDisplayName: Vakit Geldi
-        CFBundleDevelopmentRegion: tr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Desteklenmeyen dilde İngilizce gösterilir; metinler Shared/Localizable.xcstrings içinde.
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
         UILaunchScreen: {}
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [com.saglam.namazkilidi.refresh]
@@ -132,6 +140,10 @@ targets:
       path: Extensions/Monitor/Info.plist
       properties:
         CFBundleDisplayName: KilitMonitor
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).MonitorExtension
@@ -159,6 +171,10 @@ targets:
       path: Extensions/Shield/Info.plist
       properties:
         CFBundleDisplayName: KilitShield
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
@@ -188,6 +204,10 @@ targets:
       path: Extensions/ShieldAction/Info.plist
       properties:
         CFBundleDisplayName: KilitShieldAction
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldActionExtension
@@ -217,7 +237,11 @@ targets:
       path: Extensions/Widget/Info.plist
       properties:
         CFBundleDisplayName: Vakit Geldi
-        CFBundleDevelopmentRegion: tr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Desteklenmeyen dilde İngilizce gösterilir; metinler Shared/Localizable.xcstrings içinde.
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:

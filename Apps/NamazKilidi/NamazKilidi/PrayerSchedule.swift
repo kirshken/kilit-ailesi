@@ -7,12 +7,12 @@ enum TimeSlot: CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .imsak: return "İmsak"
-        case .gunes: return "Güneş"
-        case .ogle: return "Öğle"
-        case .ikindi: return "İkindi"
-        case .aksam: return "Akşam"
-        case .yatsi: return "Yatsı"
+        case .imsak: return L("İmsak")
+        case .gunes: return L("Güneş")
+        case .ogle: return L("Öğle")
+        case .ikindi: return L("İkindi")
+        case .aksam: return L("Akşam")
+        case .yatsi: return L("Yatsı")
         }
     }
 
@@ -87,16 +87,16 @@ struct PrayerMoment {
 enum TurkishDate {
     static func gregorian(_ date: Date, calendar: Calendar) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "tr_TR")
+        f.locale = AppLanguage.locale
         f.calendar = calendar
         f.timeZone = calendar.timeZone
-        f.dateFormat = "d MMMM EEEE"
+        f.setPattern("d MMMM EEEE")
         return f.string(from: date)
     }
 
     static func time(_ date: Date, calendar: Calendar) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "tr_TR")
+        f.locale = AppLanguage.locale
         f.timeZone = calendar.timeZone
         f.dateFormat = "HH:mm"
         return f.string(from: date)
@@ -105,9 +105,9 @@ enum TurkishDate {
     static func short(_ day: DayKey, calendar: Calendar) -> String {
         guard let date = day.startDate(calendar: calendar) else { return day.description }
         let f = DateFormatter()
-        f.locale = Locale(identifier: "tr_TR")
+        f.locale = AppLanguage.locale
         f.timeZone = calendar.timeZone
-        f.dateFormat = "d MMM yyyy"
+        f.setPattern("d MMM yyyy")
         return f.string(from: date)
     }
 }

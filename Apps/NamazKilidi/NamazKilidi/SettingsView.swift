@@ -18,7 +18,7 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Konum") {
+            Section(L("Konum")) {
                 Button {
                     showLocations = true
                 } label: {
@@ -26,7 +26,7 @@ struct SettingsView: View {
                         Label(model.location.name, systemImage: "mappin.circle.fill")
                             .foregroundStyle(.primary)
                         Spacer()
-                        Text("Değiştir").foregroundStyle(.secondary)
+                        Text(L("Değiştir")).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -37,8 +37,8 @@ struct SettingsView: View {
 
             MealSettingsSection()
 
-            Section("Görünüm") {
-                Picker("Tema", selection: $appearance) {
+            Section(L("Görünüm")) {
+                Picker(L("Tema"), selection: $appearance) {
                     ForEach(Appearance.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.segmented)
@@ -50,21 +50,21 @@ struct SettingsView: View {
                     NavigationLink {
                         FamilyView()
                     } label: {
-                        Label(family.membership == nil ? "Aile modu" : family.familyName, systemImage: "person.2.fill")
+                        Label(family.membership == nil ? L("Aile modu") : family.familyName, systemImage: "person.2.fill")
                     }
                 } header: {
                     Text("Aile")
                 } footer: {
-                    Text("Aile hatmi, Ramazan'da iftar sofrası kilidi ve 13-17 yaş çocuğunuzun namaz kilidini yönetme. Apple'ın iCloud paylaşımıyla çalışır; hesap açılmaz.")
+                    Text(L("Aile hatmi, Ramazan'da iftar sofrası kilidi ve 13-17 yaş çocuğunuzun namaz kilidini yönetme. Apple'ın iCloud paylaşımıyla çalışır; hesap açılmaz."))
                 }
             }
 
             if AppConfig.lockFeatureEnabled {
             Section {
                 if model.isAuthorized {
-                    Label("Ekran Süresi izni verildi", systemImage: "checkmark.shield.fill")
+                    Label(L("Ekran Süresi izni verildi"), systemImage: "checkmark.shield.fill")
                     if family.canChangeSelection {
-                        Button(model.hasSelection ? "Kilitlenecek uygulamaları değiştir" : "Kilitlenecek uygulamaları seç") {
+                        Button(model.hasSelection ? L("Kilitlenecek uygulamaları değiştir") : L("Kilitlenecek uygulamaları seç")) {
                             showPicker = true
                         }
                     }
@@ -72,24 +72,24 @@ struct SettingsView: View {
                     Button {
                         showLockSetup = true
                     } label: {
-                        Label("Kilidi kur", systemImage: "lock.fill")
+                        Label(L("Kilidi kur"), systemImage: "lock.fill")
                     }
                 }
             } header: {
-                Text("Kilit")
+                Text(L("Kilit"))
             } footer: {
                 if !model.isAuthorized {
-                    Text("Vakitler kilit olmadan da çalışır. Kilit için Apple'ın Ekran Süresi izni gerekir; önce ne yapacağımızı kısaca anlatıyoruz.")
+                    Text(L("Vakitler kilit olmadan da çalışır. Kilit için Apple'ın Ekran Süresi izni gerekir; önce ne yapacağımızı kısaca anlatıyoruz."))
                 }
             }
 
             if model.isManagedByParent {
                 Section {
-                    Label("Kilit zamanlarını ebeveyniniz belirliyor", systemImage: "person.badge.shield.checkmark")
+                    Label(L("Kilit zamanlarını ebeveyniniz belirliyor"), systemImage: "person.badge.shield.checkmark")
                     if let plan = AppConfig.makeState().appliedChildPlan { PlanSummary(settings: plan.settings) }
                 }
             } else {
-            Section("Kilitlenecek vakitler") {
+            Section(L("Kilitlenecek vakitler")) {
                 ForEach(Prayer.allCases, id: \.self) { prayer in
                     Toggle(prayer.displayName, isOn: Binding(
                         get: { model.settings.enabledPrayers.contains(prayer) },
@@ -104,18 +104,18 @@ struct SettingsView: View {
             Section {
                 LockRangePicker(settings: $model.settings, next: model.upcomingLocks().first)
             } header: {
-                Text("Kilit aralığı")
+                Text(L("Kilit aralığı"))
             }
 
             Section {
-                Toggle("Katı mod", isOn: $model.settings.strictMode)
+                Toggle(L("Katı mod"), isOn: $model.settings.strictMode)
             } footer: {
-                Text("Günde 1 acil açma, 30 saniye bekleme.")
+                Text(L("Günde 1 acil açma, 30 saniye bekleme."))
             }
 
             Section {
-                Button("24 saat duraklat (özel hal, yolculuk, hastalık)") { model.pause(hours: 24) }
-                Button("3 gün duraklat") { model.pause(hours: 72) }
+                Button(L("24 saat duraklat (özel hal, yolculuk, hastalık)")) { model.pause(hours: 24) }
+                Button(L("3 gün duraklat")) { model.pause(hours: 72) }
             }
             }
             }
@@ -125,9 +125,9 @@ struct SettingsView: View {
                     confirmErase = true
                 } label: {
                     if isErasing {
-                        HStack { ProgressView(); Text("Siliniyor…") }
+                        HStack { ProgressView(); Text(L("Siliniyor…")) }
                     } else {
-                        Text("Verilerimi sil")
+                        Text(L("Verilerimi sil"))
                     }
                 }
                 .disabled(isErasing)
@@ -135,29 +135,29 @@ struct SettingsView: View {
                     Text(eraseMessage).font(.footnote).foregroundStyle(.secondary)
                 }
             } header: {
-                Text("Verileriniz")
+                Text(L("Verileriniz"))
             } footer: {
-                Text("Hesap yok; bütün bilgileriniz bu telefonda. Silince namaz takibi, kaza ve zikir sayıları, ayarlar, indirilen mealler ve widget bilgisi silinir, kilitler kaldırılır ve Ekran Süresi izni geri alınır. Aile modundaysanız iCloud'daki aile kayıtlarınız da silinir.")
+                Text(L("Hesap yok; bütün bilgileriniz bu telefonda. Silince namaz takibi, kaza ve zikir sayıları, ayarlar, indirilen mealler ve widget bilgisi silinir, kilitler kaldırılır ve Ekran Süresi izni geri alınır. Aile modundaysanız iCloud'daki aile kayıtlarınız da silinir."))
             }
 
             Section {
                 EmptyView()
             } footer: {
-                Text("Vakitler Diyanet'in hesap yöntemiyle telefonda hesaplanır; internet gerekmez. Diyanet'in yayınladığı vakitlerle en fazla 1 dakika fark olabilir.")
+                Text(L("Vakitler Diyanet'in hesap yöntemiyle telefonda hesaplanır; internet gerekmez. Diyanet'in yayınladığı vakitlerle en fazla 1 dakika fark olabilir."))
             }
         }
-        .navigationTitle("Ayarlar")
+        .navigationTitle(L("Ayarlar"))
         .scrollContentBackground(.hidden)
         .background(theme.background.ignoresSafeArea())
         .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
         .sheet(isPresented: $showLocations) { LocationPickerView() }
         .sheet(isPresented: $showLockSetup) { LockSetupView() }
-        .confirmationDialog("Bütün verileriniz silinsin mi?", isPresented: $confirmErase, titleVisibility: .visible) {
-            Button("Verilerimi sil", role: .destructive) { Task { await eraseAll() } }
+        .confirmationDialog(L("Bütün verileriniz silinsin mi?"), isPresented: $confirmErase, titleVisibility: .visible) {
+            Button(L("Verilerimi sil"), role: .destructive) { Task { await eraseAll() } }
         } message: {
             Text(family.role == .organizer
-                 ? "Bu geri alınamaz. Kurduğunuz aile de kapanır: davet, çocuk planları ve hatimler iCloud'dan silinir."
-                 : "Bu geri alınamaz. Uygulama ilk açılıştaki hâline döner.")
+                 ? L("Bu geri alınamaz. Kurduğunuz aile de kapanır: davet, çocuk planları ve hatimler iCloud'dan silinir.")
+                 : L("Bu geri alınamaz. Uygulama ilk açılıştaki hâline döner."))
         }
     }
 
@@ -167,11 +167,11 @@ struct SettingsView: View {
         defer { isErasing = false }
         var notes: [String] = []
         if let error = await family.eraseCloudData() {
-            notes.append("iCloud'daki aile kayıtları silinemedi: \(error) İnternete bağlanınca Aile ekranından ayrılabilirsiniz.")
+            notes.append(L("iCloud'daki aile kayıtları silinemedi: \(error) İnternete bağlanınca Aile ekranından ayrılabilirsiniz."))
         }
         let revoked = await model.eraseLocalData()
         if !revoked {
-            notes.append("Ekran Süresi izni geri alınamadı. iPhone Ayarlar > Ekran Süresi'nden kaldırabilirsiniz.")
+            notes.append(L("Ekran Süresi izni geri alınamadı. iPhone Ayarlar > Ekran Süresi'nden kaldırabilirsiniz."))
         }
         appearance = Appearance.system.rawValue
         ageGate = AgeGate.Result.unknown.rawValue
@@ -189,10 +189,10 @@ struct LockRangePicker: View {
     var body: some View {
         VStack(spacing: Spacing.s) {
             HStack(spacing: 0) {
-                wheel("Vakitten önce", value: settings.minutesBefore, choices: LockSettings.beforeChoices) {
+                wheel(L("Vakitten önce"), value: settings.minutesBefore, choices: LockSettings.beforeChoices) {
                     settings.setRange(before: $0, after: settings.minutesAfter)
                 }
-                wheel("Vakitten sonra", value: settings.minutesAfter, choices: LockSettings.afterChoices) {
+                wheel(L("Vakitten sonra"), value: settings.minutesAfter, choices: LockSettings.afterChoices) {
                     settings.setRange(before: settings.minutesBefore, after: $0)
                 }
             }
@@ -207,7 +207,7 @@ struct LockRangePicker: View {
                 .padding(Spacing.m)
                 .background(theme.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("Sıradaki kilit \(next.prayer.displayName), \(clock(next.start)) ile \(clock(next.end)) arası")
+                .accessibilityLabel(L("Sıradaki kilit \(next.prayer.displayName), \(clock(next.start)) ile \(clock(next.end)) arası"))
             }
         }
         .padding(.vertical, Spacing.xs)
@@ -218,7 +218,7 @@ struct LockRangePicker: View {
             Text(title).font(.subheadline.weight(.semibold))
             Picker(title, selection: Binding(get: { value }, set: set)) {
                 // Daha önce girilmiş ara değer de listede görünsün.
-                ForEach(Set(choices).union([value]).sorted(), id: \.self) { Text("\($0) dk").tag($0) }
+                ForEach(Set(choices).union([value]).sorted(), id: \.self) { Text(L("\($0) dk")).tag($0) }
             }
             .pickerStyle(.wheel)
             .frame(height: 120)
@@ -248,17 +248,17 @@ struct PalettePicker: View {
                     choice.preset = preset
                 }
             }
-            swatch(title: "Kendi rengim", palette: choice.custom, selected: choice.preset == nil, symbol: "paintbrush.fill") {
+            swatch(title: L("Kendi rengim"), palette: choice.custom, selected: choice.preset == nil, symbol: "paintbrush.fill") {
                 choice.preset = nil
             }
         }
         .padding(.vertical, Spacing.s)
 
         if choice.preset == nil {
-            ColorPicker("Vurgu rengi", selection: color(\.accent), supportsOpacity: false)
-            ColorPicker("Zemin tonu", selection: color(\.tint), supportsOpacity: false)
-            ColorPicker("Güneş rengi", selection: color(\.sun), supportsOpacity: false)
-            Text("Yazılar okunaklı kalsın diye renkler açık ve koyu temaya göre biraz ayarlanır.")
+            ColorPicker(L("Vurgu rengi"), selection: color(\.accent), supportsOpacity: false)
+            ColorPicker(L("Zemin tonu"), selection: color(\.tint), supportsOpacity: false)
+            ColorPicker(L("Güneş rengi"), selection: color(\.sun), supportsOpacity: false)
+            Text(L("Yazılar okunaklı kalsın diye renkler açık ve koyu temaya göre biraz ayarlanır."))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -293,7 +293,7 @@ struct PalettePicker: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(title) paleti")
+        .accessibilityLabel(L("\(title) paleti"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 

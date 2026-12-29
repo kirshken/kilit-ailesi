@@ -97,11 +97,11 @@ public struct ThemeChoice: Codable, Hashable, Sendable {
 
         public var title: String {
             switch self {
-            case .yesil: return "Zümrüt"
-            case .mavi: return "Gece mavisi"
-            case .gul: return "Gül kurusu"
-            case .toprak: return "Toprak"
-            case .mor: return "Lavanta"
+            case .yesil: return L("Zümrüt")
+            case .mavi: return L("Gece mavisi")
+            case .gul: return L("Gül kurusu")
+            case .toprak: return L("Toprak")
+            case .mor: return L("Lavanta")
             }
         }
 

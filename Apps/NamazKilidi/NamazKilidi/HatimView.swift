@@ -15,7 +15,7 @@ struct HatimListView: View {
         Form {
             if family.snapshot.hatims.isEmpty {
                 Section {
-                    Text("Henüz hatim yok. Yeni bir hatim başlatın; cüzleri ailenize dağıtın.")
+                    Text(L("Henüz hatim yok. Yeni bir hatim başlatın; cüzleri ailenize dağıtın."))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -28,7 +28,7 @@ struct HatimListView: View {
                             HStack {
                                 Text(hatim.title).font(.headline)
                                 Spacer()
-                                Text(hatim.isComplete ? "Tamamlandı" : "\(hatim.doneCount)/\(Hatim.cuzCount)")
+                                Text(hatim.isComplete ? L("Tamamlandı") : "\(hatim.doneCount)/\(Hatim.cuzCount)")
                                     .foregroundStyle(.secondary).monospacedDigit()
                             }
                             ProgressView(value: Double(hatim.doneCount), total: Double(Hatim.cuzCount))
@@ -41,11 +41,11 @@ struct HatimListView: View {
                 Button {
                     showNew = true
                 } label: {
-                    Label("Yeni hatim başlat", systemImage: "plus")
+                    Label(L("Yeni hatim başlat"), systemImage: "plus")
                 }
             }
         }
-        .navigationTitle("Aile hatmi")
+        .navigationTitle(L("Aile hatmi"))
         .scrollContentBackground(.hidden)
         .background(theme.background.ignoresSafeArea())
         .refreshable { await family.refresh() }
@@ -55,18 +55,18 @@ struct HatimListView: View {
     private var newHatimSheet: some View {
         NavigationStack {
             Form {
-                TextField("Adı (ör. Ramazan hatmi)", text: $title)
-                Toggle("Bitirme hedefi", isOn: $hasTarget)
+                TextField(L("Adı (ör. Ramazan hatmi)"), text: $title)
+                Toggle(L("Bitirme hedefi"), isOn: $hasTarget)
                 if hasTarget {
-                    DatePicker("Hedef", selection: $target, in: Date()..., displayedComponents: .date)
+                    DatePicker(L("Hedef"), selection: $target, in: Date()..., displayedComponents: .date)
                 }
             }
-            .navigationTitle("Yeni hatim")
+            .navigationTitle(L("Yeni hatim"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { showNew = false } }
+                ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { showNew = false } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Başlat") {
+                    Button(L("Başlat")) {
                         let t = title
                         let d = hasTarget ? target : nil
                         showNew = false
@@ -112,13 +112,13 @@ struct HatimDetailView: View {
         .navigationTitle(hatim?.title ?? "Hatim")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await family.refresh() }
-        .confirmationDialog(selected.map { "\($0.number). cüz" } ?? "", isPresented: Binding(
+        .confirmationDialog(selected.map { L("\($0.number). cüz") } ?? "", isPresented: Binding(
             get: { selected != nil }, set: { if !$0 { selected = nil } }
         ), titleVisibility: .visible, presenting: selected) { cuz in
             cuzActions(cuz)
         }
-        .confirmationDialog("Hatim silinsin mi?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Sil", role: .destructive) {
+        .confirmationDialog(L("Hatim silinsin mi?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(L("Sil"), role: .destructive) {
                 guard let hatim else { return }
                 Task {
                     await family.deleteHatim(hatim)
@@ -130,16 +130,16 @@ struct HatimDetailView: View {
 
     private func header(_ hatim: Hatim) -> some View {
         Card {
-            SectionLabel("İlerleme")
-            Text(hatim.isComplete ? "Hatim tamamlandı. Allah kabul etsin." : "\(hatim.doneCount) / \(Hatim.cuzCount) cüz okundu")
+            SectionLabel(L("İlerleme"))
+            Text(hatim.isComplete ? L("Hatim tamamlandı. Allah kabul etsin.") : L("\(hatim.doneCount) / \(Hatim.cuzCount) cüz okundu"))
                 .font(.title3.bold())
             ProgressView(value: Double(hatim.doneCount), total: Double(Hatim.cuzCount)).tint(theme.accent)
             if let target = hatim.targetDate {
-                Text("Hedef: \(target.formatted(date: .long, time: .omitted))").font(.footnote).foregroundStyle(.secondary)
+                Text(L("Hedef: \(target.formatted(date: .long, time: .omitted))")).font(.footnote).foregroundStyle(.secondary)
             }
             let mine = hatim.assigned(to: family.myName)
             if !mine.isEmpty {
-                Text("Sizin cüzleriniz: \(mine.map { String($0.number) }.joined(separator: ", "))")
+                Text(L("Sizin cüzleriniz: \(mine.map { String($0.number) }.joined(separator: ", "))"))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -150,7 +150,7 @@ struct HatimDetailView: View {
         let isMine = cuz.assignee == family.myName && !family.myName.isEmpty
         return VStack(spacing: 2) {
             Text("\(cuz.number)").font(.headline).monospacedDigit()
-            Text(cuz.assignee ?? "boş").font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
+            Text(cuz.assignee ?? L("boş")).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(cuz.assignee == nil ? Color.secondary : Color.primary)
         }
         .frame(maxWidth: .infinity, minHeight: 52)
@@ -163,15 +163,15 @@ struct HatimDetailView: View {
                 .stroke(isMine ? theme.accent : theme.track.opacity(0.6), lineWidth: isMine ? 1.5 : 0.5)
         )
         .foregroundStyle(cuz.isDone ? Color.white : Color.primary)
-        .accessibilityLabel("\(cuz.number). cüz, \(cuz.assignee ?? "boş")\(cuz.isDone ? ", okundu" : "")")
+        .accessibilityLabel(L("\(cuz.number). cüz, \(cuz.assignee ?? L("boş"))\(cuz.isDone ? L(", okundu") : "")"))
     }
 
     @ViewBuilder private func cuzActions(_ cuz: HatimCuz) -> some View {
         let me = family.myName
         if cuz.isDone {
-            Button("Okunmadı olarak işaretle") { change { h in h.setDone(cuz.number, false).map { c in [c] } ?? [] } }
+            Button(L("Okunmadı olarak işaretle")) { change { h in h.setDone(cuz.number, false).map { c in [c] } ?? [] } }
         } else {
-            Button("Okudum") {
+            Button(L("Okudum")) {
                 change { h in
                     var changed: [HatimCuz] = []
                     if h.cuz(cuz.number)?.assignee == nil, let c = h.assign(cuz.number, to: me) { changed.append(c) }
@@ -180,29 +180,29 @@ struct HatimDetailView: View {
                 }
             }
             if cuz.assignee != me {
-                Button("Bu cüzü ben okuyayım") { change { h in h.assign(cuz.number, to: me).map { c in [c] } ?? [] } }
+                Button(L("Bu cüzü ben okuyayım")) { change { h in h.assign(cuz.number, to: me).map { c in [c] } ?? [] } }
             }
             if cuz.assignee != nil {
-                Button("Boşa çıkar") { change { h in h.assign(cuz.number, to: nil).map { c in [c] } ?? [] } }
+                Button(L("Boşa çıkar")) { change { h in h.assign(cuz.number, to: nil).map { c in [c] } ?? [] } }
             }
         }
     }
 
     @ViewBuilder private func actions(_ hatim: Hatim) -> some View {
         if !hatim.unassigned.isEmpty {
-            SecondaryButton("Bana bir cüz ver") {
+            SecondaryButton(L("Bana bir cüz ver")) {
                 let me = family.myName
                 change { h in h.takeNext(for: me).map { c in [c] } ?? [] }
             }
             if family.role == .organizer, family.hatimNames.count > 1 {
-                SecondaryButton("Boş cüzleri aileye dağıt") {
+                SecondaryButton(L("Boş cüzleri aileye dağıt")) {
                     let names = family.hatimNames
                     change { h in h.distribute(among: names) }
                 }
             }
         }
         if family.role == .organizer {
-            Button("Hatmi sil", role: .destructive) { confirmDelete = true }
+            Button(L("Hatmi sil"), role: .destructive) { confirmDelete = true }
                 .frame(maxWidth: .infinity)
                 .padding(.top, Spacing.s)
         }

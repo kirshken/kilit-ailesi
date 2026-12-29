@@ -17,17 +17,17 @@ struct SkyArc {
         if now >= today.gunes && now < today.aksam {
             isDay = true
             start = today.gunes; end = today.aksam
-            startLabel = "Güneş"; endLabel = "Akşam"
+            startLabel = L("Güneş"); endLabel = L("Akşam")
             marks = [today.ogle, today.ikindi]
         } else if now >= today.aksam, let tomorrow {
             isDay = false
             start = today.aksam; end = tomorrow.gunes
-            startLabel = "Akşam"; endLabel = "Güneş"
+            startLabel = L("Akşam"); endLabel = L("Güneş")
             marks = [today.yatsi, tomorrow.imsak]
         } else if now < today.gunes, let yesterday {
             isDay = false
             start = yesterday.aksam; end = today.gunes
-            startLabel = "Akşam"; endLabel = "Güneş"
+            startLabel = L("Akşam"); endLabel = L("Güneş")
             marks = [yesterday.yatsi, today.imsak]
         } else {
             return nil
@@ -58,9 +58,9 @@ struct SkyCard: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(RamadanCalendar.isRamadan(DayKey(now, calendar: calendar)) && next == .aksam
-                         ? "İftara kalan"
+                         ? L("İftara kalan")
                          : RamadanCalendar.isRamadan(DayKey(now, calendar: calendar)) && next == .imsak
-                            ? "Sahurun bitmesine kalan" : "\(next.title) vaktine kalan")
+                            ? L("Sahurun bitmesine kalan") : L("\(next.title) vaktine kalan"))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(theme.accent)
                     Text(timerInterval: now...max(now, nextDate), countsDown: true)

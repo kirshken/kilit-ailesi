@@ -1,3 +1,4 @@
+import KilitCore
 import SwiftUI
 
 /// Ayarlar: meal seçimi. Uygulama yalnızca Arapça metinle gelir; mealler istenince iner.
@@ -6,16 +7,16 @@ struct MealSettingsSection: View {
 
     var body: some View {
         Section {
-            row(title: "Yalnızca Arapça", id: nil, installed: true)
+            row(title: L("Yalnızca Arapça"), id: nil, installed: true)
             ForEach(quran.catalog) { pack in
                 row(title: pack.name, id: pack.id, installed: quran.installed.contains(pack.id), pack: pack)
             }
         } header: {
-            Text("Meal")
+            Text(L("Meal"))
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 if quran.catalog.isEmpty {
-                    Text("Şu an indirilebilir meal yok. Telifi serbest mealler hazırlandıkça burada görünecek.")
+                    Text(L("Şu an indirilebilir meal yok. Telifi serbest mealler hazırlandıkça burada görünecek."))
                 }
                 if let error = quran.mealError { Text(error).foregroundStyle(.red) }
             }
@@ -39,7 +40,7 @@ struct MealSettingsSection: View {
                 Button {
                     Task { await quran.install(pack) }
                 } label: {
-                    Label(pack.bytes.map { "İndir (\(ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file)))" } ?? "İndir",
+                    Label(pack.bytes.map { L("İndir (\(ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file)))") } ?? L("İndir"),
                           systemImage: "arrow.down.circle")
                 }
                 .buttonStyle(.borderless)
@@ -49,7 +50,7 @@ struct MealSettingsSection: View {
         .onTapGesture { if installed { quran.selectMeal(id) } }
         .swipeActions {
             if let id, installed {
-                Button("Sil", role: .destructive) { quran.removeMeal(id) }
+                Button(L("Sil"), role: .destructive) { quran.removeMeal(id) }
             }
         }
     }

@@ -1,3 +1,4 @@
+import KilitCore
 import SwiftUI
 import KilitDesign
 
@@ -18,14 +19,14 @@ struct WeatherSheet: View {
                     Text("\(w.temperature)°")
                         .font(.system(size: 56, weight: .light, design: .rounded))
                     Text(w.condition).font(.title3)
-                    Text("Hissedilen \(w.feelsLike)°").foregroundStyle(.secondary)
+                    Text(L("Hissedilen \(w.feelsLike)°")).foregroundStyle(.secondary)
                     Text(model.location.name).font(.footnote).foregroundStyle(.secondary)
                 } else {
                     Image(systemName: "icloud.slash").font(.system(size: 48)).foregroundStyle(.secondary)
-                    Text("Hava durumu alınamadı").font(.title3)
-                    Text("Apple'ın hava durumu servisi şu an yanıt vermiyor.")
+                    Text(L("Hava durumu alınamadı")).font(.title3)
+                    Text(L("Apple'ın hava durumu servisi şu an yanıt vermiyor."))
                         .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    SecondaryButton("Tekrar dene") { Task { await weather.refresh(for: model.location) } }
+                    SecondaryButton(L("Tekrar dene")) { Task { await weather.refresh(for: model.location) } }
                 }
                 Spacer()
                 VStack(spacing: Spacing.s) {
@@ -38,15 +39,15 @@ struct WeatherSheet: View {
                         .frame(height: 14)
                     }
                     if let legal = weather.attributionLegal {
-                        Link("Hava durumu veri kaynakları", destination: legal).font(.footnote)
+                        Link(L("Hava durumu veri kaynakları"), destination: legal).font(.footnote)
                     }
                 }
             }
             .padding(Spacing.l)
-            .navigationTitle("Hava durumu")
+            .navigationTitle(L("Hava durumu"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(L("Bitti")) { dismiss() } }
             }
         }
         .presentationDetents([.medium])
@@ -107,7 +108,7 @@ struct NotificationSettingsSection: View {
                             }
                         }
                         if slot != .gunes {
-                            Toggle("Vaktinde ezan sesi", isOn: Binding(
+                            Toggle(L("Vaktinde ezan sesi"), isOn: Binding(
                                 get: { model.notificationSettings[slot].ezan },
                                 set: { model.notificationSettings[slot].ezan = $0 }
                             ))
@@ -118,17 +119,17 @@ struct NotificationSettingsSection: View {
                 .padding(.vertical, 2)
             }
         } header: {
-            Text("Vakit bildirimleri")
+            Text(L("Vakit bildirimleri"))
         } footer: {
             Text(NotificationScheduler.hasEzanSound
-                 ? "Ezan sesi yalnızca vaktinde gelen bildirimde çalar."
-                 : "Ezan sesi dosyası henüz eklenmedi; şimdilik bildirimlerde telefonun kendi sesi çalar.")
+                 ? L("Ezan sesi yalnızca vaktinde gelen bildirimde çalar.")
+                 : L("Ezan sesi dosyası henüz eklenmedi; şimdilik bildirimlerde telefonun kendi sesi çalar."))
         }
     }
 
     private func subtitle(_ pref: KilitCoreNotificationPreference) -> String {
         var text = NotificationPreferenceChoices.label(pref.minutesBefore)
-        if pref.ezan && pref.minutesBefore == 0 { text += " · Ezan açık" }
+        if pref.ezan && pref.minutesBefore == 0 { text += L(" · Ezan açık") }
         return text
     }
 }

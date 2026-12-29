@@ -7,11 +7,11 @@ public enum Prayer: String, CaseIterable, Codable, Hashable, Sendable {
     /// Kullanıcıya gösterilen Türkçe ad.
     public var displayName: String {
         switch self {
-        case .sabah: return "Sabah"
-        case .ogle: return "Öğle"
-        case .ikindi: return "İkindi"
-        case .aksam: return "Akşam"
-        case .yatsi: return "Yatsı"
+        case .sabah: return L("Sabah")
+        case .ogle: return L("Öğle")
+        case .ikindi: return L("İkindi")
+        case .aksam: return L("Akşam")
+        case .yatsi: return L("Yatsı")
         }
     }
 }

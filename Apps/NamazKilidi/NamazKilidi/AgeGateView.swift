@@ -1,3 +1,4 @@
+import KilitCore
 import SwiftUI
 import KilitDesign
 
@@ -23,16 +24,19 @@ struct AgeGateView: View {
     @State private var month = 1
 
     private let currentYear = Calendar.current.component(.year, from: Date())
-    private let months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
-                          "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    private let months: [String] = {
+        let f = DateFormatter()
+        f.locale = AppLanguage.locale
+        return f.standaloneMonthSymbols
+    }()
 
     var body: some View {
         if result == AgeGate.Result.under.rawValue {
             OnboardingPage(
                 systemImage: "person.crop.circle.badge.exclamationmark",
-                title: "Vakit Geldi 13 yaş ve üzeri içindir",
-                message: "Girdiğiniz tarihe göre şu an bu uygulamayı kullanamazsınız. Tarihi yanlış seçtiyseniz düzeltebilirsiniz.",
-                buttonTitle: "Doğum tarihini düzelt"
+                title: L("Vakit Geldi 13 yaş ve üzeri içindir"),
+                message: L("Girdiğiniz tarihe göre şu an bu uygulamayı kullanamazsınız. Tarihi yanlış seçtiyseniz düzeltebilirsiniz."),
+                buttonTitle: L("Doğum tarihini düzelt")
             ) {
                 year = nil
                 month = 1
@@ -44,26 +48,26 @@ struct AgeGateView: View {
                 Image(systemName: "calendar")
                     .font(.system(size: 52))
                     .foregroundStyle(theme.accent)
-                Text("Doğum tarihiniz")
+                Text(L("Doğum tarihiniz"))
                     .font(.title.bold())
-                Text("Vakit Geldi 13 yaş ve üzeri içindir. Doğum tarihiniz saklanmaz, yalnızca yaş sınırı için sorulur.")
+                Text(L("Vakit Geldi 13 yaş ve üzeri içindir. Doğum tarihiniz saklanmaz, yalnızca yaş sınırı için sorulur."))
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 HStack(spacing: 0) {
-                    Picker("Ay", selection: $month) {
+                    Picker(L("Ay"), selection: $month) {
                         ForEach(1...12, id: \.self) { Text(months[$0 - 1]).tag($0) }
                     }
                     .pickerStyle(.wheel)
-                    Picker("Yıl", selection: $year) {
-                        Text("Yıl").tag(Int?.none)
+                    Picker(L("Yıl"), selection: $year) {
+                        Text(L("Yıl")).tag(Int?.none)
                         ForEach((currentYear - 100...currentYear).reversed(), id: \.self) { Text(String($0)).tag(Int?.some($0)) }
                     }
                     .pickerStyle(.wheel)
                 }
                 .frame(height: 150)
                 Spacer()
-                PrimaryButton(year == nil ? "Doğum yılınızı seçin" : "Devam") {
+                PrimaryButton(year == nil ? L("Doğum yılınızı seçin") : L("Devam")) {
                     guard let year else { return }
                     let age = AgeGate.age(birthYear: year, birthMonth: month)
                     result = (age >= AgeGate.minimumAge ? AgeGate.Result.allowed : .under).rawValue

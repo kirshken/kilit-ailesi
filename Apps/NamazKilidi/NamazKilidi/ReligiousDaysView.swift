@@ -12,8 +12,8 @@ struct ReligiousDaysView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Dini Günler ve Geceler").font(.title2.bold())
-                    Text("Bugün \(model.hijriToday)").font(.subheadline).foregroundStyle(.secondary)
+                    Text(L("Dini Günler ve Geceler")).font(.title2.bold())
+                    Text(L("Bugün \(model.hijriToday)")).font(.subheadline).foregroundStyle(.secondary)
                 }
                 .padding(.top, Spacing.s)
 
@@ -29,7 +29,7 @@ struct ReligiousDaysView: View {
                 .background(theme.card, in: RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous).stroke(theme.track.opacity(0.6), lineWidth: 0.5))
 
-                Text("Tarihler Diyanet'in kullandığı hicri takvime göre hesaplanır. Kandiller, o günün akşamından itibaren idrak edilir.")
+                Text(L("Tarihler Diyanet'in kullandığı hicri takvime göre hesaplanır. Kandiller, o günün akşamından itibaren idrak edilir."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -53,7 +53,7 @@ struct ReligiousDaysView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text(remaining == 0 ? "Bugün" : (remaining == 1 ? "Yarın" : "\(remaining) gün"))
+            Text(remaining == 0 ? L("Bugün") : (remaining == 1 ? L("Yarın") : L("\(remaining) gün")))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(remaining <= 1 ? theme.accent : .secondary)
                 .monospacedDigit()

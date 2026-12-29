@@ -55,7 +55,7 @@ struct ZikirView: View {
                             Text("\(count)")
                                 .font(.system(size: 72, weight: .light, design: .rounded))
                                 .monospacedDigit()
-                            Text(z.target > 0 ? "/ \(z.target)" : "dokunarak sayın")
+                            Text(z.target > 0 ? "/ \(z.target)" : L("dokunarak sayın"))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
@@ -65,9 +65,9 @@ struct ZikirView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(z.name), \(count)")
-                .accessibilityHint("Saymak için dokunun")
+                .accessibilityHint(L("Saymak için dokunun"))
 
-                Text(rounds == 0 ? "Henüz tur yok" : "\(rounds) tur tamamlandı")
+                Text(rounds == 0 ? L("Henüz tur yok") : L("\(rounds) tur tamamlandı"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
 
@@ -76,17 +76,17 @@ struct ZikirView: View {
             .padding(.vertical, Spacing.m)
             .frame(maxWidth: .infinity)
             .background(theme.background.ignoresSafeArea())
-            .navigationTitle("Zikir")
+            .navigationTitle(L("Zikir"))
             .toolbar {
                 Button {
                     confirmReset = true
                 } label: {
                     Image(systemName: "arrow.counterclockwise")
                 }
-                .accessibilityLabel("Sıfırla")
+                .accessibilityLabel(L("Sıfırla"))
             }
-            .confirmationDialog("\(z.name) sayacı sıfırlansın mı?", isPresented: $confirmReset, titleVisibility: .visible) {
-                Button("Sıfırla", role: .destructive) { model.zikir.reset() }
+            .confirmationDialog(L("\(z.name) sayacı sıfırlansın mı?"), isPresented: $confirmReset, titleVisibility: .visible) {
+                Button(L("Sıfırla"), role: .destructive) { model.zikir.reset() }
             }
         }
     }

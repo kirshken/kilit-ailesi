@@ -1,3 +1,4 @@
+import KilitCore
 import SwiftUI
 import FamilyControls
 import KilitDesign
@@ -20,33 +21,33 @@ struct OnboardingView: View {
             case .welcome:
                 OnboardingPage(
                     systemImage: "moon.stars.fill",
-                    title: "Vakit girince telefon beklesin",
+                    title: L("Vakit girince telefon beklesin"),
                     message: AppConfig.lockFeatureEnabled
-                        ? "Namaz vakitlerini Diyanet'in yöntemiyle gösterir, isterseniz vakit girince seçtiğiniz uygulamaları kilitler."
-                        : "Namaz vakitlerini Diyanet'in yöntemiyle gösterir; kıble, Kur'an, zikir ve kaza takibi de burada.",
-                    buttonTitle: "Başlayalım"
+                        ? L("Namaz vakitlerini Diyanet'in yöntemiyle gösterir, isterseniz vakit girince seçtiğiniz uygulamaları kilitler.")
+                        : L("Namaz vakitlerini Diyanet'in yöntemiyle gösterir; kıble, Kur'an, zikir ve kaza takibi de burada."),
+                    buttonTitle: L("Başlayalım")
                 ) { step = .city }
             case .city:
                 cityStep
             case .lock:
                 LockExplainerView(
                     settings: model.settings,
-                    primaryTitle: "Kilidi kur",
+                    primaryTitle: L("Kilidi kur"),
                     primaryAction: {
                         Task {
                             let ok = await model.requestAuthorization()
                             step = ok ? .apps : .done
                         }
                     },
-                    secondaryTitle: "Şimdilik geç",
+                    secondaryTitle: L("Şimdilik geç"),
                     secondaryAction: { step = .done }
                 )
             case .apps:
                 OnboardingPage(
                     systemImage: "apps.iphone",
-                    title: "Hangi uygulamalar kilitlensin?",
-                    message: "Genelde sosyal medya ve oyunlar seçilir. Telefon, Mesajlar ve Haritalar'ı seçmemenizi öneririz.",
-                    buttonTitle: model.hasSelection ? "Devam" : "Uygulamaları seç"
+                    title: L("Hangi uygulamalar kilitlensin?"),
+                    message: L("Genelde sosyal medya ve oyunlar seçilir. Telefon, Mesajlar ve Haritalar'ı seçmemenizi öneririz."),
+                    buttonTitle: model.hasSelection ? L("Devam") : L("Uygulamaları seç")
                 ) {
                     if model.hasSelection { step = .done } else { showPicker = true }
                 }
@@ -54,22 +55,22 @@ struct OnboardingView: View {
             case .done:
                 OnboardingPage(
                     systemImage: "checkmark.circle.fill",
-                    title: "Hazır",
+                    title: L("Hazır"),
                     message: !AppConfig.lockFeatureEnabled
-                        ? "Vakitler hazır. Bildirimleri Ayarlar'dan düzenleyebilirsiniz."
+                        ? L("Vakitler hazır. Bildirimleri Ayarlar'dan düzenleyebilirsiniz.")
                         : model.isLockReady
-                        ? "Bir sonraki vakitte kilit devreye girecek. Vakitleri ve süreyi Ayarlar'dan değiştirebilirsiniz."
-                        : "Vakitler hazır. Kilidi istediğiniz zaman Ayarlar'dan kurabilirsiniz.",
-                    buttonTitle: "Bitir"
+                        ? L("Bir sonraki vakitte kilit devreye girecek. Vakitleri ve süreyi Ayarlar'dan değiştirebilirsiniz.")
+                        : L("Vakitler hazır. Kilidi istediğiniz zaman Ayarlar'dan kurabilirsiniz."),
+                    buttonTitle: L("Bitir")
                 ) { model.finishOnboarding() }
             }
         }
         .sheet(isPresented: $showLocations) { LocationPickerView() }
-        .alert("Bir sorun var", isPresented: Binding(
+        .alert(L("Bir sorun var"), isPresented: Binding(
             get: { model.errorMessage != nil },
             set: { if !$0 { model.errorMessage = nil } }
         )) {
-            Button("Tamam", role: .cancel) {}
+            Button(L("Tamam"), role: .cancel) {}
         } message: {
             Text(model.errorMessage ?? "")
         }
@@ -81,9 +82,9 @@ struct OnboardingView: View {
             Image(systemName: "mappin.and.ellipse")
                 .font(.system(size: 56))
                 .foregroundStyle(theme.accent)
-            Text("Hangi şehirdesiniz?")
+            Text(L("Hangi şehirdesiniz?"))
                 .font(.title.bold())
-            Text("Vakitler şehre göre değişir. Konumunuz yalnızca hesap için kullanılır ve telefonda kalır.")
+            Text(L("Vakitler şehre göre değişir. Konumunuz yalnızca hesap için kullanılır ve telefonda kalır."))
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -97,13 +98,13 @@ struct OnboardingView: View {
             }
             Spacer()
             if model.hasChosenLocation {
-                PrimaryButton("Devam") { step = AppConfig.lockFeatureEnabled ? .lock : .done }
-                SecondaryButton("Şehri değiştir") { showLocations = true }
+                PrimaryButton(L("Devam")) { step = AppConfig.lockFeatureEnabled ? .lock : .done }
+                SecondaryButton(L("Şehri değiştir")) { showLocations = true }
             } else {
-                PrimaryButton(finder.isSearching ? "Konum bulunuyor…" : "Konumumu kullan") {
+                PrimaryButton(finder.isSearching ? L("Konum bulunuyor…") : L("Konumumu kullan")) {
                     finder.find { model.setLocation($0) }
                 }
-                SecondaryButton("Listeden seç") { showLocations = true }
+                SecondaryButton(L("Listeden seç")) { showLocations = true }
             }
         }
         .padding(Spacing.l)

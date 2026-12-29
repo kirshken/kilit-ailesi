@@ -1,3 +1,4 @@
+import KilitCore
 import SwiftUI
 import KilitDesign
 
@@ -25,6 +26,7 @@ struct NamazKilidiApp: App {
                 .environmentObject(weather)
                 .environment(\.kilitTheme, model.theme)
                 .tint(model.theme.accent)
+                .environment(\.locale, AppLanguage.locale)
                 .preferredColorScheme(Appearance(rawValue: appearance)?.colorScheme)
         }
         .backgroundTask(.appRefresh(BackgroundRefresh.identifier)) { await BackgroundRefresh.run() }
@@ -38,9 +40,9 @@ enum Appearance: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .system: return "Sistem"
-        case .light: return "Açık"
-        case .dark: return "Koyu"
+        case .system: return L("Sistem")
+        case .light: return L("Açık")
+        case .dark: return L("Koyu")
         }
     }
     var colorScheme: ColorScheme? {
@@ -68,22 +70,22 @@ struct RootView: View {
             } else if model.hasCompletedOnboarding {
                 TabView(selection: $tab) {
                     HomeView()
-                        .tabItem { Label("Vakitler", systemImage: "clock.fill") }
+                        .tabItem { Label(L("Vakitler"), systemImage: "clock.fill") }
                         .tag(Tab.vakitler)
                     TrackingView()
                         .tabItem {
-                            Label(AppConfig.lockFeatureEnabled ? "Takip" : "Kaza",
+                            Label(AppConfig.lockFeatureEnabled ? L("Takip") : L("Kaza"),
                                   systemImage: AppConfig.lockFeatureEnabled ? "lock.shield" : "checkmark.circle")
                         }
                         .tag(Tab.takip)
                     QuranView()
-                        .tabItem { Label("Kur'an", systemImage: "book") }
+                        .tabItem { Label(L("Kur'an"), systemImage: "book") }
                         .tag(Tab.kuran)
                     QiblaView()
-                        .tabItem { Label("Kıble", systemImage: "safari") }
+                        .tabItem { Label(L("Kıble"), systemImage: "safari") }
                         .tag(Tab.kible)
                     ZikirView()
-                        .tabItem { Label("Zikir", image: "Tesbih") }
+                        .tabItem { Label(L("Zikir"), image: "Tesbih") }
                         .tag(Tab.zikir)
                 }
             } else {

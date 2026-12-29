@@ -33,12 +33,12 @@ struct FamilyView: View {
             if family.membership != nil, !family.needsJoinSetup {
                 Section {
                     Button(role: .destructive) { confirmLeave = true } label: {
-                        Text(family.role == .organizer ? "Aileyi kapat" : "Aileden ayrıl")
+                        Text(family.role == .organizer ? L("Aileyi kapat") : L("Aileden ayrıl"))
                     }
                 } footer: {
                     Text(family.role == .organizer
-                         ? "Aile kapatılınca davet, çocuk planları ve hatimler iCloud'dan silinir. Çocukların telefonundaki kilit ayarları son hâliyle kalır."
-                         : "Ayrılınca adınız aile listesinden çıkar, okumadığınız cüzler boşa düşer.")
+                         ? L("Aile kapatılınca davet, çocuk planları ve hatimler iCloud'dan silinir. Çocukların telefonundaki kilit ayarları son hâliyle kalır.")
+                         : L("Ayrılınca adınız aile listesinden çıkar, okumadığınız cüzler boşa düşer."))
                 }
             }
         }
@@ -49,9 +49,9 @@ struct FamilyView: View {
         .overlay { if family.isBusy { ProgressView() } }
         .refreshable { await family.refresh() }
         .task { await family.refresh() }
-        .confirmationDialog(family.role == .organizer ? "Aile kapatılsın mı?" : "Aileden ayrılınsın mı?",
+        .confirmationDialog(family.role == .organizer ? L("Aile kapatılsın mı?") : L("Aileden ayrılınsın mı?"),
                             isPresented: $confirmLeave, titleVisibility: .visible) {
-            Button(family.role == .organizer ? "Aileyi kapat" : "Ayrıl", role: .destructive) {
+            Button(family.role == .organizer ? L("Aileyi kapat") : L("Ayrıl"), role: .destructive) {
                 Task { await family.leave() }
             }
         }
@@ -65,13 +65,13 @@ struct FamilyView: View {
             Button {
                 Task { await family.presentInvite() }
             } label: {
-                Label("Aileye davet et", systemImage: "person.crop.circle.badge.plus")
+                Label(L("Aileye davet et"), systemImage: "person.crop.circle.badge.plus")
             }
         } footer: {
-            Text("Davet bağlantısını Mesajlar ya da Mail ile gönderin. Katılmak için Vakit Geldi'nin yüklü olması ve iCloud'a giriş yapılmış olması yeterli.")
+            Text(L("Davet bağlantısını Mesajlar ya da Mail ile gönderin. Katılmak için Vakit Geldi'nin yüklü olması ve iCloud'a giriş yapılmış olması yeterli."))
         }
 
-        Section("Aile üyeleri") {
+        Section(L("Aile üyeleri")) {
             ForEach(family.snapshot.members) { member in
                 HStack {
                     Text(member.name)
@@ -91,7 +91,7 @@ struct FamilyView: View {
     @ViewBuilder private var memberSections: some View {
         Section {
             Text(family.familyName).font(.headline)
-            Text("\(family.myName) olarak katıldınız.").foregroundStyle(.secondary)
+            Text(L("\(family.myName) olarak katıldınız.")).foregroundStyle(.secondary)
         }
         IftarMemberSection()
         HatimLinkSection()
@@ -107,24 +107,24 @@ private struct FamilyIntroSections: View {
 
     var body: some View {
         Section {
-            InfoRow(systemImage: "person.2.fill", title: "Birlikte",
-                    message: "Ailenizle hatim okuyun, Ramazan'da iftar sofrasında telefonlar kilitlensin.")
-            InfoRow(systemImage: "lock.shield", title: "13-17 yaş çocuklar için",
-                    message: "Çocuğunuzun namaz kilidini kendi telefonunuzdan ayarlayın. Apple Aile Paylaşımı'nda çocuk hesabı gerekir.")
-            InfoRow(systemImage: "icloud", title: "Hesap yok, sunucu yok",
-                    message: "Aile bilgisi Apple'ın iCloud paylaşımıyla yalnız aile üyeleri arasında taşınır. Biz göremeyiz.")
+            InfoRow(systemImage: "person.2.fill", title: L("Birlikte"),
+                    message: L("Ailenizle hatim okuyun, Ramazan'da iftar sofrasında telefonlar kilitlensin."))
+            InfoRow(systemImage: "lock.shield", title: L("13-17 yaş çocuklar için"),
+                    message: L("Çocuğunuzun namaz kilidini kendi telefonunuzdan ayarlayın. Apple Aile Paylaşımı'nda çocuk hesabı gerekir."))
+            InfoRow(systemImage: "icloud", title: L("Hesap yok, sunucu yok"),
+                    message: L("Aile bilgisi Apple'ın iCloud paylaşımıyla yalnız aile üyeleri arasında taşınır. Biz göremeyiz."))
         }
         Section {
-            TextField("Ailenin adı (ör. Sağlam ailesi)", text: $familyName)
-            TextField("Ailedeki adınız (ör. Babam)", text: $myName)
-            Button("Aileyi kur") {
+            TextField(L("Ailenin adı (ör. Sağlam ailesi)"), text: $familyName)
+            TextField(L("Ailedeki adınız (ör. Babam)"), text: $myName)
+            Button(L("Aileyi kur")) {
                 Task { await family.createFamily(name: familyName, myName: myName) }
             }
             .disabled(familyName.trimmingCharacters(in: .whitespaces).isEmpty || myName.trimmingCharacters(in: .whitespaces).isEmpty)
         } header: {
-            Text("Aile kur")
+            Text(L("Aile kur"))
         } footer: {
-            Text("Davet aldıysanız aileyi kurmayın; davet bağlantısına dokunmanız yeterli.")
+            Text(L("Davet aldıysanız aileyi kurmayın; davet bağlantısına dokunmanız yeterli."))
         }
     }
 }
@@ -139,33 +139,33 @@ private struct JoinFamilySections: View {
 
     var body: some View {
         Section {
-            Text("\(family.familyName) ailesine davet edildiniz.").font(.headline)
-            TextField("Ailedeki adınız", text: $name)
+            Text(L("\(family.familyName) ailesine davet edildiniz.")).font(.headline)
+            TextField(L("Ailedeki adınız"), text: $name)
         }
         Section {
-            Picker("Bu telefon kimin?", selection: $isChild) {
-                Text("Yetişkin").tag(false)
-                Text("Çocuk (13-17)").tag(true)
+            Picker(L("Bu telefon kimin?"), selection: $isChild) {
+                Text(L("Yetişkin")).tag(false)
+                Text(L("Çocuk (13-17)")).tag(true)
             }
             .pickerStyle(.segmented)
             if isChild {
                 if family.openChildSlots.isEmpty {
-                    Text("Ebeveyniniz henüz çocuk eklemedi. Ebeveyninizden Aile ekranında \u{201C}Çocuk ekle\u{201D}ye dokunmasını isteyin, sonra bu ekranı aşağı çekerek yenileyin.")
+                    Text(L("Ebeveyniniz henüz çocuk eklemedi. Ebeveyninizden Aile ekranında \u{201C}Çocuk ekle\u{201D}ye dokunmasını isteyin, sonra bu ekranı aşağı çekerek yenileyin."))
                         .font(.footnote).foregroundStyle(.secondary)
                 } else {
-                    Picker("Ben", selection: $childSlot) {
-                        Text("Seçin").tag(ChildLockPlan?.none)
+                    Picker(L("Ben"), selection: $childSlot) {
+                        Text(L("Seçin")).tag(ChildLockPlan?.none)
                         ForEach(family.openChildSlots) { Text($0.name).tag(ChildLockPlan?.some($0)) }
                     }
                 }
             }
         } footer: {
             Text(isChild
-                 ? "Çocuk telefonunda kilit zamanlarını ebeveyn belirler. Kurulumda ebeveynin bu telefonda kendi Apple hesabıyla onay vermesi gerekir."
-                 : "Yetişkinler hatme ve isterlerse iftar sofrası kilidine katılır. Kendi kilit ayarlarınız sizde kalır.")
+                 ? L("Çocuk telefonunda kilit zamanlarını ebeveyn belirler. Kurulumda ebeveynin bu telefonda kendi Apple hesabıyla onay vermesi gerekir.")
+                 : L("Yetişkinler hatme ve isterlerse iftar sofrası kilidine katılır. Kendi kilit ayarlarınız sizde kalır."))
         }
         Section {
-            Button("Katıl") {
+            Button(L("Katıl")) {
                 Task { await family.completeJoin(name: name.isEmpty ? (childSlot?.name ?? "") : name,
                                                  childSlot: isChild ? childSlot : nil) }
             }
@@ -188,36 +188,36 @@ private struct ChildSections: View {
         let approved = family.membership?.childAuthorizationApproved == true && model.isAuthorized
         Section {
             Text(family.familyName).font(.headline)
-            Text("\(family.myName) olarak katıldınız. Kilit zamanlarını ebeveyniniz belirler.")
+            Text(L("\(family.myName) olarak katıldınız. Kilit zamanlarını ebeveyniniz belirler."))
                 .foregroundStyle(.secondary)
         }
         Section {
             if approved {
-                Label("Ebeveyn onayı verildi", systemImage: "checkmark.shield.fill")
+                Label(L("Ebeveyn onayı verildi"), systemImage: "checkmark.shield.fill")
             } else {
                 Button {
                     Task { await family.approveChildLock() }
                 } label: {
-                    Label("Ebeveyn onayını iste", systemImage: "person.badge.shield.checkmark")
+                    Label(L("Ebeveyn onayını iste"), systemImage: "person.badge.shield.checkmark")
                 }
             }
             if approved {
                 if model.hasSelection {
-                    Label("Kilitlenecek uygulamalar seçildi", systemImage: "checkmark.circle.fill")
+                    Label(L("Kilitlenecek uygulamalar seçildi"), systemImage: "checkmark.circle.fill")
                 }
                 if family.canChangeSelection {
-                    Button(model.hasSelection ? "Kilitlenecek uygulamaları değiştir" : "Kilitlenecek uygulamaları seç") {
+                    Button(model.hasSelection ? L("Kilitlenecek uygulamaları değiştir") : L("Kilitlenecek uygulamaları seç")) {
                         showPicker = true
                     }
                 }
             }
         } header: {
-            Text("Kilit kurulumu")
+            Text(L("Kilit kurulumu"))
         } footer: {
-            Text("Onayı ebeveyniniz bu telefonda kendi Apple hesabıyla verir. Onaydan sonra kilit izni ve uygulama ebeveyn onayı olmadan kaldırılamaz. Hangi uygulamaları seçtiğiniz bu telefondan çıkmaz; ebeveyniniz yalnızca kilidin kurulduğunu görür.")
+            Text(L("Onayı ebeveyniniz bu telefonda kendi Apple hesabıyla verir. Onaydan sonra kilit izni ve uygulama ebeveyn onayı olmadan kaldırılamaz. Hangi uygulamaları seçtiğiniz bu telefondan çıkmaz; ebeveyniniz yalnızca kilidin kurulduğunu görür."))
         }
         if let plan = AppConfig.makeState().appliedChildPlan {
-            Section("Ebeveyninizin belirlediği kilit") {
+            Section(L("Ebeveyninizin belirlediği kilit")) {
                 PlanSummary(settings: plan.settings)
             }
         }
@@ -233,11 +233,11 @@ struct PlanSummary: View {
     var body: some View {
         let prayers = Prayer.allCases.filter { settings.enabledPrayers.contains($0) }.map(\.displayName)
         VStack(alignment: .leading, spacing: 4) {
-            Text(prayers.isEmpty ? "Kilitli vakit yok" : prayers.joined(separator: ", "))
+            Text(prayers.isEmpty ? L("Kilitli vakit yok") : prayers.joined(separator: ", "))
             Text(settings.withinLimits.rangeText).font(.footnote).foregroundStyle(.secondary)
-            if settings.strictMode { Text("Katı mod açık").font(.footnote).foregroundStyle(.secondary) }
+            if settings.strictMode { Text(L("Katı mod açık")).font(.footnote).foregroundStyle(.secondary) }
             if let until = settings.pausedUntil, until > Date() {
-                Text("Duraklatıldı: \(until.formatted(date: .abbreviated, time: .shortened)) tarihine kadar")
+                Text(L("Duraklatıldı: \(until.formatted(date: .abbreviated, time: .shortened)) tarihine kadar"))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -266,27 +266,27 @@ private struct ChildrenSection: View {
             Button {
                 showAdd = true
             } label: {
-                Label("Çocuk ekle", systemImage: "plus")
+                Label(L("Çocuk ekle"), systemImage: "plus")
             }
         } header: {
-            Text("Çocuklar (13-17 yaş)")
+            Text(L("Çocuklar (13-17 yaş)"))
         } footer: {
-            Text("Çocuğu ekleyin, sonra daveti onun telefonuna gönderin. Çocuk davete katılırken adını seçer; ilk kurulumda onun telefonunda kendi Apple hesabınızla onay verirsiniz.")
+            Text(L("Çocuğu ekleyin, sonra daveti onun telefonuna gönderin. Çocuk davete katılırken adını seçer; ilk kurulumda onun telefonunda kendi Apple hesabınızla onay verirsiniz."))
         }
-        .alert("Çocuk ekle", isPresented: $showAdd) {
-            TextField("Adı", text: $newChildName)
-            Button("Ekle") {
+        .alert(L("Çocuk ekle"), isPresented: $showAdd) {
+            TextField(L("Adı"), text: $newChildName)
+            Button(L("Ekle")) {
                 let name = newChildName
                 newChildName = ""
                 Task { _ = await family.addChild(name: name) }
             }
-            Button("Vazgeç", role: .cancel) { newChildName = "" }
+            Button(L("Vazgeç"), role: .cancel) { newChildName = "" }
         }
     }
 
     private func status(for plan: ChildLockPlan) -> String {
-        guard let member = family.member(forChild: plan.childKey) else { return "Henüz katılmadı" }
-        return member.lockReady ? "Kilit kurulu" : "Katıldı, kilit kurulumu bekleniyor"
+        guard let member = family.member(forChild: plan.childKey) else { return L("Henüz katılmadı") }
+        return member.lockReady ? L("Kilit kurulu") : L("Katıldı, kilit kurulumu bekleniyor")
     }
 }
 
@@ -306,7 +306,7 @@ struct ChildPlanEditor: View {
 
     var body: some View {
         Form {
-            Section("Kilitlenecek vakitler") {
+            Section(L("Kilitlenecek vakitler")) {
                 ForEach(Prayer.allCases, id: \.self) { prayer in
                     Toggle(prayer.displayName, isOn: Binding(
                         get: { plan.settings.enabledPrayers.contains(prayer) },
@@ -317,60 +317,60 @@ struct ChildPlanEditor: View {
                     ))
                 }
             }
-            Section("Kilit aralığı") {
+            Section(L("Kilit aralığı")) {
                 // Çocuk başka şehirde olabilir; burada saat gösterilmez.
                 LockRangePicker(settings: $plan.settings, next: nil)
             }
             Section {
-                Toggle("Katı mod", isOn: $plan.settings.strictMode)
+                Toggle(L("Katı mod"), isOn: $plan.settings.strictMode)
             } footer: {
-                Text("Günde 1 acil açma, 30 saniye bekleme.")
+                Text(L("Günde 1 acil açma, 30 saniye bekleme."))
             }
             Section {
                 if let until = plan.settings.pausedUntil, until > Date() {
-                    Text("Duraklatıldı: \(until.formatted(date: .abbreviated, time: .shortened)) tarihine kadar")
-                    Button("Şimdi devam et") { plan.settings.pausedUntil = nil }
+                    Text(L("Duraklatıldı: \(until.formatted(date: .abbreviated, time: .shortened)) tarihine kadar"))
+                    Button(L("Şimdi devam et")) { plan.settings.pausedUntil = nil }
                 } else {
-                    Button("24 saat duraklat") { plan.settings.pausedUntil = Date().addingTimeInterval(24 * 3600) }
-                    Button("3 gün duraklat") { plan.settings.pausedUntil = Date().addingTimeInterval(72 * 3600) }
+                    Button(L("24 saat duraklat")) { plan.settings.pausedUntil = Date().addingTimeInterval(24 * 3600) }
+                    Button(L("3 gün duraklat")) { plan.settings.pausedUntil = Date().addingTimeInterval(72 * 3600) }
                 }
             } header: {
-                Text("Duraklat")
+                Text(L("Duraklat"))
             } footer: {
-                Text("Özel hal, yolculuk ya da hastalıkta kilitleri buradan duraklatın; çocuğun telefonunda duraklatma yoktur.")
+                Text(L("Özel hal, yolculuk ya da hastalıkta kilitleri buradan duraklatın; çocuğun telefonunda duraklatma yoktur."))
             }
             Section {
-                Toggle("Çocuk kilitlenecek uygulamaları değiştirebilsin", isOn: $plan.allowSelectionChange)
+                Toggle(L("Çocuk kilitlenecek uygulamaları değiştirebilsin"), isOn: $plan.allowSelectionChange)
             } footer: {
-                Text("Uygulamalar çocuğun telefonunda seçilir ve oradan çıkmaz. Seçimi birlikte yaptıktan sonra bunu kapatabilirsiniz.")
+                Text(L("Uygulamalar çocuğun telefonunda seçilir ve oradan çıkmaz. Seçimi birlikte yaptıktan sonra bunu kapatabilirsiniz."))
             }
             Section {
-                Button("Kaydet ve gönder") {
+                Button(L("Kaydet ve gönder")) {
                     Task {
                         await family.saveChildPlan(plan)
                         if family.errorMessage == nil { dismiss() }
                     }
                 }
             } footer: {
-                Text("Çocuğun telefonu internete bağlıyken birkaç dakika içinde uygulanır.")
+                Text(L("Çocuğun telefonu internete bağlıyken birkaç dakika içinde uygulanır."))
             }
             Section {
-                Button("Çocuğu aileden çıkar", role: .destructive) { confirmRemove = true }
+                Button(L("Çocuğu aileden çıkar"), role: .destructive) { confirmRemove = true }
             }
         }
         .navigationTitle(plan.name)
         .scrollContentBackground(.hidden)
         .background(theme.background.ignoresSafeArea())
         .disabled(family.isBusy)
-        .confirmationDialog("\(plan.name) aileden çıkarılsın mı?", isPresented: $confirmRemove, titleVisibility: .visible) {
-            Button("Çıkar", role: .destructive) {
+        .confirmationDialog(L("\(plan.name) aileden çıkarılsın mı?"), isPresented: $confirmRemove, titleVisibility: .visible) {
+            Button(L("Çıkar"), role: .destructive) {
                 Task {
                     await family.removeChild(plan)
                     dismiss()
                 }
             }
         } message: {
-            Text("Kilit ayarları çocuğun telefonunda son hâliyle kalır, ama artık siz yönetemezsiniz.")
+            Text(L("Kilit ayarları çocuğun telefonunda son hâliyle kalır, ama artık siz yönetemezsiniz."))
         }
     }
 }
@@ -383,28 +383,28 @@ private struct IftarFamilySection: View {
     var body: some View {
         let current = family.snapshot.info?.iftarTable ?? IftarTableSettings()
         Section {
-            Toggle("İftar sofrası kilidi", isOn: Binding(
+            Toggle(L("İftar sofrası kilidi"), isOn: Binding(
                 get: { current.isEnabled },
                 set: { on in Task { await family.saveFamilyIftar(IftarTableSettings(isEnabled: on, minutesBefore: current.minutesBefore, minutesAfter: current.minutesAfter)) } }
             ))
             if current.isEnabled {
-                Picker("İftardan önce", selection: Binding(
+                Picker(L("İftardan önce"), selection: Binding(
                     get: { current.minutesBefore },
                     set: { v in Task { await family.saveFamilyIftar(IftarTableSettings(isEnabled: true, minutesBefore: v, minutesAfter: current.minutesAfter)) } }
                 )) {
-                    ForEach(IftarTableSettings.beforeOptions, id: \.self) { Text($0 == 0 ? "İftarda" : "\($0) dk önce").tag($0) }
+                    ForEach(IftarTableSettings.beforeOptions, id: \.self) { Text($0 == 0 ? L("İftarda") : L("\($0) dk önce")).tag($0) }
                 }
-                Picker("İftardan sonra", selection: Binding(
+                Picker(L("İftardan sonra"), selection: Binding(
                     get: { current.minutesAfter },
                     set: { v in Task { await family.saveFamilyIftar(IftarTableSettings(isEnabled: true, minutesBefore: current.minutesBefore, minutesAfter: v)) } }
                 )) {
-                    ForEach(IftarTableSettings.afterOptions, id: \.self) { Text("\($0) dk").tag($0) }
+                    ForEach(IftarTableSettings.afterOptions, id: \.self) { Text(L("\($0) dk")).tag($0) }
                 }
             }
         } header: {
-            Text("Ramazan: iftar sofrası")
+            Text(L("Ramazan: iftar sofrası"))
         } footer: {
-            Text("Ramazan'da iftar vakti seçtiğiniz uygulamalar kilitlenir, aile sofrada birlikte olur. Sizin telefonunuzda ve çocuklarınkinde açılır; yetişkin üyeler kendi telefonlarında katılmayı seçer.")
+            Text(L("Ramazan'da iftar vakti seçtiğiniz uygulamalar kilitlenir, aile sofrada birlikte olur. Sizin telefonunuzda ve çocuklarınkinde açılır; yetişkin üyeler kendi telefonlarında katılmayı seçer."))
         }
     }
 }
@@ -417,20 +417,20 @@ private struct IftarMemberSection: View {
         let familyIftar = family.snapshot.info?.iftarTable ?? IftarTableSettings()
         Section {
             if familyIftar.isEnabled {
-                Toggle("Ben de katılıyorum", isOn: Binding(
+                Toggle(L("Ben de katılıyorum"), isOn: Binding(
                     get: { model.iftarTable.isEnabled },
                     set: { family.setIftarOptIn($0) }
                 ))
-                Text("İftardan \(familyIftar.minutesBefore) dk önce başlar, \(familyIftar.minutesAfter) dk sonra biter.")
+                Text(L("İftardan \(familyIftar.minutesBefore) dk önce başlar, \(familyIftar.minutesAfter) dk sonra biter."))
                     .font(.footnote).foregroundStyle(.secondary)
             } else {
-                Text("Aile iftar sofrası kilidini açmadı.").foregroundStyle(.secondary)
+                Text(L("Aile iftar sofrası kilidini açmadı.")).foregroundStyle(.secondary)
             }
         } header: {
-            Text("Ramazan: iftar sofrası")
+            Text(L("Ramazan: iftar sofrası"))
         } footer: {
             if !model.isLockReady {
-                Text("Katılmak için önce Ayarlar'dan kendi kilidinizi kurun; kilitlenecek uygulamaları siz seçersiniz.")
+                Text(L("Katılmak için önce Ayarlar'dan kendi kilidinizi kurun; kilitlenecek uygulamaları siz seçersiniz."))
             }
         }
     }
@@ -441,8 +441,8 @@ private struct IftarChildSection: View {
 
     var body: some View {
         if model.iftarTable.isEnabled {
-            Section("Ramazan: iftar sofrası") {
-                Text("Ramazan'da iftardan \(model.iftarTable.minutesBefore) dk önce başlar, \(model.iftarTable.minutesAfter) dk sonra biter.")
+            Section(L("Ramazan: iftar sofrası")) {
+                Text(L("Ramazan'da iftardan \(model.iftarTable.minutesBefore) dk önce başlar, \(model.iftarTable.minutesAfter) dk sonra biter."))
                     .foregroundStyle(.secondary)
             }
         }
@@ -458,7 +458,7 @@ private struct HatimLinkSection: View {
                 HatimListView()
             } label: {
                 HStack {
-                    Label("Aile hatmi", systemImage: "book.closed")
+                    Label(L("Aile hatmi"), systemImage: "book.closed")
                     Spacer()
                     if let active = family.snapshot.hatims.first(where: { !$0.isComplete }) {
                         Text("\(active.doneCount)/\(Hatim.cuzCount)").foregroundStyle(.secondary).monospacedDigit()

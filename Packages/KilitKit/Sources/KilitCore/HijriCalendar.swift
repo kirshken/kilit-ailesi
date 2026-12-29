@@ -7,8 +7,8 @@ public struct HijriDate: Hashable, Sendable {
     public let month: Int
     public let day: Int
 
-    public static let monthNames = ["Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir",
-                                    "Recep", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"]
+    public static let monthNames = [L("Muharrem"), L("Safer"), L("Rebiülevvel"), L("Rebiülahir"), L("Cemaziyelevvel"), L("Cemaziyelahir"),
+                                    L("Recep"), L("Şaban"), L("Ramazan"), L("Şevval"), L("Zilkade"), L("Zilhicce")]
 
     public var monthName: String { (1...12).contains(month) ? Self.monthNames[month - 1] : "" }
 
@@ -60,29 +60,29 @@ public enum ReligiousCalendar {
                 result.append(ReligiousDay(name: name, kind: kind, day: day, hijri: h))
             }
             switch (h.month, h.day) {
-            case (7, 1): add("Üç Ayların Başlangıcı", .takvim)
-            case (7, 26): add("Miraç Kandili", .kandil)
-            case (8, 14): add("Berat Kandili", .kandil)
-            case (9, 1): add("Ramazan Başlangıcı", .ramazan)
-            case (9, 26): add("Kadir Gecesi", .kandil)
-            case (10, 1): add("Ramazan Bayramı", .bayram)
-            case (12, 9): add("Kurban Bayramı Arefesi", .arefe)
-            case (12, 10): add("Kurban Bayramı", .bayram)
-            case (1, 1): add("Hicri Yılbaşı", .takvim)
-            case (1, 10): add("Aşure Günü", .takvim)
-            case (3, 11): add("Mevlid Kandili", .kandil)
+            case (7, 1): add(L("Üç Ayların Başlangıcı"), .takvim)
+            case (7, 26): add(L("Miraç Kandili"), .kandil)
+            case (8, 14): add(L("Berat Kandili"), .kandil)
+            case (9, 1): add(L("Ramazan Başlangıcı"), .ramazan)
+            case (9, 26): add(L("Kadir Gecesi"), .kandil)
+            case (10, 1): add(L("Ramazan Bayramı"), .bayram)
+            case (12, 9): add(L("Kurban Bayramı Arefesi"), .arefe)
+            case (12, 10): add(L("Kurban Bayramı"), .bayram)
+            case (1, 1): add(L("Hicri Yılbaşı"), .takvim)
+            case (1, 10): add(L("Aşure Günü"), .takvim)
+            case (3, 11): add(L("Mevlid Kandili"), .kandil)
             default: break
             }
             // Ramazan Bayramı arefesi: Şevval'in ilk gününden önceki gün.
             if index + 1 < all.count, all[index + 1].1.month == 10, all[index + 1].1.day == 1 {
-                add("Ramazan Bayramı Arefesi", .arefe)
+                add(L("Ramazan Bayramı Arefesi"), .arefe)
             }
             // Regaib Kandili: Recep'in ilk cumasından önceki perşembe gecesi.
             if index + 1 < all.count {
                 let next = all[index + 1]
                 let weekday = calendar.component(.weekday, from: next.0.startDate(calendar: calendar) ?? Date())
                 let nextIsFirstFridayOfRecep = weekday == 6 && next.1.month == 7 && next.1.day <= 7
-                if nextIsFirstFridayOfRecep { add("Regaib Kandili", .kandil) }
+                if nextIsFirstFridayOfRecep { add(L("Regaib Kandili"), .kandil) }
             }
         }
         return result.filter { $0.day >= start }.sorted { $0.day < $1.day }

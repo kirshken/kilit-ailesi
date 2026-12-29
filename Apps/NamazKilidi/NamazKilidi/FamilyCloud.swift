@@ -27,9 +27,9 @@ enum FamilyCloudError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noAccount:
-            return "Bu telefonda iCloud'a giriş yapılmamış ya da iCloud Drive kapalı. Ayarlar > [adınız] > iCloud'dan açabilirsiniz."
+            return L("Bu telefonda iCloud'a giriş yapılmamış ya da iCloud Drive kapalı. Ayarlar > [adınız] > iCloud'dan açabilirsiniz.")
         case .notInFamily:
-            return "Bu telefon bir aileye bağlı değil."
+            return L("Bu telefon bir aileye bağlı değil.")
         }
     }
 }
@@ -77,7 +77,7 @@ final class FamilyCloud {
 
         let membership = FamilyMembership(role: .organizer, displayName: myName, zoneOwner: CKCurrentUserDefaultName)
         let share = CKShare(recordZoneID: zone.zoneID)
-        share[CKShare.SystemFieldKey.title] = "\(name) · Vakit Geldi" as CKRecordValue
+        share[CKShare.SystemFieldKey.title] = L("\(name) · Vakit Geldi") as CKRecordValue
         share.publicPermission = .none
 
         let me = FamilyMember(memberID: membership.memberID, name: myName, role: .organizer)

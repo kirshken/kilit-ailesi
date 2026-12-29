@@ -27,7 +27,7 @@ struct RamadanView: View {
             }
         }
         .background(theme.background.ignoresSafeArea())
-        .navigationTitle("Ramazan")
+        .navigationTitle(L("Ramazan"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -37,13 +37,13 @@ struct RamadanView: View {
         let today = model.today
         let year = days.first.flatMap { HijriDate($0)?.year }
         return VStack(alignment: .leading, spacing: 4) {
-            Text("Ramazan \(year.map(String.init) ?? "")").font(.title2.bold())
+            Text(L("Ramazan \(year.map(String.init) ?? "")")).font(.title2.bold())
             if let index = days.firstIndex(of: today) {
-                Text("\(index + 1). gün · Hayırlı Ramazanlar").foregroundStyle(.secondary)
+                Text(L("\(index + 1). gün · Hayırlı Ramazanlar")).foregroundStyle(.secondary)
             } else if let first = days.first, let start = first.startDate(calendar: model.calendar),
                       let todayStart = today.startDate(calendar: model.calendar) {
                 let left = model.calendar.dateComponents([.day], from: todayStart, to: start).day ?? 0
-                Text("Ramazan'a \(left) gün · \(TurkishDate.short(first, calendar: model.calendar))")
+                Text(L("Ramazan'a \(left) gün · \(TurkishDate.short(first, calendar: model.calendar))"))
                     .foregroundStyle(.secondary)
             }
         }
@@ -59,16 +59,16 @@ struct RamadanView: View {
             let fasting = now >= today.imsak && now < today.aksam
             let target: Date? = fasting ? today.aksam : (now < today.imsak ? today.imsak : tomorrow?.imsak)
             Card {
-                SectionLabel(fasting ? "İftara kalan" : "Sahurun bitmesine kalan")
+                SectionLabel(fasting ? L("İftara kalan") : L("Sahurun bitmesine kalan"))
                 if let target {
                     Text(timerInterval: now...max(now, target), countsDown: true)
                         .font(.system(size: 48, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                 }
                 HStack {
-                    Label("İmsak \(TurkishDate.time(today.imsak, calendar: model.calendar))", systemImage: "moon.haze.fill")
+                    Label(L("İmsak \(TurkishDate.time(today.imsak, calendar: model.calendar))"), systemImage: "moon.haze.fill")
                     Spacer()
-                    Label("İftar \(TurkishDate.time(today.aksam, calendar: model.calendar))", systemImage: "sunset.fill")
+                    Label(L("İftar \(TurkishDate.time(today.aksam, calendar: model.calendar))"), systemImage: "sunset.fill")
                 }
                 .font(.subheadline)
                 .monospacedDigit()
@@ -81,21 +81,21 @@ struct RamadanView: View {
 
     private var remindersCard: some View {
         Card {
-            SectionLabel("Hatırlatmalar")
-            Toggle("Sahur için uyandır", isOn: Binding(
+            SectionLabel(L("Hatırlatmalar"))
+            Toggle(L("Sahur için uyandır"), isOn: Binding(
                 get: { model.ramadanNotifications.sahurMinutesBefore != nil },
                 set: { model.ramadanNotifications.sahurMinutesBefore = $0 ? 45 : nil }
             ))
             if let minutes = model.ramadanNotifications.sahurMinutesBefore {
-                Picker("İmsaktan önce", selection: Binding(
+                Picker(L("İmsaktan önce"), selection: Binding(
                     get: { minutes },
                     set: { model.ramadanNotifications.sahurMinutesBefore = $0 }
                 )) {
-                    ForEach([20, 30, 45, 60, 90], id: \.self) { Text("\($0) dk önce").tag($0) }
+                    ForEach([20, 30, 45, 60, 90], id: \.self) { Text(L("\($0) dk önce")).tag($0) }
                 }
             }
-            Toggle("Kadir Gecesi hatırlatması", isOn: $model.ramadanNotifications.kadirReminder)
-            Text("Uyandırma, sesli bir bildirimdir. Telefonunuz sessizdeyse ses çıkmayabilir.")
+            Toggle(L("Kadir Gecesi hatırlatması"), isOn: $model.ramadanNotifications.kadirReminder)
+            Text(L("Uyandırma, sesli bir bildirimdir. Telefonunuz sessizdeyse ses çıkmayabilir."))
                 .font(.footnote).foregroundStyle(.secondary)
         }
     }
@@ -107,11 +107,11 @@ struct RamadanView: View {
             FamilyView()
         } label: {
             Card {
-                SectionLabel("Aileyle Ramazan")
-                Label("Aile hatmi", systemImage: "book.closed")
-                Label(model.iftarTable.isEnabled ? "İftar sofrası kilidi açık" : "İftar sofrası kilidi",
+                SectionLabel(L("Aileyle Ramazan"))
+                Label(L("Aile hatmi"), systemImage: "book.closed")
+                Label(model.iftarTable.isEnabled ? L("İftar sofrası kilidi açık") : L("İftar sofrası kilidi"),
                       systemImage: "fork.knife")
-                Text("Cüzleri ailenize dağıtın; iftar vakti telefonlar kilitlensin, sofrada birlikte olun.")
+                Text(L("Cüzleri ailenize dağıtın; iftar vakti telefonlar kilitlensin, sofrada birlikte olun."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -124,12 +124,12 @@ struct RamadanView: View {
         let pending = model.ramadan.pendingKaza(in: days).count
         let total = model.kaza[.oruc]
         Card {
-            SectionLabel("Kaza orucu")
-            Text("\(total) gün").font(.title2.bold())
+            SectionLabel(L("Kaza orucu"))
+            Text(L("\(total) gün")).font(.title2.bold())
             if pending > 0 {
-                SecondaryButton("Tutamadığım \(pending) günü kazaya ekle") {
+                SecondaryButton(L("Tutamadığım \(pending) günü kazaya ekle")) {
                     let n = model.moveMissedFastsToKaza()
-                    movedMessage = "\(n) gün kaza orucuna eklendi."
+                    movedMessage = L("\(n) gün kaza orucuna eklendi.")
                 }
             }
             if let movedMessage {
@@ -143,7 +143,7 @@ struct RamadanView: View {
     private func calendarCard(times: [DailyPrayerTimes]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                SectionLabel("İmsakiye ve oruç takvimi")
+                SectionLabel(L("İmsakiye ve oruç takvimi"))
             }
             .padding(Spacing.m)
             ForEach(Array(times.enumerated()), id: \.element.day) { index, t in
@@ -181,12 +181,12 @@ struct RamadanView: View {
                         .foregroundStyle(teravih ? theme.accent : Color.secondary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(teravih ? "Teravih kılındı" : "Teravih kıldım")
+                .accessibilityLabel(teravih ? L("Teravih kılındı") : L("Teravih kıldım"))
                 Menu {
-                    Button("Tuttum") { model.ramadan.setFast(.kept, on: t.day) }
-                    Button("Tutamadım") { model.ramadan.setFast(.missed, on: t.day) }
-                    Button("Mazeretliyim") { model.ramadan.setFast(.excused, on: t.day) }
-                    if state != nil { Button("Temizle", role: .destructive) { model.ramadan.setFast(nil, on: t.day) } }
+                    Button(L("Tuttum")) { model.ramadan.setFast(.kept, on: t.day) }
+                    Button(L("Tutamadım")) { model.ramadan.setFast(.missed, on: t.day) }
+                    Button(L("Mazeretliyim")) { model.ramadan.setFast(.excused, on: t.day) }
+                    if state != nil { Button(L("Temizle"), role: .destructive) { model.ramadan.setFast(nil, on: t.day) } }
                 } label: {
                     Image(systemName: symbol(state))
                         .font(.title3)
@@ -220,10 +220,10 @@ struct RamadanView: View {
 
     private func label(_ s: FastState?) -> String {
         switch s {
-        case .kept?: return "Oruç tutuldu"
-        case .missed?: return "Oruç tutulamadı"
-        case .excused?: return "Mazeretli"
-        case nil: return "Oruç durumunu seç"
+        case .kept?: return L("Oruç tutuldu")
+        case .missed?: return L("Oruç tutulamadı")
+        case .excused?: return L("Mazeretli")
+        case nil: return L("Oruç durumunu seç")
         }
     }
 }

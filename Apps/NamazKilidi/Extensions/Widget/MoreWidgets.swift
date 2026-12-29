@@ -47,9 +47,9 @@ func widgetClock(_ date: Date) -> String {
 
 func widgetDate(_ date: Date, format: String = "d MMMM EEEE") -> String {
     let f = DateFormatter()
-    f.locale = Locale(identifier: "tr_TR")
+    f.locale = AppLanguage.locale
     f.calendar = AppConfig.calendar
-    f.dateFormat = format
+    f.setPattern(format)
     return f.string(from: date)
 }
 
@@ -71,8 +71,8 @@ struct TodayTimesWidget: Widget {
         StaticConfiguration(kind: "GununVakitleri", provider: PrayerProvider()) { entry in
             TodayTimesView(entry: entry)
         }
-        .configurationDisplayName("Günün vakitleri")
-        .description("Bugünün altı vakti; sıradaki vakit ve kalan süre öne çıkar.")
+        .configurationDisplayName(L("Günün vakitleri"))
+        .description(L("Bugünün altı vakti; sıradaki vakit ve kalan süre öne çıkar."))
         .supportedFamilies([.systemMedium, .systemLarge])
     }
 }
@@ -94,7 +94,7 @@ struct TodayTimesView: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text("\(span.next.title) vaktine").font(.caption2).foregroundStyle(theme.accent)
+                    Text(L("\(span.next.title) vaktine")).font(.caption2).foregroundStyle(theme.accent)
                     Countdown(from: entry.date, to: span.end)
                         .font(.system(size: large ? 22 : 17, weight: .medium, design: .rounded))
                         .multilineTextAlignment(.trailing)
@@ -180,8 +180,8 @@ struct LockStatusWidget: Widget {
         StaticConfiguration(kind: "KilitDurumu", provider: LockStatusProvider()) { entry in
             LockStatusView(entry: entry)
         }
-        .configurationDisplayName("Kilit durumu")
-        .description("Kilit şu an açık mı, sıradaki kilide ne kadar var.")
+        .configurationDisplayName(L("Kilit durumu"))
+        .description(L("Kilit şu an açık mı, sıradaki kilide ne kadar var."))
         .supportedFamilies([.systemSmall, .accessoryInline, .accessoryCircular, .accessoryRectangular])
     }
 }
@@ -203,20 +203,20 @@ struct LockStatusView: View {
 
     private var title: String {
         switch entry.status {
-        case .locked(let p, _): return "\(p.displayName) kilidi açık"
-        case .next(let p, _): return "Sıradaki: \(p.displayName)"
-        case .paused: return "Kilitler duraklatıldı"
-        case .off: return "Kilit kapalı"
-        case nil: return "Kilit bu sürümde yok"
+        case .locked(let p, _): return L("\(p.displayName) kilidi açık")
+        case .next(let p, _): return L("Sıradaki: \(p.displayName)")
+        case .paused: return L("Kilitler duraklatıldı")
+        case .off: return L("Kilit kapalı")
+        case nil: return L("Kilit bu sürümde yok")
         }
     }
 
     private var detail: String? {
         switch entry.status {
-        case .locked(_, let until): return "\(widgetClock(until))'e kadar"
-        case .next(_, let at): return "\(widgetClock(at))'te başlar"
-        case .paused(let until): return "\(widgetDate(until, format: "d MMM HH:mm"))'e kadar"
-        case .off: return "Ayarlardan vakit seçin"
+        case .locked(_, let until): return L("\(widgetClock(until))'e kadar")
+        case .next(_, let at): return L("\(widgetClock(at))'te başlar")
+        case .paused(let until): return L("\(widgetDate(until, format: "d MMM HH:mm"))'e kadar")
+        case .off: return L("Ayarlardan vakit seçin")
         case nil: return nil
         }
     }
@@ -322,8 +322,8 @@ struct RamadanWidget: Widget {
         StaticConfiguration(kind: "RamazanSayaci", provider: RamadanProvider()) { entry in
             RamadanCountdownView(entry: entry)
         }
-        .configurationDisplayName("İftar ve sahur")
-        .description("Ramazan'da iftara ve sahurun bitmesine kalan süre; öncesinde Ramazan'a kalan gün.")
+        .configurationDisplayName(L("İftar ve sahur"))
+        .description(L("Ramazan'da iftara ve sahurun bitmesine kalan süre; öncesinde Ramazan'a kalan gün."))
         .supportedFamilies([.systemSmall, .accessoryInline, .accessoryCircular, .accessoryRectangular])
     }
 }
@@ -336,10 +336,10 @@ struct RamadanCountdownView: View {
 
     private var title: String {
         switch entry.countdown {
-        case .before: return "Ramazan'a"
-        case .iftar: return "İftara"
-        case .sahur: return "Sahurun bitmesine"
-        case .eid: return "Bayramınız mübarek"
+        case .before: return L("Ramazan'a")
+        case .iftar: return L("İftara")
+        case .sahur: return L("Sahurun bitmesine")
+        case .eid: return L("Bayramınız mübarek")
         }
     }
 
@@ -352,10 +352,10 @@ struct RamadanCountdownView: View {
 
     private var subtitle: String {
         switch entry.countdown {
-        case .before(_, let first): return "1 Ramazan: \(first.startDate(calendar: AppConfig.calendar).map { widgetDate($0, format: "d MMMM") } ?? "")"
-        case .iftar(let at, let day): return "\(day). gün · iftar \(widgetClock(at))"
-        case .sahur(let at, let day): return "\(day). gün · imsak \(widgetClock(at))"
-        case .eid: return "Ramazan bitti"
+        case .before(_, let first): return L("1 Ramazan: \(first.startDate(calendar: AppConfig.calendar).map { widgetDate($0, format: "d MMMM") } ?? "")")
+        case .iftar(let at, let day): return L("\(day). gün · iftar \(widgetClock(at))")
+        case .sahur(let at, let day): return L("\(day). gün · imsak \(widgetClock(at))")
+        case .eid: return L("Ramazan bitti")
         }
     }
 
@@ -372,7 +372,7 @@ struct RamadanCountdownView: View {
             if let target {
                 Countdown(from: entry.date, to: target)
             } else if case .before(let days, _) = entry.countdown {
-                Text("\(days) gün")
+                Text(L("\(days) gün"))
             } else {
                 Text("🌙")
             }
@@ -385,7 +385,7 @@ struct RamadanCountdownView: View {
             if let target {
                 Label { Text("\(title) ") + Text(target, style: .timer) } icon: { Image(systemName: symbol) }
             } else if case .before(let days, _) = entry.countdown {
-                Label("Ramazan'a \(days) gün", systemImage: symbol)
+                Label(L("Ramazan'a \(days) gün"), systemImage: symbol)
             } else {
                 Label(title, systemImage: symbol)
             }
@@ -395,7 +395,7 @@ struct RamadanCountdownView: View {
                 if let target {
                     Text(widgetClock(target)).font(.system(size: 13, weight: .medium)).monospacedDigit()
                 } else if case .before(let days, _) = entry.countdown {
-                    Text("\(days)g").font(.system(size: 13, weight: .medium)).monospacedDigit()
+                    Text(L("\(days)g")).font(.system(size: 13, weight: .medium)).monospacedDigit()
                 }
             }
             .widgetAccentable()
@@ -467,8 +467,8 @@ struct FastingWidget: Widget {
         StaticConfiguration(kind: "OrucTakvimi", provider: FastingProvider()) { entry in
             FastingView(entry: entry)
         }
-        .configurationDisplayName("Oruç takvimi")
-        .description("Ramazan'da tuttuğunuz oruçlar ve kaza orucu sayınız.")
+        .configurationDisplayName(L("Oruç takvimi"))
+        .description(L("Ramazan'da tuttuğunuz oruçlar ve kaza orucu sayınız."))
         .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular])
     }
 }
@@ -493,20 +493,20 @@ struct FastingView: View {
             .widgetBackground(Color.clear)
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Label(entry.day.map { "Ramazan \($0). gün" } ?? "Oruç takvimi", systemImage: "moon.fill")
+                Label(entry.day.map { L("Ramazan \($0). gün") } ?? L("Oruç takvimi"), systemImage: "moon.fill")
                     .font(.headline).lineLimit(1).widgetAccentable()
                 if entry.day != nil {
-                    Text("\(entry.kept)/\(entry.total) oruç tutuldu").font(.callout)
+                    Text(L("\(entry.kept)/\(entry.total) oruç tutuldu")).font(.callout)
                 } else if let until = entry.daysUntil {
-                    Text("Ramazan'a \(until) gün").font(.callout)
+                    Text(L("Ramazan'a \(until) gün")).font(.callout)
                 }
-                Text("Kaza orucu: \(entry.kazaOruc)").font(.caption).foregroundStyle(.secondary)
+                Text(L("Kaza orucu: \(entry.kazaOruc)")).font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetBackground(Color.clear)
         default:
             VStack(alignment: .leading, spacing: 5) {
-                Label(entry.day.map { "\($0). gün" } ?? "Oruç", systemImage: "moon.fill")
+                Label(entry.day.map { L("\($0). gün") } ?? L("Oruç"), systemImage: "moon.fill")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(theme.sun)
                 Spacer(minLength: 0)
@@ -517,10 +517,10 @@ struct FastingView: View {
                     }
                     ProgressView(value: progress).tint(theme.accent)
                 } else if let until = entry.daysUntil {
-                    Text("Ramazan'a").font(.caption).foregroundStyle(theme.accent)
-                    Text("\(until) gün").font(.system(size: 30, weight: .light, design: .rounded))
+                    Text(L("Ramazan'a")).font(.caption).foregroundStyle(theme.accent)
+                    Text(L("\(until) gün")).font(.system(size: 30, weight: .light, design: .rounded))
                 }
-                Text("Kaza orucu: \(entry.kazaOruc)").font(.caption).foregroundStyle(.secondary)
+                Text(L("Kaza orucu: \(entry.kazaOruc)")).font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .widgetBackground(theme.card)
@@ -557,8 +557,8 @@ struct KazaWidget: Widget {
         StaticConfiguration(kind: "KazaTakibi", provider: KazaProvider()) { entry in
             KazaView(entry: entry)
         }
-        .configurationDisplayName("Kaza takibi")
-        .description("Kılınacak kaza namazı ve kaza orucu sayınız.")
+        .configurationDisplayName(L("Kaza takibi"))
+        .description(L("Kılınacak kaza namazı ve kaza orucu sayınız."))
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryRectangular])
     }
 }
@@ -572,12 +572,12 @@ struct KazaView: View {
     var body: some View {
         switch family {
         case .accessoryInline:
-            Label("Kaza: \(entry.namazTotal) namaz · \(entry.kaza[.oruc]) oruç", systemImage: "checklist")
+            Label(L("Kaza: \(entry.namazTotal) namaz · \(entry.kaza[.oruc]) oruç"), systemImage: "checklist")
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Label("Kaza", systemImage: "checklist").font(.headline).widgetAccentable()
-                Text("\(entry.namazTotal) namaz").font(.title3.weight(.medium))
-                Text("\(entry.kaza[.oruc]) oruç").font(.caption).foregroundStyle(.secondary)
+                Label(L("Kaza"), systemImage: "checklist").font(.headline).widgetAccentable()
+                Text(L("\(entry.namazTotal) namaz")).font(.title3.weight(.medium))
+                Text(L("\(entry.kaza[.oruc]) oruç")).font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetBackground(Color.clear)
@@ -603,11 +603,11 @@ struct KazaView: View {
 
     private var total: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label("Kaza", systemImage: "checklist").font(.caption.weight(.semibold)).foregroundStyle(theme.sun)
+            Label(L("Kaza"), systemImage: "checklist").font(.caption.weight(.semibold)).foregroundStyle(theme.sun)
             Spacer(minLength: 0)
             Text("\(entry.namazTotal)").font(.system(size: 36, weight: .light, design: .rounded)).monospacedDigit()
-            Text("namaz").font(.caption).foregroundStyle(theme.accent)
-            Text("\(entry.kaza[.oruc]) oruç").font(.caption).foregroundStyle(.secondary)
+            Text(L("namaz")).font(.caption).foregroundStyle(theme.accent)
+            Text(L("\(entry.kaza[.oruc]) oruç")).font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -625,7 +625,7 @@ struct VerseProvider: TimelineProvider {
     func placeholder(in context: Context) -> VerseEntry {
         VerseEntry(date: Date(),
                    verse: WidgetVerse(day: DayKey(Date(), calendar: AppConfig.calendar), surah: 94, number: 6,
-                                      arabic: "إِنَّ مَعَ الْعُسْرِ يُسْرًا", meal: "Elbette güçlükle beraber bir kolaylık vardır."),
+                                      arabic: "إِنَّ مَعَ الْعُسْرِ يُسْرًا", meal: L("Elbette güçlükle beraber bir kolaylık vardır.")),
                    theme: .namaz)
     }
     func getSnapshot(in context: Context, completion: @escaping (VerseEntry) -> Void) {
@@ -654,8 +654,8 @@ struct VerseWidget: Widget {
         StaticConfiguration(kind: "GununAyeti", provider: VerseProvider()) { entry in
             VerseView(entry: entry)
         }
-        .configurationDisplayName("Günün ayeti")
-        .description("Her gün bir ayet; indirdiğiniz meal varsa anlamıyla birlikte.")
+        .configurationDisplayName(L("Günün ayeti"))
+        .description(L("Her gün bir ayet; indirdiğiniz meal varsa anlamıyla birlikte."))
         .supportedFamilies([.systemMedium, .systemLarge, .accessoryRectangular])
     }
 }
@@ -681,7 +681,7 @@ struct VerseView: View {
                 .widgetBackground(Color.clear)
             default:
                 VStack(alignment: .leading, spacing: family == .systemLarge ? 12 : 6) {
-                    Label("Günün ayeti", systemImage: "book.closed.fill")
+                    Label(L("Günün ayeti"), systemImage: "book.closed.fill")
                         .font(.caption.weight(.semibold)).foregroundStyle(theme.sun)
                     Text(v.arabic)
                         .font(.system(size: family == .systemLarge ? 24 : 17))
@@ -705,8 +705,8 @@ struct VerseView: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                Label("Günün ayeti", systemImage: "book.closed.fill").font(.caption.weight(.semibold)).foregroundStyle(theme.sun)
-                Text("Uygulamada Kur'an sekmesini bir kez açın; ayet burada görünür.")
+                Label(L("Günün ayeti"), systemImage: "book.closed.fill").font(.caption.weight(.semibold)).foregroundStyle(theme.sun)
+                Text(L("Uygulamada Kur'an sekmesini bir kez açın; ayet burada görünür."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

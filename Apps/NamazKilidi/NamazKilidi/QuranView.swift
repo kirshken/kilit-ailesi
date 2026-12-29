@@ -36,7 +36,7 @@ struct QuranView: View {
                                     .background(theme.accentSoft, in: RoundedRectangle(cornerRadius: 10))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(Surahs.names[n - 1]).font(.body.weight(.medium))
-                                    Text("\(Surahs.ayahCounts[n - 1]) ayet").font(.caption).foregroundStyle(.secondary)
+                                    Text(L("\(Surahs.ayahCounts[n - 1]) ayet")).font(.caption).foregroundStyle(.secondary)
                                 }
                             }
                         }
@@ -52,26 +52,26 @@ struct QuranView: View {
             }
             .scrollContentBackground(.hidden)
             .background(theme.background.ignoresSafeArea())
-            .searchable(text: $query, prompt: "Sure ara")
-            .navigationTitle("Kur'an-ı Kerîm")
+            .searchable(text: $query, prompt: L("Sure ara"))
+            .navigationTitle(L("Kur'an-ı Kerîm"))
             .navigationDestination(for: Int.self) { SurahView(surah: $0) }
         }
     }
 
     @ViewBuilder private var downloadCard: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            Label("Kur'an metni bir kez indirilir", systemImage: "arrow.down.circle")
+            Label(L("Kur'an metni bir kez indirilir"), systemImage: "arrow.down.circle")
                 .font(.headline)
-            Text("Yaklaşık 4 MB. Sonra internetsiz okunur.")
+            Text(L("Yaklaşık 4 MB. Sonra internetsiz okunur."))
                 .font(.footnote).foregroundStyle(.secondary)
             switch quran.state {
             case .downloading:
-                HStack { ProgressView(); Text("İndiriliyor…").foregroundStyle(.secondary) }
+                HStack { ProgressView(); Text(L("İndiriliyor…")).foregroundStyle(.secondary) }
             case .failed(let message):
                 Text(message).font(.footnote).foregroundStyle(.red)
-                Button("Tekrar dene") { Task { await quran.download() } }
+                Button(L("Tekrar dene")) { Task { await quran.download() } }
             default:
-                Button("İndir") { Task { await quran.download() } }
+                Button(L("İndir")) { Task { await quran.download() } }
                     .buttonStyle(.borderedProminent)
                     .foregroundStyle(theme.card)
             }
@@ -121,7 +121,7 @@ struct SurahView: View {
                     if open.contains(ayah.number) { open.remove(ayah.number) } else { open.insert(ayah.number) }
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityHint("Meali göstermek için dokunun")
+                .accessibilityHint(L("Meali göstermek için dokunun"))
                 .listRowBackground(Color.clear)
             }
         }
@@ -133,9 +133,9 @@ struct SurahView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
-                    Toggle("Tüm mealleri göster", isOn: $showAllMeal)
-                    Button("Yazıyı büyüt") { fontSize = min(44, fontSize + 2) }
-                    Button("Yazıyı küçült") { fontSize = max(18, fontSize - 2) }
+                    Toggle(L("Tüm mealleri göster"), isOn: $showAllMeal)
+                    Button(L("Yazıyı büyüt")) { fontSize = min(44, fontSize + 2) }
+                    Button(L("Yazıyı küçült")) { fontSize = max(18, fontSize - 2) }
                 } label: {
                     Image(systemName: "textformat.size")
                 }

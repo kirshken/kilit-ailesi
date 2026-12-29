@@ -103,16 +103,16 @@ public struct RamadanNotificationPlanner: Sendable {
                 let at = t.imsak.addingTimeInterval(TimeInterval(-before * 60))
                 guard at > now else { continue }
                 result.append(PlannedNotification(id: "kilit.bildirim.ramazan.sahur.\(t.day)", date: at,
-                                                  title: "Sahur vakti",
-                                                  body: "İmsaka \(before) dakika kaldı.", ezan: false))
+                                                  title: L("Sahur vakti"),
+                                                  body: L("İmsaka \(before) dakika kaldı."), ezan: false))
                 if result.count >= limit { return result }
             }
         }
         if settings.kadirReminder,
            let kadir = ramadanDays.first(where: { HijriDate($0.day)?.day == 26 }), kadir.aksam > now {
             result.append(PlannedNotification(id: "kilit.bildirim.ramazan.kadir.\(kadir.day)", date: kadir.aksam,
-                                              title: "Bu gece Kadir Gecesi",
-                                              body: "Hayırlı ve bereketli bir gece dileriz.", ezan: false))
+                                              title: L("Bu gece Kadir Gecesi"),
+                                              body: L("Hayırlı ve bereketli bir gece dileriz."), ezan: false))
         }
         return Array(result.prefix(limit))
     }

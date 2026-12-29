@@ -74,7 +74,7 @@ struct HomeView: View {
                 SettingsView()
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Bitti") { showSettings = false }
+                            Button(L("Bitti")) { showSettings = false }
                         }
                     }
             }
@@ -106,7 +106,7 @@ struct HomeView: View {
                     Image(systemName: "sun.horizon.fill")
                         .symbolRenderingMode(.palette)
                         .foregroundStyle(theme.sun, theme.accent)
-                    Text(model.location.name.uppercased(with: Locale(identifier: "tr_TR")))
+                    Text(model.location.name.uppercased(with: AppLanguage.locale))
                         .font(.subheadline.weight(.semibold))
                         .tracking(0.8)
                         .lineLimit(1)
@@ -117,7 +117,7 @@ struct HomeView: View {
                 .foregroundStyle(.primary)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Şehir: \(model.location.name). Değiştir")
+            .accessibilityLabel(L("Şehir: \(model.location.name). Değiştir"))
             Spacer()
             if let w = weather.current {
                 Button {
@@ -138,7 +138,7 @@ struct HomeView: View {
                     .overlay(Capsule().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Hava \(w.temperature) derece, \(w.condition). Kaynak Apple Weather")
+                .accessibilityLabel(L("Hava \(w.temperature) derece, \(w.condition). Kaynak Apple Weather"))
             } else if weather.failed {
                 Button {
                     showWeather = true
@@ -151,7 +151,7 @@ struct HomeView: View {
                         .overlay(Circle().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Hava durumu alınamadı")
+                .accessibilityLabel(L("Hava durumu alınamadı"))
             }
             Button {
                 showSettings = true
@@ -163,7 +163,7 @@ struct HomeView: View {
                     .overlay(Circle().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Ayarlar")
+            .accessibilityLabel(L("Ayarlar"))
         }
         .padding(.top, Spacing.s)
     }
@@ -181,7 +181,7 @@ struct HomeView: View {
                     }
                 }
             } else {
-                Text("Vakitler hesaplanıyor…").foregroundStyle(.secondary).padding()
+                Text(L("Vakitler hesaplanıyor…")).foregroundStyle(.secondary).padding()
             }
         }
         .padding(Spacing.s)
@@ -215,7 +215,7 @@ struct HomeView: View {
                             .foregroundStyle(done ? theme.accent : Color.secondary.opacity(0.5))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(done ? "\(prayer.displayName) kılındı" : "\(prayer.displayName) kıldım")
+                    .accessibilityLabel(done ? L("\(prayer.displayName) kılındı") : L("\(prayer.displayName) kıldım"))
                 }
             }
             .foregroundStyle(isCurrent ? theme.accent : (isPastSlot ? Color.secondary : Color.primary))
@@ -238,7 +238,7 @@ struct HomeView: View {
 
     private func verseCard(_ verse: Ayah) -> some View {
         Card {
-            SectionLabel("Günün ayeti", trailing: "\(Surahs.names[verse.surah - 1]) · \(verse.number)")
+            SectionLabel(L("Günün ayeti"), trailing: "\(Surahs.names[verse.surah - 1]) · \(verse.number)")
             Text(verse.meal ?? "")
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
@@ -250,24 +250,24 @@ struct HomeView: View {
         Card {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    SectionLabel("Ramazan")
+                    SectionLabel(L("Ramazan"))
                     if let index = days.firstIndex(of: model.today), let t = model.todayTimes {
                         let fasting = now >= t.imsak && now < t.aksam
-                        Text(fasting ? "İftar \(TurkishDate.time(t.aksam, calendar: model.calendar))" : "\(index + 1). gün")
+                        Text(fasting ? L("İftar \(TurkishDate.time(t.aksam, calendar: model.calendar))") : L("\(index + 1). gün"))
                             .font(.headline).foregroundStyle(.primary)
-                        Text("İmsakiye, oruç takvimi ve sahur uyandırması")
+                        Text(L("İmsakiye, oruç takvimi ve sahur uyandırması"))
                             .font(.footnote).foregroundStyle(.secondary)
                     } else if let first = days.first, let a = model.today.startDate(calendar: model.calendar),
                               let b = first.startDate(calendar: model.calendar) {
-                        Text("Ramazan'a \(model.calendar.dateComponents([.day], from: a, to: b).day ?? 0) gün")
+                        Text(L("Ramazan'a \(model.calendar.dateComponents([.day], from: a, to: b).day ?? 0) gün"))
                             .font(.headline).foregroundStyle(.primary)
-                        Text("\(TurkishDate.short(first, calendar: model.calendar)) · imsakiye hazır")
+                        Text(L("\(TurkishDate.short(first, calendar: model.calendar)) · imsakiye hazır"))
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
                 Image(systemName: "moon.stars.fill").font(.title2).foregroundStyle(theme.sun)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
         }
     }
@@ -277,7 +277,7 @@ struct HomeView: View {
         Card {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    SectionLabel("Dini günler")
+                    SectionLabel(L("Dini günler"))
                     if let next {
                         Text(next.name).font(.headline).foregroundStyle(.primary)
                         Text("\(TurkishDate.short(next.day, calendar: model.calendar)) · \(next.hijri.text)")
@@ -285,7 +285,7 @@ struct HomeView: View {
                     }
                 }
                 Spacer()
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
         }
     }
@@ -295,32 +295,32 @@ struct HomeView: View {
     @ViewBuilder private var lockSummary: some View {
         Card {
             HStack {
-                SectionLabel("Kilit")
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                SectionLabel(L("Kilit"))
+                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
             if !model.isLockReady {
                 HStack(spacing: Spacing.m) {
-                    Text("Kilit henüz kurulmadı. Vakitler kilit olmadan da çalışır.")
+                    Text(L("Kilit henüz kurulmadı. Vakitler kilit olmadan da çalışır."))
                         .font(.subheadline).foregroundStyle(.secondary)
                     Spacer()
-                    Button("Kur") { showLockSetup = true }
+                    Button(L("Kur")) { showLockSetup = true }
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, Spacing.m).padding(.vertical, Spacing.s)
                         .background(theme.accentSoft, in: Capsule())
                         .foregroundStyle(theme.accent)
                 }
             } else if let lock = model.activeLock {
-                Label("\(lock.prayer.displayName) vakti: uygulamalar kilitli", systemImage: "lock.fill")
+                Label(L("\(lock.prayer.displayName) vakti: uygulamalar kilitli"), systemImage: "lock.fill")
                     .font(.subheadline.weight(.semibold))
             } else if model.settings.isPaused(at: Date()) {
-                Label("Kilitler duraklatıldı", systemImage: "pause.circle.fill").font(.subheadline.weight(.semibold))
+                Label(L("Kilitler duraklatıldı"), systemImage: "pause.circle.fill").font(.subheadline.weight(.semibold))
             } else if let next = model.upcomingLocks().first {
-                Label("Sıradaki kilit \(next.prayer.displayName), \(TurkishDate.time(next.start, calendar: model.calendar)) – \(TurkishDate.time(next.end, calendar: model.calendar))",
+                Label(L("Sıradaki kilit \(next.prayer.displayName), \(TurkishDate.time(next.start, calendar: model.calendar)) – \(TurkishDate.time(next.end, calendar: model.calendar))"),
                       systemImage: "lock")
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
             } else {
-                Text("Açık kilit vakti yok.").font(.subheadline).foregroundStyle(.secondary)
+                Text(L("Açık kilit vakti yok.")).font(.subheadline).foregroundStyle(.secondary)
             }
         }
     }
@@ -352,6 +352,6 @@ struct DayDot: View {
             }
         }
         .frame(width: 28, height: 28)
-        .accessibilityLabel("\(total) vakitten \(done) kılındı")
+        .accessibilityLabel(L("\(total) vakitten \(done) kılındı"))
     }
 }

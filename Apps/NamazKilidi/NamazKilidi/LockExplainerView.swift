@@ -18,9 +18,9 @@ struct LockExplainerView: View {
                     LockIllustration()
                         .padding(.top, Spacing.m)
                     VStack(spacing: Spacing.s) {
-                        Text("Kilit nasıl çalışır?")
+                        Text(L("Kilit nasıl çalışır?"))
                             .font(.title2.bold())
-                        Text("Dört kısa madde, sonra Apple izin isteyecek.")
+                        Text(L("Dört kısa madde, sonra Apple izin isteyecek."))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -28,24 +28,24 @@ struct LockExplainerView: View {
 
                     VStack(alignment: .leading, spacing: Spacing.m) {
                         InfoRow(systemImage: "square.grid.2x2.fill",
-                                title: "Sadece seçtiğiniz uygulamalar",
-                                message: "Sosyal medya, oyun ya da istediğiniz uygulamalar. Telefon ve Mesajlar açık kalır.")
+                                title: L("Sadece seçtiğiniz uygulamalar"),
+                                message: L("Sosyal medya, oyun ya da istediğiniz uygulamalar. Telefon ve Mesajlar açık kalır."))
                         InfoRow(systemImage: "clock.fill",
-                                title: "Yalnızca namaz vaktinde",
-                                message: "\(settings.rangeText) Ayarlar'dan değiştirebilirsiniz.")
+                                title: L("Yalnızca namaz vaktinde"),
+                                message: L("\(settings.rangeText) Ayarlar'dan değiştirebilirsiniz."))
                         InfoRow(systemImage: "checkmark.circle.fill",
-                                title: "\"Kıldım\" deyince açılır",
-                                message: "Acil bir durumda kilit ekranındaki düğmeyle, kısa bir beklemeden sonra da açabilirsiniz.")
+                                title: L("\"Kıldım\" deyince açılır"),
+                                message: L("Acil bir durumda kilit ekranındaki düğmeyle, kısa bir beklemeden sonra da açabilirsiniz."))
                         InfoRow(systemImage: "lock.shield.fill",
-                                title: "Her şey telefonunuzda",
-                                message: "Hangi uygulamayı ne kadar kullandığınızı göremeyiz. Hiçbir bilgi dışarı gönderilmez.")
+                                title: L("Her şey telefonunuzda"),
+                                message: L("Hangi uygulamayı ne kadar kullandığınızı göremeyiz. Hiçbir bilgi dışarı gönderilmez."))
                     }
                 }
                 .padding(.horizontal, Spacing.l)
             }
 
             VStack(spacing: Spacing.xs) {
-                Text("Apple'ın penceresinde \"Ekran Süresi\" iznini onaylamanız yeterli. Uygulamayı silince izin de kalkar.")
+                Text(L("Apple'ın penceresinde \"Ekran Süresi\" iznini onaylamanız yeterli. Uygulamayı silince izin de kalkar."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -97,7 +97,7 @@ struct LockIllustration: View {
 
             HStack(spacing: 4) {
                 Image(systemName: "moon.stars.fill")
-                Text("Öğle vakti")
+                Text(L("Öğle vakti"))
             }
             .font(.caption.weight(.semibold))
             .foregroundStyle(.white)
@@ -123,7 +123,7 @@ struct LockSetupView: View {
                 if !model.isAuthorized {
                     LockExplainerView(
                         settings: model.settings,
-                        primaryTitle: "Devam et",
+                        primaryTitle: L("Devam et"),
                         primaryAction: {
                             Task { await model.requestAuthorization() }
                         }
@@ -131,11 +131,11 @@ struct LockSetupView: View {
                 } else {
                     OnboardingPage(
                         systemImage: model.hasSelection ? "checkmark.circle.fill" : "apps.iphone",
-                        title: model.hasSelection ? "Kilit hazır" : "Hangi uygulamalar kilitlensin?",
+                        title: model.hasSelection ? L("Kilit hazır") : L("Hangi uygulamalar kilitlensin?"),
                         message: model.hasSelection
-                            ? "Bir sonraki vakitte seçtiğiniz uygulamalar kilitlenecek."
-                            : "Genelde sosyal medya ve oyunlar seçilir. Telefon, Mesajlar ve Haritalar'ı seçmemenizi öneririz.",
-                        buttonTitle: model.hasSelection ? "Tamam" : "Uygulamaları seç"
+                            ? L("Bir sonraki vakitte seçtiğiniz uygulamalar kilitlenecek.")
+                            : L("Genelde sosyal medya ve oyunlar seçilir. Telefon, Mesajlar ve Haritalar'ı seçmemenizi öneririz."),
+                        buttonTitle: model.hasSelection ? L("Tamam") : L("Uygulamaları seç")
                     ) {
                         if model.hasSelection { dismiss() } else { showPicker = true }
                     }
@@ -144,7 +144,7 @@ struct LockSetupView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Kapat") { dismiss() }
+                    Button(L("Kapat")) { dismiss() }
                 }
             }
         }

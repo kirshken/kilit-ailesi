@@ -36,7 +36,7 @@ final class FamilyStore: ObservableObject {
     var needsJoinSetup: Bool { membership?.displayName.isEmpty == true }
     var role: FamilyRole? { needsJoinSetup ? nil : membership?.role }
     var myName: String { membership?.displayName ?? "" }
-    var familyName: String { snapshot.info?.name ?? "Ailem" }
+    var familyName: String { snapshot.info?.name ?? L("Ailem") }
     /// Katılan kişinin seçebileceği çocuk kayıtları (henüz bir telefona bağlanmamış olanlar).
     var openChildSlots: [ChildLockPlan] {
         let taken = Set(snapshot.members.compactMap(\.childKey))
@@ -69,7 +69,7 @@ final class FamilyStore: ObservableObject {
             return
         }
         guard membership == nil || needsJoinSetup else {
-            errorMessage = "Bu telefon zaten bir aileye bağlı. Yeni aileye katılmak için önce Aile ekranından ayrılın."
+            errorMessage = L("Bu telefon zaten bir aileye bağlı. Yeni aileye katılmak için önce Aile ekranından ayrılın.")
             return
         }
         await run {
@@ -98,7 +98,7 @@ final class FamilyStore: ObservableObject {
         } catch let error as CKError where error.code == .zoneNotFound || error.code == .userDeletedZone {
             // Aile kapatıldı ya da bu kişi aileden çıkarıldı.
             clearLocalFamily()
-            errorMessage = "Aile artık yok ya da bu telefon aileden çıkarıldı."
+            errorMessage = L("Aile artık yok ya da bu telefon aileden çıkarıldı.")
             return true
         } catch {
             errorMessage = Self.describe(error)
@@ -159,7 +159,7 @@ final class FamilyStore: ObservableObject {
         } catch {
             m.childAuthorizationApproved = KilitAuthorization.isApproved
             store(m)
-            errorMessage = "Ebeveyn onayı alınamadı. Bu Apple hesabı Aile Paylaşımı'nda çocuk hesabı olmalı ve ebeveyn bu telefonda kendi Apple hesabıyla onay vermeli. (\(error.localizedDescription))"
+            errorMessage = L("Ebeveyn onayı alınamadı. Bu Apple hesabı Aile Paylaşımı'nda çocuk hesabı olmalı ve ebeveyn bu telefonda kendi Apple hesabıyla onay vermeli. (\(error.localizedDescription))")
         }
     }
 
@@ -246,7 +246,7 @@ final class FamilyStore: ObservableObject {
 
     func createHatim(title: String, targetDate: Date?) async {
         guard let membership, !needsJoinSetup else { return }
-        let hatim = Hatim(title: title.trimmed.isEmpty ? "Aile hatmi" : title.trimmed, targetDate: targetDate)
+        let hatim = Hatim(title: title.trimmed.isEmpty ? L("Aile hatmi") : title.trimmed, targetDate: targetDate)
         await run {
             try await self.cloud.saveHatimHeader(hatim, membership: membership)
             await self.refresh()
@@ -347,16 +347,16 @@ final class FamilyStore: ObservableObject {
             case .notAuthenticated:
                 return FamilyCloudError.noAccount.localizedDescription
             case .networkUnavailable, .networkFailure:
-                return "İnternet bağlantısı yok. Bağlanınca tekrar deneyin."
+                return L("İnternet bağlantısı yok. Bağlanınca tekrar deneyin.")
             case .quotaExceeded:
-                return "Aileyi kuranın iCloud alanı dolu."
+                return L("Aileyi kuranın iCloud alanı dolu.")
             case .participantMayNeedVerification:
-                return "Daveti açmak için iCloud hesabınızı doğrulamanız gerekiyor."
+                return L("Daveti açmak için iCloud hesabınızı doğrulamanız gerekiyor.")
             default:
                 break
             }
         }
-        return "iCloud ile eşitlenemedi: \(error.localizedDescription)"
+        return L("iCloud ile eşitlenemedi: \(error.localizedDescription)")
     }
 }
 

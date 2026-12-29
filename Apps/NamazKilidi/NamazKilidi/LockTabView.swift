@@ -14,7 +14,7 @@ struct LockTabView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
-                Text("Kilit").font(.title2.bold()).padding(.top, Spacing.s)
+                Text(L("Kilit")).font(.title2.bold()).padding(.top, Spacing.s)
                 statusCard
                 streakCard
             }
@@ -28,41 +28,41 @@ struct LockTabView: View {
 
     @ViewBuilder private var statusCard: some View {
         Card {
-            SectionLabel("Durum")
+            SectionLabel(L("Durum"))
             if !model.isLockReady {
                 HStack(alignment: .top, spacing: Spacing.m) {
                     Image(systemName: "lock.open").font(.title2).foregroundStyle(theme.accent)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Kilit henüz kurulmadı").font(.headline)
-                        Text("Vakit girince seçtiğiniz uygulamaları kilitleyebiliriz. Kurulum bir dakika sürer.")
+                        Text(L("Kilit henüz kurulmadı")).font(.headline)
+                        Text(L("Vakit girince seçtiğiniz uygulamaları kilitleyebiliriz. Kurulum bir dakika sürer."))
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
-                PrimaryButton("Kilidi kur") { showLockSetup = true }
+                PrimaryButton(L("Kilidi kur")) { showLockSetup = true }
             } else {
                 if let lock = model.activeLock {
-                    Label(lock.kind == .iftarTable ? "İftar sofrası: uygulamalar kilitli" : "\(lock.prayer.displayName) vakti: uygulamalar kilitli",
+                    Label(lock.kind == .iftarTable ? L("İftar sofrası: uygulamalar kilitli") : L("\(lock.prayer.displayName) vakti: uygulamalar kilitli"),
                           systemImage: "lock.fill").font(.headline)
-                    Text(lock.kind == .iftarTable ? "Sofra vakti bitince kilit kendiliğinden açılır."
-                                                  : "Kıldıktan sonra Vakitler'de işaretleyin, kilit hemen açılır.")
+                    Text(lock.kind == .iftarTable ? L("Sofra vakti bitince kilit kendiliğinden açılır.")
+                                                  : L("Kıldıktan sonra Vakitler'de işaretleyin, kilit hemen açılır."))
                         .font(.footnote).foregroundStyle(.secondary)
                 } else if model.settings.isPaused(at: Date()), let until = model.settings.pausedUntil {
-                    Label("Kilitler duraklatıldı", systemImage: "pause.circle.fill").font(.headline)
-                    Text("\(until.formatted(date: .abbreviated, time: .shortened)) tarihine kadar")
+                    Label(L("Kilitler duraklatıldı"), systemImage: "pause.circle.fill").font(.headline)
+                    Text(L("\(until.formatted(date: .abbreviated, time: .shortened)) tarihine kadar"))
                         .font(.footnote).foregroundStyle(.secondary)
                     if !model.isManagedByParent {
-                        SecondaryButton("Şimdi devam et") { model.resume() }
+                        SecondaryButton(L("Şimdi devam et")) { model.resume() }
                     }
                 } else if let next = model.upcomingLocks().first {
-                    Label(next.kind == .iftarTable ? "Sıradaki kilit: İftar sofrası" : "Sıradaki kilit: \(next.prayer.displayName)",
+                    Label(next.kind == .iftarTable ? L("Sıradaki kilit: İftar sofrası") : L("Sıradaki kilit: \(next.prayer.displayName)"),
                           systemImage: "lock").font(.headline)
                     Text("\(TurkishDate.time(next.start, calendar: model.calendar)) – \(TurkishDate.time(next.end, calendar: model.calendar))")
                         .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
                 } else {
-                    Label("Açık kilit vakti yok", systemImage: "lock.open").font(.headline)
+                    Label(L("Açık kilit vakti yok"), systemImage: "lock.open").font(.headline)
                 }
                 if family.canChangeSelection {
-                    SecondaryButton("Kilitlenecek uygulamaları değiştir") { showPicker = true }
+                    SecondaryButton(L("Kilitlenecek uygulamaları değiştir")) { showPicker = true }
                 }
             }
         }
@@ -72,8 +72,8 @@ struct LockTabView: View {
         Card {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    SectionLabel("Seri")
-                    Text("\(model.streak) gün").font(.title2.bold())
+                    SectionLabel(L("Seri"))
+                    Text(L("\(model.streak) gün")).font(.title2.bold())
                 }
                 Spacer()
                 Image(systemName: "flame.fill").font(.title).foregroundStyle(theme.sun)
@@ -87,7 +87,7 @@ struct LockTabView: View {
                     .frame(maxWidth: .infinity)
                 }
             }
-            Text("Haftada bir kaçırılan vakit seriyi bozmaz.")
+            Text(L("Haftada bir kaçırılan vakit seriyi bozmaz."))
                 .font(.footnote).foregroundStyle(.secondary)
         }
     }
@@ -95,7 +95,7 @@ struct LockTabView: View {
     private func weekdayShort(_ day: DayKey) -> String {
         guard let date = day.startDate(calendar: model.calendar) else { return "" }
         let f = DateFormatter()
-        f.locale = Locale(identifier: "tr_TR")
+        f.locale = AppLanguage.locale
         f.timeZone = model.calendar.timeZone
         f.dateFormat = "EEEEEE"
         return f.string(from: date)

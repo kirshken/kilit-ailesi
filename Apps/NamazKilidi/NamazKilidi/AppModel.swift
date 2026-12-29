@@ -197,7 +197,7 @@ final class AppModel: ObservableObject {
         } catch {
             isAuthorized = KilitAuthorization.isApproved
             if isAuthorized { return true }
-            errorMessage = "Ekran Süresi izni verilmedi. Kilit için bu izin gerekiyor; daha sonra Ayarlar'dan tekrar deneyebilirsiniz."
+            errorMessage = L("Ekran Süresi izni verilmedi. Kilit için bu izin gerekiyor; daha sonra Ayarlar'dan tekrar deneyebilirsiniz.")
             return false
         }
     }
@@ -260,7 +260,7 @@ final class AppModel: ObservableObject {
         do {
             try scheduler.schedule(upcomingLocks(limit: LockPlanner.defaultLimit), calendar: calendar)
         } catch {
-            errorMessage = "Kilitler planlanamadı: \(error.localizedDescription)"
+            errorMessage = L("Kilitler planlanamadı: \(error.localizedDescription)")
         }
     }
 

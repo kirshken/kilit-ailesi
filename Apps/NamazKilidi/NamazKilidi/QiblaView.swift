@@ -108,9 +108,9 @@ struct QiblaView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: Spacing.m) {
-                Picker("Gösterim", selection: $mode) {
-                    Text("Pusula").tag(Mode.compass)
-                    Text("Harita").tag(Mode.map)
+                Picker(L("Gösterim"), selection: $mode) {
+                    Text(L("Pusula")).tag(Mode.compass)
+                    Text(L("Harita")).tag(Mode.map)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, Spacing.m)
@@ -122,7 +122,7 @@ struct QiblaView: View {
             }
             .padding(.top, Spacing.s)
             .background(theme.background.ignoresSafeArea())
-            .navigationTitle("Kıble")
+            .navigationTitle(L("Kıble"))
             .navigationBarTitleDisplayMode(.inline)
         }
         .onAppear { compass.start(); follow(compass.heading) }
@@ -163,19 +163,19 @@ struct QiblaView: View {
         VStack(spacing: Spacing.xs) {
             if let turn {
                 if isAligned {
-                    Label("Kıbleye dönüksünüz", systemImage: "checkmark.circle.fill")
+                    Label(L("Kıbleye dönüksünüz"), systemImage: "checkmark.circle.fill")
                         .font(.title2.bold()).foregroundStyle(theme.accent)
                 } else {
                     let degrees = max(1, Int(abs(turn).rounded()))
-                    Label(turn > 0 ? "\(degrees)° sağa dönün" : "\(degrees)° sola dönün",
+                    Label(turn > 0 ? L("\(degrees)° sağa dönün") : L("\(degrees)° sola dönün"),
                           systemImage: turn > 0 ? "arrow.turn.up.right" : "arrow.turn.up.left")
                         .font(.title2.bold()).monospacedDigit()
                 }
-                Text("Telefonu yere paralel tutun. Ok tam yukarıyı gösterince karşınız kıbledir.")
+                Text(L("Telefonu yere paralel tutun. Ok tam yukarıyı gösterince karşınız kıbledir."))
                     .font(.footnote).foregroundStyle(.secondary)
             } else {
-                Text("Kıble, kuzeyden \(Int(bearing.rounded()))°").font(.title2.bold())
-                Text("Telefonunuzun yönü bilinmediği için kadranın üstü kuzey kabul edildi.")
+                Text(L("Kıble, kuzeyden \(Int(bearing.rounded()))°")).font(.title2.bold())
+                Text(L("Telefonunuzun yönü bilinmediği için kadranın üstü kuzey kabul edildi."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -188,29 +188,29 @@ struct QiblaView: View {
         Card {
             switch compass.status {
             case .ready:
-                InfoRow(systemImage: "checkmark.seal.fill", title: "Pusula hazır",
-                        message: "Olası sapma ±\(Int(compass.accuracy.rounded(.up)))°. Metal eşya, mıknatıslı kılıf ve araç içi pusulayı saptırır.")
+                InfoRow(systemImage: "checkmark.seal.fill", title: L("Pusula hazır"),
+                        message: L("Olası sapma ±\(Int(compass.accuracy.rounded(.up)))°. Metal eşya, mıknatıslı kılıf ve araç içi pusulayı saptırır."))
             case .needsCalibration:
-                InfoRow(systemImage: "exclamationmark.triangle.fill", title: "Pusulayı ayarlayın",
-                        message: "Ölçüm şu an güvenilir değil. Mıknatıslı kılıfı çıkarın, metalden uzaklaşın ve telefonu havada birkaç kez 8 çizerek döndürün.")
+                InfoRow(systemImage: "exclamationmark.triangle.fill", title: L("Pusulayı ayarlayın"),
+                        message: L("Ölçüm şu an güvenilir değil. Mıknatıslı kılıfı çıkarın, metalden uzaklaşın ve telefonu havada birkaç kez 8 çizerek döndürün."))
             case .waiting:
-                InfoRow(systemImage: "location.circle", title: "Yön bekleniyor",
-                        message: "Gerçek kuzeyi bulmak için konumunuz gerekiyor. Birkaç saniye sürebilir.")
+                InfoRow(systemImage: "location.circle", title: L("Yön bekleniyor"),
+                        message: L("Gerçek kuzeyi bulmak için konumunuz gerekiyor. Birkaç saniye sürebilir."))
             case .denied:
-                InfoRow(systemImage: "location.slash.fill", title: "Konum izni kapalı",
-                        message: "Canlı pusula için konum iznini açın. Konumunuz kıble hesabı için telefonda kullanılır.")
-                SecondaryButton("Ayarlar'ı aç") {
+                InfoRow(systemImage: "location.slash.fill", title: L("Konum izni kapalı"),
+                        message: L("Canlı pusula için konum iznini açın. Konumunuz kıble hesabı için telefonda kullanılır."))
+                SecondaryButton(L("Ayarlar'ı aç")) {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 }
             case .noSensor:
-                InfoRow(systemImage: "iphone.slash", title: "Bu cihazda pusula yok",
-                        message: "Kadranın üstünü kuzeye çevirirseniz ok kıbleyi gösterir.")
+                InfoRow(systemImage: "iphone.slash", title: L("Bu cihazda pusula yok"),
+                        message: L("Kadranın üstünü kuzeye çevirirseniz ok kıbleyi gösterir."))
             }
             Divider()
             HStack {
-                Text(compass.coordinate == nil ? "\(model.location.name) merkezine göre" : "Bulunduğunuz yere göre")
+                Text(compass.coordinate == nil ? L("\(model.location.name) merkezine göre") : L("Bulunduğunuz yere göre"))
                 Spacer()
-                Text("\(Int(bearing.rounded()))° · \(Int((Qibla.distanceKm(latitude: latitude, longitude: longitude) / 10).rounded() * 10).formatted()) km")
+                Text(L("\(Int(bearing.rounded()))° · \(Int((Qibla.distanceKm(latitude: latitude, longitude: longitude) / 10).rounded() * 10).formatted()) km"))
                     .monospacedDigit()
             }
             .font(.footnote)
@@ -226,8 +226,8 @@ struct QiblaView: View {
                      isPrecise: compass.coordinate != nil, lineColor: UIColor(theme.accent))
                 .clipShape(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
             Text(compass.coordinate != nil
-                 ? "Çizgi bulunduğunuz yerden kıbleye gider. Çevrenizdeki sokak ve binalara göre yönünüzü bulabilirsiniz."
-                 : "Konum alınamadığı için çizgi \(model.location.name) merkezinden başlıyor.")
+                 ? L("Çizgi bulunduğunuz yerden kıbleye gider. Çevrenizdeki sokak ve binalara göre yönünüzü bulabilirsiniz.")
+                 : L("Konum alınamadığı için çizgi \(model.location.name) merkezinden başlıyor."))
                 .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
         .padding(.horizontal, Spacing.m)
@@ -352,7 +352,7 @@ struct QiblaMap: UIViewRepresentable {
         let here = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
         let me = MKPointAnnotation()
         me.coordinate = here
-        me.title = isPrecise ? "Siz" : "Şehir merkezi"
+        me.title = isPrecise ? L("Siz") : L("Şehir merkezi")
         map.addAnnotation(me)
 
         if isPrecise {
@@ -367,7 +367,7 @@ struct QiblaMap: UIViewRepresentable {
             let kaaba = CLLocationCoordinate2D(latitude: Qibla.kaabaLatitude, longitude: Qibla.kaabaLongitude)
             let k = MKPointAnnotation()
             k.coordinate = kaaba
-            k.title = "Kâbe"
+            k.title = L("Kâbe")
             map.addAnnotation(k)
             let line = MKGeodesicPolyline(coordinates: [here, kaaba], count: 2)
             map.addOverlay(line)
@@ -393,7 +393,7 @@ struct QiblaMap: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
             let view = MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: "pin")
-            if (annotation.title ?? nil) == "Kâbe" {
+            if (annotation.title ?? nil) == L("Kâbe") {
                 view.glyphImage = UIImage(systemName: "cube.fill")
                 view.markerTintColor = .black
             } else {

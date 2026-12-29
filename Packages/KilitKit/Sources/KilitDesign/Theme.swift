@@ -104,7 +104,7 @@ public struct SectionLabel: View {
 
     public var body: some View {
         HStack {
-            Text(text.uppercased(with: Locale(identifier: "tr_TR")))
+            Text(text.uppercased(with: AppLanguage.locale))
                 .font(.caption.weight(.bold))
                 .tracking(1.6)
                 .foregroundStyle(theme.accent)

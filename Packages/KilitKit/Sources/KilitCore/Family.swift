@@ -17,9 +17,9 @@ public enum FamilyRole: String, Codable, Hashable, Sendable, CaseIterable {
 
     public var displayName: String {
         switch self {
-        case .organizer: return "Aileyi kuran"
-        case .member: return "Yetişkin üye"
-        case .child: return "Çocuk"
+        case .organizer: return L("Aileyi kuran")
+        case .member: return L("Yetişkin üye")
+        case .child: return L("Çocuk")
         }
     }
 }

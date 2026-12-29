@@ -5,14 +5,14 @@ Sınırlar: ad 30, alt başlık 30, anahtar kelimeler 100 karakter (virgülle, b
 | Dil | Ad | Alt başlık |
 |---|---|---|
 | Türkçe | Vakit Geldi: Ezan ve İmsakiye (29) | Namaz Vakti, Ramazan, Kıble (27) |
-| English | Vakit Geldi: Adhan & Salah (26) | Prayer Times, Ramadan, Qibla (28) |
-| العربية | Vakit Geldi: الأذان والإمساكية (30) | مواقيت الصلاة، رمضان، القبلة (28) |
-| Español | Vakit Geldi: Adhan y Oración (28) | Horarios, Ramadán y Qibla (25) |
-| 中文 | Vakit Geldi：宣礼与礼拜时间 (19) | 礼拜时间、斋月与朝向 (10) |
-| Deutsch | Vakit Geldi: Adhan & Gebet (26) | Gebetszeiten, Ramadan, Qibla (28) |
-| Bahasa Indonesia | Vakit Geldi: Azan & Imsakiyah (29) | Jadwal Salat, Ramadan, Kiblat (29) |
-| اردو | Vakit Geldi: اذان اور سحری (26) | نماز کے اوقات، رمضان، قبلہ (26) |
-| Français | Vakit Geldi: Adhan et Prière (28) | Horaires, Ramadan et Qibla (26) |
+| English | Time to Pray: Adhan & Salah (27) | Prayer Times, Ramadan, Qibla (28) |
+| العربية | حان الوقت: الأذان والإمساكية (28) | مواقيت الصلاة، رمضان، القبلة (28) |
+| Español | Hora de Orar: Adhan y Salat (27) | Horarios, Ramadán y Qibla (25) |
+| 中文 | 礼拜时间到：宣礼与时刻表 (12) | 礼拜时间、斋月与朝向 (10) |
+| Deutsch | Gebetszeit: Adhan & Imsakiye (28) | Gebetszeiten, Ramadan, Qibla (28) |
+| Bahasa Indonesia | Waktu Salat: Azan & Imsakiyah (29) | Jadwal Salat, Ramadan, Kiblat (29) |
+| اردو | وقتِ نماز: اذان اور سحری (24) | نماز کے اوقات، رمضان، قبلہ (26) |
+| Français | Heure de Prière: Adhan (22) | Horaires, Ramadan et Qibla (26) |
 
 ## Türkçe (tr)
 
@@ -37,14 +37,14 @@ Hesap yok, reklam yok. Verileriniz telefonunuzda kalır.
 
 ## English (en)
 
-- **Ad:** Vakit Geldi: Adhan & Salah
+- **Ad:** Time to Pray: Adhan & Salah
 - **Alt başlık:** Prayer Times, Ramadan, Qibla
 - **Anahtar kelimeler (93):** `namaz,muslim,quran,iftar,suhoor,fasting,dhikr,tasbih,hijri,focus,break,athan,azan,islam,imsak`
 - **Tanıtım metni (139):** Get ready for Ramadan: iftar and suhoor countdown, fasting calendar, missed fasts and a Laylat al-Qadr reminder. Prayer times work offline.
 
 **Açıklama:**
 
-Vakit Geldi calculates prayer times on your phone for wherever you are, with no internet needed.
+Time to Pray calculates prayer times on your phone for wherever you are, with no internet needed.
 
 • 14 calculation methods, chosen by country automatically
 • Adhan and prayer notifications
@@ -58,14 +58,14 @@ No account, no ads. Your data stays on your phone.
 
 ## العربية (ar)
 
-- **Ad:** Vakit Geldi: الأذان والإمساكية
+- **Ad:** حان الوقت: الأذان والإمساكية
 - **Alt başlık:** مواقيت الصلاة، رمضان، القبلة
 - **Anahtar kelimeler (66):** `صلاة,اذان,قرآن,افطار,سحور,صيام,تسبيح,ذكر,هجري,قضاء,تركيز,إسلام,فجر`
 - **Tanıtım metni (106):** استعد لرمضان: عدّاد الإفطار والسحور، تقويم الصيام، قضاء الصوم وتذكير ليلة القدر. المواقيت تعمل دون إنترنت.
 
 **Açıklama (çeviri, ana dili konuşan biri okumalı):**
 
-يحسب Vakit Geldi مواقيت الصلاة على هاتفك حسب مكانك، دون الحاجة إلى الإنترنت.
+يحسب «حان الوقت» مواقيت الصلاة على هاتفك حسب مكانك، دون الحاجة إلى الإنترنت.
 
 • 14 طريقة حساب، تُختار تلقائيًا حسب البلد
 • تنبيهات الأذان ومواقيت الصلاة
@@ -79,14 +79,14 @@ No account, no ads. Your data stays on your phone.
 
 ## Español (es)
 
-- **Ad:** Vakit Geldi: Adhan y Oración
+- **Ad:** Hora de Orar: Adhan y Salat
 - **Alt başlık:** Horarios, Ramadán y Qibla
-- **Anahtar kelimeler (87):** `salat,azan,musulmán,corán,iftar,suhur,ayuno,dhikr,tasbih,hiyri,islam,enfoque,namaz,rezo`
+- **Anahtar kelimeler (87):** `oración,azan,musulmán,corán,iftar,suhur,ayuno,dhikr,tasbih,hiyri,islam,enfoque,namaz,rezo`
 - **Tanıtım metni (142):** Prepárate para el Ramadán: cuenta atrás para el iftar y el suhur, calendario de ayuno y recordatorio de Laylat al-Qadr. Funciona sin internet.
 
 **Açıklama (çeviri, ana dili konuşan biri okumalı):**
 
-Vakit Geldi calcula los horarios de oración en tu teléfono según el lugar donde estés, sin necesidad de internet.
+Hora de Orar calcula los horarios de oración en tu teléfono según el lugar donde estés, sin necesidad de internet.
 
 • 14 métodos de cálculo, elegidos automáticamente según el país
 • Avisos del adhan y de las oraciones
@@ -100,14 +100,14 @@ Sin cuenta y sin anuncios. Tus datos se quedan en tu teléfono.
 
 ## 中文 (zh)
 
-- **Ad:** Vakit Geldi：宣礼与礼拜时间
+- **Ad:** 礼拜时间到：宣礼与时刻表
 - **Alt başlık:** 礼拜时间、斋月与朝向
 - **Anahtar kelimeler (38):** `穆斯林,古兰经,开斋,封斋,斋戒,赞念,伊斯兰,回历,专注,礼拜,邦克,朝向`
 - **Tanıtım metni (47):** 为斋月做好准备：开斋与封斋倒计时、斋戒日历、补斋记录和盖德尔夜提醒。礼拜时间无需联网即可计算。
 
 **Açıklama (çeviri, ana dili konuşan biri okumalı):**
 
-Vakit Geldi 根据你所在的位置在手机上计算礼拜时间，无需联网。
+“礼拜时间到”根据你所在的位置在手机上计算礼拜时间，无需联网。
 
 • 14 种计算方法，按国家自动选择
 • 宣礼与礼拜时间通知
@@ -121,14 +121,14 @@ Vakit Geldi 根据你所在的位置在手机上计算礼拜时间，无需联�
 
 ## Deutsch (de)
 
-- **Ad:** Vakit Geldi: Adhan & Gebet
+- **Ad:** Gebetszeit: Adhan & Imsakiye
 - **Alt başlık:** Gebetszeiten, Ramadan, Qibla
-- **Anahtar kelimeler (91):** `salah,azan,muslim,koran,iftar,sahur,fasten,dhikr,tasbih,hidschri,islam,fokus,namaz,imsakiye`
+- **Anahtar kelimeler (91):** `salah,azan,muslim,koran,iftar,sahur,fasten,dhikr,tasbih,hidschri,islam,fokus,namaz,gebet`
 - **Tanıtım metni (150):** Bereit für den Ramadan: Countdown für Iftar und Sahur, Fastenkalender, nachzuholende Fasten und Erinnerung an die Nacht der Bestimmung. Ohne Internet.
 
 **Açıklama (çeviri, ana dili konuşan biri okumalı):**
 
-Vakit Geldi berechnet die Gebetszeiten für deinen Standort direkt auf deinem iPhone, ganz ohne Internet.
+„Gebetszeit“ berechnet die Gebetszeiten für deinen Standort direkt auf deinem iPhone, ganz ohne Internet.
 
 • 14 Berechnungsmethoden, automatisch nach Land gewählt
 • Benachrichtigungen für Adhan und Gebetszeiten
@@ -142,14 +142,14 @@ Kein Konto, keine Werbung. Deine Daten bleiben auf deinem iPhone.
 
 ## Bahasa Indonesia (id)
 
-- **Ad:** Vakit Geldi: Azan & Imsakiyah
+- **Ad:** Waktu Salat: Azan & Imsakiyah
 - **Alt başlık:** Jadwal Salat, Ramadan, Kiblat
 - **Anahtar kelimeler (88):** `sholat,adzan,muslim,quran,buka puasa,sahur,puasa,dzikir,tasbih,hijriah,fokus,islam,qadha`
 - **Tanıtım metni (144):** Siap sambut Ramadan: hitung mundur buka puasa dan sahur, kalender puasa, utang puasa, dan pengingat Lailatul Qadar. Jadwal salat tanpa internet.
 
 **Açıklama (çeviri, ana dili konuşan biri okumalı):**
 
-Vakit Geldi menghitung waktu salat di ponsel Anda sesuai lokasi Anda, tanpa internet.
+Waktu Salat menghitung waktu salat di ponsel Anda sesuai lokasi Anda, tanpa internet.
 
 • 14 metode perhitungan, dipilih otomatis menurut negara
 • Notifikasi azan dan waktu salat
@@ -163,14 +163,14 @@ Tanpa akun, tanpa iklan. Data Anda tetap di ponsel Anda.
 
 ## اردو (ur)
 
-- **Ad:** Vakit Geldi: اذان اور سحری
+- **Ad:** وقتِ نماز: اذان اور سحری
 - **Alt başlık:** نماز کے اوقات، رمضان، قبلہ
 - **Anahtar kelimeler (63):** `نماز,اذان,قرآن,افطار,روزہ,تسبیح,ذکر,ہجری,قضا,اسلام,توجہ,امساکیہ`
 - **Tanıtım metni (119):** رمضان کی تیاری: افطار اور سحری کا الٹی گنتی، روزوں کا کیلنڈر، قضا روزے اور شبِ قدر کی یاد دہانی۔ اوقات انٹرنیٹ کے بغیر۔
 
 **Açıklama (çeviri, ana dili konuşan biri okumalı):**
 
-Vakit Geldi آپ کے مقام کے مطابق نماز کے اوقات آپ کے فون پر ہی حساب کرتی ہے، انٹرنیٹ کی ضرورت نہیں۔
+”وقتِ نماز“ آپ کے مقام کے مطابق نماز کے اوقات آپ کے فون پر ہی حساب کرتی ہے، انٹرنیٹ کی ضرورت نہیں۔
 
 • حساب کے 14 طریقے، ملک کے مطابق خودکار انتخاب
 • اذان اور نماز کے اوقات کی اطلاعات
@@ -184,14 +184,14 @@ Vakit Geldi آپ کے مقام کے مطابق نماز کے اوقات آپ ک�
 
 ## Français (fr)
 
-- **Ad:** Vakit Geldi: Adhan et Prière
+- **Ad:** Heure de Prière: Adhan
 - **Alt başlık:** Horaires, Ramadan et Qibla
 - **Anahtar kelimeler (89):** `salat,azan,musulman,coran,iftar,suhur,jeûne,dhikr,tasbih,hégire,islam,concentration,namaz`
 - **Tanıtım metni (149):** Préparez le Ramadan : compte à rebours de l'iftar et du suhur, calendrier de jeûne, jeûnes à rattraper et rappel de la Nuit du Destin. Sans internet.
 
 **Açıklama (çeviri, ana dili konuşan biri okumalı):**
 
-Vakit Geldi calcule les horaires de prière sur votre téléphone, là où vous êtes, sans internet.
+Heure de Prière calcule les horaires de prière sur votre téléphone, là où vous êtes, sans internet.
 
 • 14 méthodes de calcul, choisies automatiquement selon le pays
 • Notifications de l'adhan et des prières

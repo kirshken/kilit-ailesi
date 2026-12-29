@@ -8,12 +8,12 @@ public enum NotifySlot: String, CaseIterable, Codable, Hashable, Sendable {
 
     public var title: String {
         switch self {
-        case .imsak: return "İmsak"
-        case .gunes: return "Güneş"
-        case .ogle: return "Öğle"
-        case .ikindi: return "İkindi"
-        case .aksam: return "Akşam"
-        case .yatsi: return "Yatsı"
+        case .imsak: return L("İmsak")
+        case .gunes: return L("Güneş")
+        case .ogle: return L("Öğle")
+        case .ikindi: return L("İkindi")
+        case .aksam: return L("Akşam")
+        case .yatsi: return L("Yatsı")
         }
     }
 
@@ -45,9 +45,9 @@ public struct NotificationPreference: Codable, Hashable, Sendable {
 
     public static func label(_ minutes: Int?) -> String {
         switch minutes {
-        case nil: return "Kapalı"
-        case 0?: return "Vaktinde"
-        case let m?: return "\(m) dk önce"
+        case nil: return L("Kapalı")
+        case 0?: return L("Vaktinde")
+        case let m?: return L("\(m) dk önce")
         }
     }
 }
@@ -103,14 +103,14 @@ public struct NotificationPlanner: Sendable {
                 let title: String
                 let body: String
                 if slot == .gunes {
-                    title = before == 0 ? "Güneş doğdu" : "Güneşin doğmasına \(before) dakika"
-                    body = "Sabah namazı vakti \(before == 0 ? "çıktı" : "çıkmak üzere")."
+                    title = before == 0 ? L("Güneş doğdu") : L("Güneşin doğmasına \(before) dakika")
+                    body = before == 0 ? L("Sabah namazı vakti çıktı.") : L("Sabah namazı vakti çıkmak üzere.")
                 } else if before == 0 {
-                    title = "\(slot.title) vakti girdi"
-                    body = "Hayırlı ibadetler."
+                    title = L("\(slot.title) vakti girdi")
+                    body = L("Hayırlı ibadetler.")
                 } else {
-                    title = "\(slot.title) vaktine \(before) dakika"
-                    body = "Hazırlanmak için güzel bir an."
+                    title = L("\(slot.title) vaktine \(before) dakika")
+                    body = L("Hazırlanmak için güzel bir an.")
                 }
                 result.append(PlannedNotification(id: "kilit.bildirim.\(slot.rawValue).\(day.day.description)",
                                                   date: at, title: title, body: body,
@@ -126,7 +126,7 @@ public struct NotificationPlanner: Sendable {
     private func closing(_ plan: [PlannedNotification]) -> [PlannedNotification] {
         guard let last = plan.last else { return plan }
         return plan.dropLast() + [PlannedNotification(id: last.id, date: last.date, title: last.title,
-                                                      body: "Vakit bildirimlerinin sürmesi için uygulamayı bir kez açın.",
+                                                      body: L("Vakit bildirimlerinin sürmesi için uygulamayı bir kez açın."),
                                                       ezan: last.ezan)]
     }
 }
@@ -141,13 +141,13 @@ public struct KazaLog: Codable, Hashable, Sendable {
         public static let namaz: [Kind] = [.sabah, .ogle, .ikindi, .aksam, .yatsi, .vitir]
         public var title: String {
             switch self {
-            case .sabah: return "Sabah"
-            case .ogle: return "Öğle"
-            case .ikindi: return "İkindi"
-            case .aksam: return "Akşam"
-            case .yatsi: return "Yatsı"
-            case .vitir: return "Vitir"
-            case .oruc: return "Oruç"
+            case .sabah: return L("Sabah")
+            case .ogle: return L("Öğle")
+            case .ikindi: return L("İkindi")
+            case .aksam: return L("Akşam")
+            case .yatsi: return L("Yatsı")
+            case .vitir: return L("Vitir")
+            case .oruc: return L("Oruç")
             }
         }
     }
@@ -197,13 +197,13 @@ public struct Zikir: Codable, Hashable, Sendable, Identifiable {
     public let target: Int
 
     public static let presets: [Zikir] = [
-        Zikir(id: "subhanallah", name: "Sübhânallah", target: 33),
-        Zikir(id: "elhamdulillah", name: "Elhamdülillah", target: 33),
-        Zikir(id: "allahuekber", name: "Allâhu ekber", target: 33),
-        Zikir(id: "lailaheillallah", name: "Lâ ilâhe illallah", target: 100),
-        Zikir(id: "estagfirullah", name: "Estağfirullah", target: 100),
-        Zikir(id: "salavat", name: "Salavat", target: 100),
-        Zikir(id: "serbest", name: "Serbest sayaç", target: 0),
+        Zikir(id: "subhanallah", name: L("Sübhânallah"), target: 33),
+        Zikir(id: "elhamdulillah", name: L("Elhamdülillah"), target: 33),
+        Zikir(id: "allahuekber", name: L("Allâhu ekber"), target: 33),
+        Zikir(id: "lailaheillallah", name: L("Lâ ilâhe illallah"), target: 100),
+        Zikir(id: "estagfirullah", name: L("Estağfirullah"), target: 100),
+        Zikir(id: "salavat", name: L("Salavat"), target: 100),
+        Zikir(id: "serbest", name: L("Serbest sayaç"), target: 0),
     ]
 }
 
@@ -249,7 +249,13 @@ public struct ZikirState: Codable, Hashable, Sendable {
 
 /// Sure adları (Diyanet yazımı) ve ayet sayıları.
 public enum Surahs {
-    public static let names: [String] = [
+    /// Sure adı uygulamanın dilinde: Türkçede Diyanet yazımı, Arapça ve Urducada Arapçası, diğer dillerde yaygın Latin yazımı.
+    public static let names: [String] = {
+        if AppLanguage.isTurkish { return turkishNames }
+        return AppLanguage.code.hasPrefix("ar") || AppLanguage.code.hasPrefix("ur") ? arabicNames : latinNames
+    }()
+
+    static let turkishNames: [String] = [
         "Fâtiha", "Bakara", "Âl-i İmrân", "Nisâ", "Mâide", "En'âm", "A'râf", "Enfâl", "Tevbe", "Yûnus",
         "Hûd", "Yûsuf", "Ra'd", "İbrâhîm", "Hicr", "Nahl", "İsrâ", "Kehf", "Meryem", "Tâhâ",
         "Enbiyâ", "Hac", "Mü'minûn", "Nûr", "Furkân", "Şuarâ", "Neml", "Kasas", "Ankebût", "Rûm",
@@ -262,6 +268,42 @@ public enum Surahs {
         "Şems", "Leyl", "Duhâ", "İnşirâh", "Tîn", "Alak", "Kadr", "Beyyine", "Zilzâl", "Âdiyât",
         "Kâria", "Tekâsür", "Asr", "Hümeze", "Fîl", "Kureyş", "Mâûn", "Kevser", "Kâfirûn", "Nasr",
         "Tebbet", "İhlâs", "Felak", "Nâs",
+    ]
+
+    static let latinNames: [String] = [
+        "Al-Fatihah", "Al-Baqarah", "Ali 'Imran", "An-Nisa", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal",
+        "At-Tawbah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl",
+        "Al-Isra", "Al-Kahf", "Maryam", "Ta-Ha", "Al-Anbiya", "Al-Hajj", "Al-Mu'minun", "An-Nur",
+        "Al-Furqan", "Ash-Shu'ara", "An-Naml", "Al-Qasas", "Al-'Ankabut", "Ar-Rum", "Luqman", "As-Sajdah",
+        "Al-Ahzab", "Saba", "Fatir", "Ya-Sin", "As-Saffat", "Sad", "Az-Zumar", "Ghafir",
+        "Fussilat", "Ash-Shura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jathiyah", "Al-Ahqaf", "Muhammad", "Al-Fath",
+        "Al-Hujurat", "Qaf", "Adh-Dhariyat", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah",
+        "Al-Hadid", "Al-Mujadila", "Al-Hashr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Taghabun",
+        "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij", "Nuh", "Al-Jinn",
+        "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba", "An-Nazi'at", "'Abasa",
+        "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inshiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Ghashiyah",
+        "Al-Fajr", "Al-Balad", "Ash-Shams", "Al-Layl", "Ad-Duha", "Ash-Sharh", "At-Tin", "Al-'Alaq",
+        "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takathur", "Al-'Asr", "Al-Humazah",
+        "Al-Fil", "Quraysh", "Al-Ma'un", "Al-Kawthar", "Al-Kafirun", "An-Nasr", "Al-Masad", "Al-Ikhlas",
+        "Al-Falaq", "An-Nas",
+    ]
+
+    static let arabicNames: [String] = [
+        "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال",
+        "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل",
+        "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور",
+        "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة",
+        "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر",
+        "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح",
+        "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة",
+        "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن",
+        "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن",
+        "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس",
+        "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية",
+        "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق",
+        "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة",
+        "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص",
+        "الفلق", "الناس",
     ]
 
     public static let ayahCounts: [Int] = [

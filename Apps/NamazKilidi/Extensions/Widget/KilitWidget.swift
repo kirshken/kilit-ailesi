@@ -63,8 +63,8 @@ struct NextPrayerWidget: Widget {
         StaticConfiguration(kind: "SiradakiVakit", provider: PrayerProvider()) { entry in
             NextPrayerView(entry: entry)
         }
-        .configurationDisplayName("Sıradaki vakit")
-        .description("Sıradaki namaz vakti ve kalan süre.")
+        .configurationDisplayName(L("Sıradaki vakit"))
+        .description(L("Sıradaki namaz vakti ve kalan süre."))
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryCircular, .accessoryRectangular])
     }
 }
@@ -130,7 +130,7 @@ struct NextPrayerView: View {
             }
             .font(.caption)
             Spacer(minLength: 0)
-            Text("\(span.next.title) vaktine")
+            Text(L("\(span.next.title) vaktine"))
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(theme.accent)
             countdown

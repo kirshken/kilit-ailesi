@@ -46,8 +46,8 @@ public struct LockSettings: Codable, Hashable, Sendable {
     /// "Kilit vakitten 10 dk önce başlar, 30 dk sonra biter."
     public var rangeText: String {
         minutesBefore == 0
-            ? "Kilit vakitle başlar, \(minutesAfter) dk sonra biter."
-            : "Kilit vakitten \(minutesBefore) dk önce başlar, vakitten \(minutesAfter) dk sonra biter."
+            ? L("Kilit vakitle başlar, \(minutesAfter) dk sonra biter.")
+            : L("Kilit vakitten \(minutesBefore) dk önce başlar, vakitten \(minutesAfter) dk sonra biter.")
     }
 
     /// Ekranda seçilebilen aralık değerleri. Kilit toplamda en fazla 1,5 saat sürer.

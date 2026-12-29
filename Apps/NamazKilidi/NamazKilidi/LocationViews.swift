@@ -29,7 +29,7 @@ final class LocationFinder: NSObject, ObservableObject, CLLocationManagerDelegat
             manager.requestWhenInUseAuthorization()
         case .denied, .restricted:
             isSearching = false
-            message = "Konum izni kapalı. Listeden şehrinizi seçebilirsiniz."
+            message = L("Konum izni kapalı. Listeden şehrinizi seçebilirsiniz.")
         default:
             manager.requestLocation()
         }
@@ -43,7 +43,7 @@ final class LocationFinder: NSObject, ObservableObject, CLLocationManagerDelegat
                 manager.requestLocation()
             case .denied, .restricted:
                 self.isSearching = false
-                self.message = "Konum izni verilmedi. Listeden şehrinizi seçebilirsiniz."
+                self.message = L("Konum izni verilmedi. Listeden şehrinizi seçebilirsiniz.")
             default:
                 break
             }
@@ -60,9 +60,9 @@ final class LocationFinder: NSObject, ObservableObject, CLLocationManagerDelegat
             let country = placemark?.isoCountryCode
             let name: String
             if country == nil || country == "TR" {
-                name = "\(TurkeyProvinces.nearest(latitude: lat, longitude: lng).name) · konumum"
+                name = L("\(TurkeyProvinces.nearest(latitude: lat, longitude: lng).name) · konumum")
             } else {
-                name = "\(placemark?.locality ?? placemark?.name ?? "Konumum") · konumum"
+                name = L("\(placemark?.locality ?? placemark?.name ?? L("Konumum")) · konumum")
             }
             self.isSearching = false
             self.completion?(PrayerLocation(name: name, latitude: lat, longitude: lng, countryCode: country))
@@ -73,7 +73,7 @@ final class LocationFinder: NSObject, ObservableObject, CLLocationManagerDelegat
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         Task { @MainActor in
             self.isSearching = false
-            self.message = "Konum bulunamadı. Listeden şehrinizi seçebilirsiniz."
+            self.message = L("Konum bulunamadı. Listeden şehrinizi seçebilirsiniz.")
         }
     }
 }
@@ -131,17 +131,17 @@ struct LocationPickerView: View {
                         }
                     } label: {
                         HStack {
-                            Label("Konumumu kullan", systemImage: "location.fill")
+                            Label(L("Konumumu kullan"), systemImage: "location.fill")
                             Spacer()
                             if finder.isSearching { ProgressView() }
                         }
                     }
                 } footer: {
-                    Text(finder.message ?? "Konumunuz yalnızca vakitleri hesaplamak için kullanılır ve telefonda kalır.")
+                    Text(finder.message ?? L("Konumunuz yalnızca vakitleri hesaplamak için kullanılır ve telefonda kalır."))
                 }
 
                 if !worldResults.isEmpty {
-                    Section("Dünya şehirleri") {
+                    Section(L("Dünya şehirleri")) {
                         ForEach(worldResults) { place in
                             Button {
                                 model.setLocation(place)
@@ -153,7 +153,7 @@ struct LocationPickerView: View {
                     }
                 }
 
-                Section("Türkiye'nin illeri") {
+                Section(L("Türkiye'nin illeri")) {
                     ForEach(provinces) { province in
                         Button {
                             model.setLocation(province)
@@ -172,13 +172,13 @@ struct LocationPickerView: View {
             }
             .scrollContentBackground(.hidden)
             .background(theme.background.ignoresSafeArea())
-            .searchable(text: $query, prompt: "Şehir ara (dünya genelinde)")
+            .searchable(text: $query, prompt: L("Şehir ara (dünya genelinde)"))
             .task(id: query) { await searchWorld() }
-            .navigationTitle("Şehir seçin")
+            .navigationTitle(L("Şehir seçin"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Kapat") { dismiss() }
+                    Button(L("Kapat")) { dismiss() }
                 }
             }
         }
