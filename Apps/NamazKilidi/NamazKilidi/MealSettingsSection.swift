@@ -28,11 +28,18 @@ struct MealSettingsSection: View {
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                if let note = pack?.note { Text(note).font(.caption).foregroundStyle(.secondary) }
+                if let pack {
+                    Text([AppLanguage.locale.localizedString(forLanguageCode: pack.language), pack.note]
+                        .compactMap { $0 }.joined(separator: " · "))
+                        .font(.caption).foregroundStyle(.secondary)
+                    Text(pack.credit).font(.caption).foregroundStyle(.secondary)
+                }
             }
             Spacer()
             if quran.mealBusy == id, id != nil {
                 ProgressView()
+            } else if let pack, quran.hasUpdate(pack) {
+                Button(L("Güncelle")) { Task { await quran.install(pack) } }.buttonStyle(.borderless)
             } else if installed {
                 if selected { Image(systemName: "checkmark").foregroundStyle(.tint) }
             } else if let pack {

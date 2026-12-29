@@ -25,6 +25,24 @@ struct QuranView: View {
                     Section { downloadCard.listRowBackground(theme.card) }
                 }
                 Section {
+                    NavigationLink {
+                        List { MealSettingsSection() }
+                            .scrollContentBackground(.hidden)
+                            .background(theme.background.ignoresSafeArea())
+                            .navigationTitle(L("Meal"))
+                            .navigationBarTitleDisplayMode(.inline)
+                            .task { await quran.refreshCatalog() }
+                    } label: {
+                        HStack {
+                            Label(L("Meal"), systemImage: "character.book.closed")
+                            Spacer()
+                            Text(quran.selectedPack?.name ?? L("Yalnızca Arapça"))
+                                .foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }
+                    .listRowBackground(theme.card)
+                }
+                Section {
                     ForEach(filtered, id: \.self) { n in
                         NavigationLink(value: n) {
                             HStack(spacing: Spacing.m) {
@@ -45,7 +63,7 @@ struct QuranView: View {
                     }
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(QuranStore.mealCredit + ".")
+                        if let pack = quran.selectedPack { MealCredit(pack: pack) }
                         Link("Arapça metin: Tanzil Projesi (tanzil.net)", destination: URL(string: "https://tanzil.net")!)
                     }
                 }
@@ -108,11 +126,16 @@ struct SurahView: View {
                             .lineSpacing(fontSize * 0.35)
                     }
                     if (showAllMeal || open.contains(ayah.number)), let meal = ayah.meal {
-                        Text(meal)
-                            .font(.subheadline)
+                        VStack(alignment: .leading, spacing: Spacing.s) {
+                            Text(meal).font(.subheadline)
+                            if let note = quran.note(for: ayah) {
+                                Text(note).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(Spacing.s + 4)
                             .background(theme.accentSoft, in: RoundedRectangle(cornerRadius: 12))
+                            .environment(\.layoutDirection, quran.selectedPack?.isRightToLeft == true ? .rightToLeft : .leftToRight)
                     }
                 }
                 .padding(.vertical, Spacing.xs)
@@ -123,6 +146,11 @@ struct SurahView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityHint(ayah.meal == nil ? "" : L("Meali göstermek için dokunun"))
                 .listRowBackground(Color.clear)
+            }
+            if let pack = quran.selectedPack {
+                MealCredit(pack: pack)
+                    .font(.caption).foregroundStyle(.secondary)
+                    .listRowBackground(Color.clear)
             }
         }
         .listStyle(.plain)
@@ -142,6 +170,18 @@ struct SurahView: View {
                     Image(systemName: "textformat.size")
                 }
             }
+        }
+    }
+}
+
+/// Mealin künyesi: çevirmen, kaynak ve sürüm (kaynağın yayımlama koşulu).
+struct MealCredit: View {
+    let pack: QuranStore.MealPack
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(L("Meal") + ": " + pack.name)
+            Link(pack.credit, destination: URL(string: "https://quranenc.com")!)
         }
     }
 }

@@ -137,11 +137,9 @@ final class WeatherModel: ObservableObject {
 
 /// Kur'an metni ve meal. İlk açılışta indirilir, sonra telefonda saklanır ve internetsiz çalışır.
 /// Arapça metin: Tanzil Projesi (Uthmani), değiştirilmeden ve kaynak gösterilerek kullanılır.
-/// Meal: Elmalılı Hamdi Yazır (1935; yazar 1942'de vefat etti, telif süresi doldu).
-/// Yayın sürümü meali yalnızca uygulama paketindeki `meal-elmalili.json` dosyasından okur
-/// (6236 satırlık metin dizisi, özgün 1935 metninden). Dosya yoksa yalnızca Arapça gösterilir.
-/// Geliştirme sürümünde deneme için Tanzil'in Elmalılı metni indirilir; Tanzil bu metni
-/// yalnızca ticari olmayan kullanıma açıyor, yayında kullanılmaz.
+/// Mealler: QuranEnc.com metinleri, değiştirilmeden, kaynak ve sürüm numarasıyla gösterilir.
+/// Yalnızca kullanıcı isteyince uygulamanın GitHub Pages sayfasından iner (`docs/meal`,
+/// `Araclar/meal_guncelle.py` hazırlar). Meal seçilmezse yalnızca Arapça gösterilir.
 @MainActor
 final class QuranStore: ObservableObject {
     enum State: Equatable { case notDownloaded, downloading, ready, failed(String) }
@@ -150,30 +148,40 @@ final class QuranStore: ObservableObject {
     @Published private(set) var ayahs: [Ayah] = []
 
     static let arabicURL = URL(string: "https://api.alquran.cloud/v1/quran/quran-uthmani")!
-    #if DEBUG
-    static let mealURL: URL? = URL(string: "https://api.alquran.cloud/v1/quran/tr.yazir")!
-    #else
-    static let mealURL: URL? = nil
-    #endif
-
-    static let mealCredit = "Meal: Elmalılı Hamdi Yazır (1935)"
-
     // MARK: İndirilebilir mealler (GitHub Pages)
 
     /// Bir meal paketi. Liste ve dosyalar uygulamanın herkese açık sayfasından iner.
     struct MealPack: Codable, Identifiable, Hashable {
-        let id: String          // ör. "tr-elmalili"
+        let id: String          // ör. "turkish-shahin"
         let language: String    // ör. "tr"
-        let name: String        // ör. "Elmalılı Hamdi Yazır (1935)"
-        let note: String?       // kaynak ve telif notu
-        let file: String        // ör. "tr-elmalili.json" (6236 satırlık metin dizisi)
+        let name: String        // çevirmen, kendi dilinde
+        let note: String?       // yayıncı notu, mealin dilinde
+        let source: String      // ör. "QuranEnc.com"
+        let version: String     // kaynağın sürüm numarası, ör. "1.0.1"
+        let file: String        // ör. "turkish-shahin.json" (`MealFile`)
         let bytes: Int?
+
+        /// Kaynağın istediği künye: kaynak adı ve sürüm numarası.
+        var credit: String { L("Kaynak: \(source), sürüm \(version)") }
+        var isRightToLeft: Bool { ["ar", "ur"].contains(language) }
+    }
+
+    /// İnen dosya: 6236 satır ve "sure:ayet" anahtarlı dipnotlar.
+    struct MealFile: Codable {
+        let lines: [String]
+        let notes: [String: String]
     }
 
     static let mealBaseURL = URL(string: "https://kirshken.github.io/kilit-ailesi/meal/")!
     static let selectedMealKey = "kilit.meal.selected"
+    private static let catalogKey = "kilit.meal.catalog"
+    private static let versionsKey = "kilit.meal.versions"
 
-    @Published private(set) var catalog: [MealPack] = []
+    /// Son bilinen liste saklanır; künye internetsiz de gösterilir.
+    @Published private(set) var catalog: [MealPack] = UserDefaults.standard.data(forKey: QuranStore.catalogKey)
+        .flatMap { try? JSONDecoder().decode([MealPack].self, from: $0) } ?? []
+    @Published private(set) var mealNotes: [String: String] = [:]
+    @Published private(set) var installedVersions = UserDefaults.standard.dictionary(forKey: QuranStore.versionsKey) as? [String: String] ?? [:]
     @Published private(set) var installed: Set<String> = []
     @Published private(set) var selectedMeal: String? = UserDefaults.standard.string(forKey: QuranStore.selectedMealKey)
     @Published private(set) var mealBusy: String?
@@ -185,27 +193,42 @@ final class QuranStore: ObservableObject {
 
     private func mealFile(_ id: String) -> URL { mealDir.appendingPathComponent("\(id).json") }
 
+    /// Seçili mealin künyesi; meal gösterilen her yerde kaynağıyla birlikte yazılır.
+    var selectedPack: MealPack? { catalog.first { $0.id == selectedMeal } }
+
+    func hasUpdate(_ pack: MealPack) -> Bool {
+        installed.contains(pack.id) && installedVersions[pack.id] != pack.version
+    }
+
+    func note(for ayah: Ayah) -> String? { mealNotes["\(ayah.surah):\(ayah.number)"] }
+
     func refreshCatalog() async {
         installed = Set(((try? FileManager.default.contentsOfDirectory(atPath: mealDir.path)) ?? [])
             .filter { $0.hasSuffix(".json") }.map { String($0.dropLast(5)) })
         guard let (data, response) = try? await URLSession.shared.data(from: Self.mealBaseURL.appendingPathComponent("index.json")),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let packs = try? JSONDecoder().decode([MealPack].self, from: data) else { return }
-        catalog = packs
+        // Uygulamanın dilindeki meal en üstte.
+        let own = packs.filter { AppLanguage.code.hasPrefix($0.language) }
+        catalog = own + packs.filter { !own.contains($0) }
+        UserDefaults.standard.set(try? JSONEncoder().encode(catalog), forKey: Self.catalogKey)
     }
 
     func install(_ pack: MealPack) async {
         mealBusy = pack.id
+        mealError = nil
         defer { mealBusy = nil }
         do {
             let (data, response) = try await URLSession.shared.data(from: Self.mealBaseURL.appendingPathComponent(pack.file))
             guard (response as? HTTPURLResponse)?.statusCode == 200,
-                  let lines = try? JSONDecoder().decode([String].self, from: data), lines.count == 6236 else {
+                  let file = try? JSONDecoder().decode(MealFile.self, from: data), file.lines.count == 6236 else {
                 throw URLError(.cannotParseResponse)
             }
             try FileManager.default.createDirectory(at: mealDir, withIntermediateDirectories: true)
             try data.write(to: mealFile(pack.id), options: .atomic)
             installed.insert(pack.id)
+            installedVersions[pack.id] = pack.version
+            UserDefaults.standard.set(installedVersions, forKey: Self.versionsKey)
             selectMeal(pack.id)
         } catch {
             mealError = L("Meal indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.")
@@ -227,25 +250,15 @@ final class QuranStore: ObservableObject {
 
     private func applySelectedMeal() {
         guard !ayahs.isEmpty else { return }
-        var lines: [String]? = nil
-        if let id = selectedMeal, let data = try? Data(contentsOf: mealFile(id)) {
-            lines = try? JSONDecoder().decode([String].self, from: data)
-        }
-        if lines == nil, selectedMeal == nil { lines = Self.bundledMeal }
-        guard lines == nil || lines!.count == ayahs.count else { publishWidgetVerses(); return }
+        let file = selectedMeal.flatMap { try? Data(contentsOf: mealFile($0)) }
+            .flatMap { try? JSONDecoder().decode(MealFile.self, from: $0) }
+            .flatMap { $0.lines.count == ayahs.count ? $0 : nil }
+        mealNotes = file?.notes ?? [:]
         ayahs = ayahs.enumerated().map { i, a in
-            Ayah(surah: a.surah, number: a.number, arabic: a.arabic, meal: lines?[i] ?? (selectedMeal == nil ? a.meal : nil))
+            Ayah(surah: a.surah, number: a.number, arabic: a.arabic, meal: file?.lines[i])
         }
         verseCache = nil
         publishWidgetVerses()
-    }
-
-    /// Uygulama paketindeki telifsiz meal (varsa).
-    static var bundledMeal: [String]? {
-        guard let url = Bundle.main.url(forResource: "meal-elmalili", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let lines = try? JSONDecoder().decode([String].self, from: data), lines.count == 6236 else { return nil }
-        return lines
     }
 
     private var fileURL: URL {
@@ -269,10 +282,7 @@ final class QuranStore: ObservableObject {
     init() {
         // Arapça metin uygulamayla geliyorsa indirme gerekmez; meal ayrıca seçilir.
         if let arabic = Self.bundledArabic {
-            let meal = Self.bundledMeal
-            ayahs = arabic.enumerated().map { i, a in
-                Ayah(surah: a.surah, number: a.number, arabic: a.text, meal: meal?[i])
-            }
+            ayahs = arabic.map { Ayah(surah: $0.surah, number: $0.number, arabic: $0.text, meal: nil) }
             state = .ready
             applySelectedMeal()
             return
@@ -309,8 +319,9 @@ final class QuranStore: ObservableObject {
     }
 
     /// Kısa, tek başına okunabilir ayetler: mealde 40–220 harf; meal yoksa Arapçası 20–120 harf.
+    /// Dipnotlu ayetler seçilmez: kartta ve widget'ta dipnot gösterilemiyor.
     private var dailyCandidates: [Ayah] {
-        let withMeal = ayahs.filter { ($0.meal?.count ?? 0) >= 40 && ($0.meal?.count ?? 0) <= 220 }
+        let withMeal = ayahs.filter { (40...220).contains($0.meal?.count ?? 0) && note(for: $0) == nil }
         return withMeal.isEmpty ? ayahs.filter { (20...120).contains($0.arabic.count) } : withMeal
     }
 
@@ -337,15 +348,7 @@ final class QuranStore: ObservableObject {
         do {
             let a = try await Self.fetch(Self.arabicURL)
             guard a.count == 6236 else { throw URLError(.cannotParseResponse) }
-            var meal: [String?] = Array(repeating: nil, count: a.count)
-            if let bundled = Self.bundledMeal {
-                meal = bundled.map { Optional($0) }
-            } else if let url = Self.mealURL, let m = try? await Self.fetch(url), m.count == 6236 {
-                meal = m.map(\.text)
-            }
-            let merged = a.indices.map { i in
-                Ayah(surah: a[i].surah, number: a[i].number, arabic: a[i].text, meal: meal[i])
-            }
+            let merged = a.map { Ayah(surah: $0.surah, number: $0.number, arabic: $0.text, meal: nil) }
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(merged).write(to: fileURL, options: .atomic)
             ayahs = merged

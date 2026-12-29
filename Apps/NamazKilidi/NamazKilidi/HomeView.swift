@@ -239,9 +239,20 @@ struct HomeView: View {
     private func verseCard(_ verse: Ayah) -> some View {
         Card {
             SectionLabel(L("Günün ayeti"), trailing: "\(Surahs.names[verse.surah - 1]) · \(verse.number)")
-            Text(verse.meal ?? "")
-                .font(.body)
-                .fixedSize(horizontal: false, vertical: true)
+            if let meal = verse.meal {
+                Text(meal)
+                    .font(.body)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .environment(\.layoutDirection, quran.selectedPack?.isRightToLeft == true ? .rightToLeft : .leftToRight)
+            } else {
+                Text(verse.arabic)
+                    .font(.title3)
+                    .lineSpacing(8)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .environment(\.layoutDirection, .rightToLeft)
+            }
         }
     }
 
