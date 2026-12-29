@@ -44,22 +44,32 @@ targets:
         CFBundleDisplayName: Vakit Geldi
         CFBundleDevelopmentRegion: tr
         UILaunchScreen: {}
-        UIBackgroundModes: [fetch]
+        # remote-notification: aile verisi iCloud'da değişince (sessiz bildirim) kilit planı tazelenir.
+        UIBackgroundModes: [fetch, remote-notification]
         BGTaskSchedulerPermittedIdentifiers: [com.saglam.namazkilidi.refresh]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
         ITSAppUsesNonExemptEncryption: false
         NSLocationWhenInUseUsageDescription: Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için. Hesap telefonda yapılır.
+        # Aile daveti (iCloud paylaşım bağlantısı) uygulamada açılsın.
+        CKSharingSupported: true
+    # Yayın sürümü budur: Ekran Süresi (Family Controls) dağıtım izni bu hedefte ve 3 eklentide.
+    # Aile modu için iCloud (CloudKit) ve sessiz bildirim (aps-environment) gerekir.
+    # aps-environment "development" yazılır; App Store'a gönderirken Xcode "production" yapar.
     entitlements:
       path: NamazKilidi/NamazKilidi.entitlements
       properties:
         com.apple.developer.family-controls: true
         com.apple.developer.weatherkit: true
         com.apple.security.application-groups: [group.com.saglam.namazkilidi]
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.saglam.namazkilidi]
+        aps-environment: development
 
 
-  # Kilitsiz ilk sürüm: Ekran Süresi izni gelmeden App Store'a çıkmak için.
-  # Aynı kimlikle derlenir; Ekran Süresi eklentileri ve yetkisi yoktur; widget vardır.
+  # YEDEK: Kilitsiz sürüm. Ekran Süresi dağıtım izni 29 Aralık 2026'da geldi; yayın "NamazKilidi" hedefinden yapılır.
+  # Bu hedef yalnız izin bir sebeple geri alınırsa diye duruyor. Aynı kimlikle derlenir;
+  # Ekran Süresi eklentileri, aile modu ve iCloud yoktur; widget vardır.
   NamazKilidiLite:
     type: application
     platform: iOS

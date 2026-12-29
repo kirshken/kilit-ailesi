@@ -14,6 +14,13 @@ enum AppConfig {
     static let lockFeatureEnabled = true
     #endif
 
+    /// Aile modu (çocuk kilidi, aile hatmi, iftar sofrası) yalnız kilitli sürümde var;
+    /// iCloud paylaşımı kullanır, geliştiricinin sunucusu yoktur.
+    static var familyFeatureEnabled: Bool { lockFeatureEnabled }
+
+    /// Aile verisinin tutulduğu iCloud kabı (CloudKit). Apple Developer'da bu adla açılmalı.
+    static let cloudContainer = "iCloud.com.saglam.namazkilidi"
+
     static func makeState() -> KilitState {
         let store: KeyValueStore = UserDefaultsStore(suiteName: appGroup) ?? UserDefaultsStore(defaults: .standard)
         return KilitState(store: store)

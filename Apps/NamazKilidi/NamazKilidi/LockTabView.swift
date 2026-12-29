@@ -6,6 +6,7 @@ import KilitDesign
 /// Kilit sekmesi: kilidin durumu, kilitlenen uygulamalar ve haftalık seri.
 struct LockTabView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var family: FamilyStore
     @Environment(\.kilitTheme) private var theme
     @State private var showLockSetup = false
     @State private var showPicker = false
@@ -40,22 +41,29 @@ struct LockTabView: View {
                 PrimaryButton("Kilidi kur") { showLockSetup = true }
             } else {
                 if let lock = model.activeLock {
-                    Label("\(lock.prayer.displayName) vakti: uygulamalar kilitli", systemImage: "lock.fill").font(.headline)
-                    Text("Kıldıktan sonra Vakitler'de işaretleyin, kilit hemen açılır.")
+                    Label(lock.kind == .iftarTable ? "İftar sofrası: uygulamalar kilitli" : "\(lock.prayer.displayName) vakti: uygulamalar kilitli",
+                          systemImage: "lock.fill").font(.headline)
+                    Text(lock.kind == .iftarTable ? "Sofra vakti bitince kilit kendiliğinden açılır."
+                                                  : "Kıldıktan sonra Vakitler'de işaretleyin, kilit hemen açılır.")
                         .font(.footnote).foregroundStyle(.secondary)
                 } else if model.settings.isPaused(at: Date()), let until = model.settings.pausedUntil {
                     Label("Kilitler duraklatıldı", systemImage: "pause.circle.fill").font(.headline)
                     Text("\(until.formatted(date: .abbreviated, time: .shortened)) tarihine kadar")
                         .font(.footnote).foregroundStyle(.secondary)
-                    SecondaryButton("Şimdi devam et") { model.resume() }
+                    if !model.isManagedByParent {
+                        SecondaryButton("Şimdi devam et") { model.resume() }
+                    }
                 } else if let next = model.upcomingLocks().first {
-                    Label("Sıradaki kilit: \(next.prayer.displayName)", systemImage: "lock").font(.headline)
+                    Label(next.kind == .iftarTable ? "Sıradaki kilit: İftar sofrası" : "Sıradaki kilit: \(next.prayer.displayName)",
+                          systemImage: "lock").font(.headline)
                     Text("\(TurkishDate.time(next.start, calendar: model.calendar)) – \(TurkishDate.time(next.end, calendar: model.calendar))")
                         .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
                 } else {
                     Label("Açık kilit vakti yok", systemImage: "lock.open").font(.headline)
                 }
-                SecondaryButton("Kilitlenecek uygulamaları değiştir") { showPicker = true }
+                if family.canChangeSelection {
+                    SecondaryButton("Kilitlenecek uygulamaları değiştir") { showPicker = true }
+                }
             }
         }
     }

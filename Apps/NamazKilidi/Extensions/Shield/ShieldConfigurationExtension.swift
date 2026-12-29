@@ -30,8 +30,10 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             let c = palette.shades(dark: traits.userInterfaceStyle == .dark).accent
             return UIColor(red: c.red, green: c.green, blue: c.blue, alpha: 1)
         }
-        var title = isEarly ? "\(prayerName) vakti yaklaşıyor" : "\(prayerName) vakti"
-        var subtitle = "Namazdan sonra uygulamalarınız açılacak."
+        let isIftar = state.activeLock?.kind == .iftarTable
+        var title = isIftar ? "İftar sofrası" : (isEarly ? "\(prayerName) vakti yaklaşıyor" : "\(prayerName) vakti")
+        var subtitle = isIftar ? "Ailenizle sofradasınız. Sofra vakti bitince uygulamalarınız açılacak."
+                               : "Namazdan sonra uygulamalarınız açılacak."
         var emergency: String? = "Acil durum"
         let now = Date()
         let remaining = state.emergencyRemaining(now: now, calendar: AppConfig.calendar)
@@ -53,10 +55,10 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         return ShieldConfiguration(
             backgroundBlurStyle: .systemMaterial,
             backgroundColor: .systemBackground,
-            icon: UIImage(systemName: "moon.stars.fill"),
+            icon: UIImage(systemName: isIftar ? "fork.knife" : "moon.stars.fill"),
             title: ShieldConfiguration.Label(text: title, color: .label),
             subtitle: ShieldConfiguration.Label(text: subtitle, color: .secondaryLabel),
-            primaryButtonLabel: ShieldConfiguration.Label(text: isEarly ? "Tamam" : "Kıldım", color: .systemBackground),
+            primaryButtonLabel: ShieldConfiguration.Label(text: (isEarly || isIftar) ? "Tamam" : "Kıldım", color: .systemBackground),
             primaryButtonBackgroundColor: accent,
             secondaryButtonLabel: emergency.map { ShieldConfiguration.Label(text: $0, color: accent) }
         )

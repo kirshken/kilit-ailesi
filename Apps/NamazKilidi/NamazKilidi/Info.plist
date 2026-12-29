@@ -6,6 +6,8 @@
 	<array>
 		<string>com.saglam.namazkilidi.refresh</string>
 	</array>
+	<key>CKSharingSupported</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>tr</string>
 	<key>CFBundleDisplayName</key>
@@ -31,6 +33,7 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
+		<string>remote-notification</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict/>

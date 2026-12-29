@@ -4,7 +4,7 @@ import Foundation
 //
 // Aile verisi Apple'ın iCloud paylaşımıyla (CloudKit) aile üyeleri arasında taşınır;
 // geliştiricinin sunucusu yoktur. Bu dosyadaki türler yalnızca veri ve kurallardır;
-// iCloud ile konuşan kod uygulama hedefindedir. Ayrıntı: docs/aile-modu.md
+// iCloud ile konuşan kod uygulama hedefindedir. Ayrıntı: Apps/NamazKilidi/Yayin/aile-modu.md
 
 /// Ailedeki rolünüz.
 public enum FamilyRole: String, Codable, Hashable, Sendable, CaseIterable {

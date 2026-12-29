@@ -6,7 +6,12 @@ import KilitDesign
 struct SettingsView: View {
     @Environment(\.kilitTheme) private var theme
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var family: FamilyStore
     @State private var showPicker = false
+    @State private var confirmErase = false
+    @State private var isErasing = false
+    @State private var eraseMessage: String?
+    @AppStorage(AgeGate.storageKey) private var ageGate = AgeGate.Result.unknown.rawValue
     @State private var showLocations = false
     @State private var showLockSetup = false
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
@@ -40,12 +45,28 @@ struct SettingsView: View {
                 PalettePicker(choice: $model.themeChoice)
             }
 
+            if AppConfig.familyFeatureEnabled {
+                Section {
+                    NavigationLink {
+                        FamilyView()
+                    } label: {
+                        Label(family.membership == nil ? "Aile modu" : family.familyName, systemImage: "person.2.fill")
+                    }
+                } header: {
+                    Text("Aile")
+                } footer: {
+                    Text("Aile hatmi, Ramazan'da iftar sofrası kilidi ve 13-17 yaş çocuğunuzun namaz kilidini yönetme. Apple'ın iCloud paylaşımıyla çalışır; hesap açılmaz.")
+                }
+            }
+
             if AppConfig.lockFeatureEnabled {
             Section {
                 if model.isAuthorized {
                     Label("Ekran Süresi izni verildi", systemImage: "checkmark.shield.fill")
-                    Button(model.hasSelection ? "Kilitlenecek uygulamaları değiştir" : "Kilitlenecek uygulamaları seç") {
-                        showPicker = true
+                    if family.canChangeSelection {
+                        Button(model.hasSelection ? "Kilitlenecek uygulamaları değiştir" : "Kilitlenecek uygulamaları seç") {
+                            showPicker = true
+                        }
                     }
                 } else {
                     Button {
@@ -62,6 +83,12 @@ struct SettingsView: View {
                 }
             }
 
+            if model.isManagedByParent {
+                Section {
+                    Label("Kilit zamanlarını ebeveyniniz belirliyor", systemImage: "person.badge.shield.checkmark")
+                    if let plan = AppConfig.makeState().appliedChildPlan { PlanSummary(settings: plan.settings) }
+                }
+            } else {
             Section("Kilitlenecek vakitler") {
                 ForEach(Prayer.allCases, id: \.self) { prayer in
                     Toggle(prayer.displayName, isOn: Binding(
@@ -87,6 +114,27 @@ struct SettingsView: View {
                 Button("3 gün duraklat") { model.pause(hours: 72) }
             }
             }
+            }
+
+            Section {
+                Button(role: .destructive) {
+                    confirmErase = true
+                } label: {
+                    if isErasing {
+                        HStack { ProgressView(); Text("Siliniyor…") }
+                    } else {
+                        Text("Verilerimi sil")
+                    }
+                }
+                .disabled(isErasing)
+                if let eraseMessage {
+                    Text(eraseMessage).font(.footnote).foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Verileriniz")
+            } footer: {
+                Text("Hesap yok; bütün bilgileriniz bu telefonda. Silince namaz takibi, kaza ve zikir sayıları, ayarlar, indirilen mealler ve widget bilgisi silinir, kilitler kaldırılır ve Ekran Süresi izni geri alınır. Aile modundaysanız iCloud'daki aile kayıtlarınız da silinir.")
+            }
 
             Section {
                 EmptyView()
@@ -100,6 +148,30 @@ struct SettingsView: View {
         .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
         .sheet(isPresented: $showLocations) { LocationPickerView() }
         .sheet(isPresented: $showLockSetup) { LockSetupView() }
+        .confirmationDialog("Bütün verileriniz silinsin mi?", isPresented: $confirmErase, titleVisibility: .visible) {
+            Button("Verilerimi sil", role: .destructive) { Task { await eraseAll() } }
+        } message: {
+            Text(family.role == .organizer
+                 ? "Bu geri alınamaz. Kurduğunuz aile de kapanır: davet, çocuk planları ve hatimler iCloud'dan silinir."
+                 : "Bu geri alınamaz. Uygulama ilk açılıştaki hâline döner.")
+        }
+    }
+
+    /// Önce iCloud'daki aile kayıtları (internet gerekir), sonra telefondaki her şey.
+    private func eraseAll() async {
+        isErasing = true
+        defer { isErasing = false }
+        var notes: [String] = []
+        if let error = await family.eraseCloudData() {
+            notes.append("iCloud'daki aile kayıtları silinemedi: \(error) İnternete bağlanınca Aile ekranından ayrılabilirsiniz.")
+        }
+        let revoked = await model.eraseLocalData()
+        if !revoked {
+            notes.append("Ekran Süresi izni geri alınamadı. iPhone Ayarlar > Ekran Süresi'nden kaldırabilirsiniz.")
+        }
+        appearance = Appearance.system.rawValue
+        ageGate = AgeGate.Result.unknown.rawValue
+        eraseMessage = notes.isEmpty ? nil : notes.joined(separator: " ")
     }
 }
 

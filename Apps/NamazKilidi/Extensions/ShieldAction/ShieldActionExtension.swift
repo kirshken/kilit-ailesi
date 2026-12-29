@@ -29,6 +29,8 @@ final class ShieldActionExtension: ShieldActionDelegate {
         switch action {
         case .primaryButtonPressed:
             if let lock = state.activeLock {
+                // İftar sofrası kilidi "Tamam" ile yalnızca kapanır; sofra vakti bitince kalkar.
+                guard lock.kind == .prayer else { return .close }
                 guard state.hasPrayerStarted(lock, now: Date()) else { return .close }
                 state.markCompleted(lock.prayer, on: lock.day)
             }

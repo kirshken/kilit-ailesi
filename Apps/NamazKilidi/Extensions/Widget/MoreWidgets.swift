@@ -169,7 +169,7 @@ struct LockStatusProvider: TimelineProvider {
             return [LockStatusEntry(date: ctx.now, status: nil, theme: ctx.theme)]
         }
         let settings = ctx.state.settings
-        let windows = LockPlanner().windows(from: ctx.days, settings: settings, now: ctx.now, limit: 12)
+        let windows = ctx.state.plannedWindows(times: ctx.days, now: ctx.now, limit: 12)
         return LockStatusTimeline.entries(windows: windows, settings: settings, now: ctx.now)
             .map { LockStatusEntry(date: $0.date, status: $0.status, theme: ctx.theme) }
     }

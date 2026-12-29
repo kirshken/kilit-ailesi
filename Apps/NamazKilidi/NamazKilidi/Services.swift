@@ -74,6 +74,8 @@ enum BackgroundRefresh {
         await NotificationScheduler.schedule(CombinedNotificationPlanner.plan(times: times, prayer: state.notifications,
                                                                               ramadan: state.ramadanNotifications, now: now, calendar: calendar),
                                              calendar: calendar)
+        // Aile modunda: ebeveynin planı ya da iftar sofrası değiştiyse uygula (sessiz bildirim gelmese de).
+        _ = await FamilySync.syncInBackground()
     }
 }
 

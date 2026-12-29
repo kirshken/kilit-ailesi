@@ -3,6 +3,7 @@ import SwiftUI
 import UIKit
 import FamilyControls
 import WidgetKit
+import UserNotifications
 import KilitCore
 import KilitBlocking
 import KilitDesign
@@ -23,7 +24,11 @@ final class AppModel: ObservableObject {
         didSet { state.settings = settings; reschedule(); WidgetCenter.shared.reloadTimelines(ofKind: "KilitDurumu") }
     }
     @Published var selection: FamilyActivitySelection {
-        didSet { selectionStore.save(selection); reschedule() }
+        didSet { selectionStore.save(selection); reschedule(); FamilyStore.current?.selectionChanged() }
+    }
+    /// İftar sofrası kilidi (aile modunda, Ramazan'da).
+    @Published var iftarTable: IftarTableSettings {
+        didSet { state.iftarTable = iftarTable; reschedule(); WidgetCenter.shared.reloadAllTimelines() }
     }
     @Published var errorMessage: String?
     /// Vakit hesap yöntemi, ikindi görüşü ve dakika ayarları.
@@ -59,7 +64,6 @@ final class AppModel: ObservableObject {
     private let state = AppConfig.makeState()
     private let selectionStore: SelectionStore
     private let scheduler = LockScheduler()
-    private let planner = LockPlanner()
     let calendar = AppConfig.calendar
 
     init() {
@@ -78,10 +82,70 @@ final class AppModel: ObservableObject {
         zikir = state.zikir
         ramadan = state.ramadan
         ramadanNotifications = state.ramadanNotifications
+        iftarTable = state.iftarTable
         let choice = state.theme
         themeChoice = choice
         theme = KilitTheme(choice)
         refresh()
+    }
+
+    /// Kilit ayarlarını ebeveyn mi yönetiyor (aile modunda çocuk telefonu).
+    var isManagedByParent: Bool { state.isManagedByParent }
+
+    /// Bu telefon aile modunda çocuk mu.
+    var isChildDevice: Bool { state.family?.role == .child }
+
+    /// Depodaki değerleri yeniden okur (aile eşitlemesi ya da veri silme sonrası).
+    func reloadFromStore() {
+        hasCompletedOnboarding = state.hasCompletedOnboarding
+        settings = state.settings
+        selection = selectionStore.load()
+        iftarTable = state.iftarTable
+        location = state.location
+        hasChosenLocation = state.hasChosenLocation
+        calculation = state.calculation
+        notificationSettings = state.notifications
+        kaza = state.kaza
+        zikir = state.zikir
+        ramadan = state.ramadan
+        ramadanNotifications = state.ramadanNotifications
+        themeChoice = state.theme
+        refresh()
+    }
+
+    /// "Verilerimi sil": kilitleri ve bildirimleri kaldırır, Ekran Süresi iznini geri alır,
+    /// bu telefondaki bütün uygulama verisini (ayarlar, takip, kaza, zikir, indirilen mealler, widget verisi) siler.
+    /// İzin geri alınamadıysa `false` döner (çocuk telefonunda Apple ebeveyn onayı isteyebilir).
+    func eraseLocalData() async -> Bool {
+        var revoked = true
+        if AppConfig.lockFeatureEnabled {
+            ShieldController().clear()
+            scheduler.stopAll()
+            if KilitAuthorization.isApproved { revoked = await KilitAuthorization.revoke() }
+        }
+        notificationTask?.cancel()
+        let center = UNUserNotificationCenter.current()
+        center.removeAllPendingNotificationRequests()
+        center.removeAllDeliveredNotifications()
+
+        state.eraseAll()
+        UserDefaults(suiteName: AppConfig.appGroup)?.removePersistentDomain(forName: AppConfig.appGroup)
+        if let id = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: id) }
+        let fm = FileManager.default
+        let directories: [FileManager.SearchPathDirectory] = [.applicationSupportDirectory, .cachesDirectory, .documentDirectory]
+        var folders = directories.compactMap { fm.urls(for: $0, in: .userDomainMask).first }
+        if let group = fm.containerURL(forSecurityApplicationGroupIdentifier: AppConfig.appGroup) {
+            folders.append(group)
+        }
+        for folder in folders {
+            let items = (try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+            // Library/Preferences ayar dosyaları yukarıda silindi; klasörün kendisi sistemindir.
+            for item in items where item.lastPathComponent != "Library" { try? fm.removeItem(at: item) }
+        }
+        WidgetCenter.shared.reloadAllTimelines()
+        isAuthorized = false
+        reloadFromStore()
+        return revoked
     }
 
     /// Kilit çalışmaya hazır mı: izin var ve en az bir uygulama seçili.
@@ -122,7 +186,11 @@ final class AppModel: ObservableObject {
     @discardableResult
     func requestAuthorization() async -> Bool {
         do {
-            try await KilitAuthorization.request()
+            if isChildDevice {
+                try await KilitAuthorization.requestForChild()
+            } else {
+                try await KilitAuthorization.request()
+            }
             isAuthorized = KilitAuthorization.isApproved
             reschedule()
             return isAuthorized
@@ -196,7 +264,7 @@ final class AppModel: ObservableObject {
     }
 
     func upcomingLocks(limit: Int = 1) -> [LockWindow] {
-        planner.windows(from: times, settings: settings, now: Date(), limit: limit)
+        state.plannedWindows(times: times, now: Date(), limit: limit)
     }
 
     func toggleCompleted(_ prayer: Prayer) {
@@ -205,7 +273,8 @@ final class AppModel: ObservableObject {
             current.unmark(prayer, on: today)
         } else {
             current.markCompleted(prayer, on: today)
-            if state.activeLock?.prayer == prayer {
+            // İftar sofrası kilidi namazla açılmaz; sofra vakti bitince kalkar.
+            if let lock = state.activeLock, lock.prayer == prayer, lock.kind == .prayer {
                 if AppConfig.lockFeatureEnabled { ShieldController().clear() }
                 state.activeLock = nil
             }
@@ -215,6 +284,8 @@ final class AppModel: ObservableObject {
     }
 
     func pause(hours: Int) {
+        // Aile modunda çocuk telefonunda duraklatmayı ebeveyn yapar.
+        guard !isManagedByParent else { return }
         settings.pausedUntil = Date().addingTimeInterval(TimeInterval(hours * 3600))
         if AppConfig.lockFeatureEnabled { ShieldController().clear() }
         state.activeLock = nil
@@ -222,6 +293,7 @@ final class AppModel: ObservableObject {
     }
 
     func resume() {
+        guard !isManagedByParent else { return }
         settings.pausedUntil = nil
     }
 

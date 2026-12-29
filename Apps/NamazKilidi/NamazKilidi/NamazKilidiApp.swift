@@ -3,15 +3,24 @@ import KilitDesign
 
 @main
 struct NamazKilidiApp: App {
-    @StateObject private var model = AppModel()
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @StateObject private var model: AppModel
+    @StateObject private var family: FamilyStore
     @StateObject private var quran = QuranStore()
     @StateObject private var weather = WeatherModel()
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
+
+    init() {
+        let model = AppModel()
+        _model = StateObject(wrappedValue: model)
+        _family = StateObject(wrappedValue: FamilyStore(model: model))
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(model)
+                .environmentObject(family)
                 .environmentObject(quran)
                 .environmentObject(weather)
                 .environment(\.kilitTheme, model.theme)
@@ -45,6 +54,7 @@ enum Appearance: String, CaseIterable, Identifiable {
 
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var family: FamilyStore
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = Tab.vakitler
     @AppStorage(AgeGate.storageKey) private var ageGate = AgeGate.Result.unknown.rawValue
@@ -81,7 +91,10 @@ struct RootView: View {
             }
         }
         .onChange(of: scenePhase) { phase in
-            if phase == .active { model.refresh() }
+            if phase == .active {
+                model.refresh()
+                if family.membership != nil { Task { await family.refresh() } }
+            }
             if phase == .background { BackgroundRefresh.scheduleNext() }
         }
     }

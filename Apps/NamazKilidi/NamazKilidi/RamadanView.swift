@@ -18,6 +18,7 @@ struct RamadanView: View {
                     header(days: days, now: context.date)
                     countdownCard(times: times, now: context.date)
                     remindersCard
+                    if AppConfig.familyFeatureEnabled { familyCard }
                     kazaCard(days: days)
                     calendarCard(times: times)
                 }
@@ -97,6 +98,24 @@ struct RamadanView: View {
             Text("Uyandırma, sesli bir bildirimdir. Telefonunuz sessizdeyse ses çıkmayabilir.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
+    }
+
+    // MARK: Aile: hatim ve iftar sofrası
+
+    private var familyCard: some View {
+        NavigationLink {
+            FamilyView()
+        } label: {
+            Card {
+                SectionLabel("Aileyle Ramazan")
+                Label("Aile hatmi", systemImage: "book.closed")
+                Label(model.iftarTable.isEnabled ? "İftar sofrası kilidi açık" : "İftar sofrası kilidi",
+                      systemImage: "fork.knife")
+                Text("Cüzleri ailenize dağıtın; iftar vakti telefonlar kilitlensin, sofrada birlikte olun.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: Kaza orucu
