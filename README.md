@@ -1,6 +1,8 @@
 # Kilit Ailesi
 
 Namaz vakti kilidi ve bağımlılık bırakma uygulamaları için ortak iOS altyapısı.
+
+Namaz uygulamasının adı **Vakit Geldi** (App Store: "Vakit Geldi: Ezan ve İmsakiye"). Kod, hedef ve paket kimlikleri eski `NamazKilidi` adıyla kalır.
 İş planı: "Namaz vakti kilidi: iş planı" dokümanı.
 
 ## Yapı

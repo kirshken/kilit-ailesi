@@ -41,7 +41,7 @@ targets:
     info:
       path: NamazKilidi/Info.plist
       properties:
-        CFBundleDisplayName: Namaz Kilidi
+        CFBundleDisplayName: Vakit Geldi
         CFBundleDevelopmentRegion: tr
         UILaunchScreen: {}
         UIBackgroundModes: [fetch]
@@ -87,7 +87,7 @@ targets:
     info:
       path: Lite/Info.plist
       properties:
-        CFBundleDisplayName: Namaz Kilidi
+        CFBundleDisplayName: Vakit Geldi
         CFBundleDevelopmentRegion: tr
         UILaunchScreen: {}
         UIBackgroundModes: [fetch]
@@ -206,7 +206,7 @@ targets:
     info:
       path: Extensions/Widget/Info.plist
       properties:
-        CFBundleDisplayName: Namaz Kilidi
+        CFBundleDisplayName: Vakit Geldi
         CFBundleDevelopmentRegion: tr
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

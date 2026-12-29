@@ -1,4 +1,4 @@
-# Namaz Kilidi KVKK Aydınlatma Metni
+# Vakit Geldi KVKK Aydınlatma Metni
 
 > **Taslak.** Köşeli parantezli alanlar doldurulmalı ve metin bir hukukçu tarafından gözden geçirilmelidir. Özellikle namaz kayıtlarının özel nitelikli veri sayılması ve yurt dışındaki hizmetler hukuki değerlendirme gerektirir.
 

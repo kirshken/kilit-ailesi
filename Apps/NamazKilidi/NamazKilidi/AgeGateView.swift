@@ -30,7 +30,7 @@ struct AgeGateView: View {
         if result == AgeGate.Result.under.rawValue {
             OnboardingPage(
                 systemImage: "person.crop.circle.badge.exclamationmark",
-                title: "Namaz Kilidi 13 yaş ve üzeri içindir",
+                title: "Vakit Geldi 13 yaş ve üzeri içindir",
                 message: "Girdiğiniz tarihe göre şu an bu uygulamayı kullanamazsınız. Tarihi yanlış seçtiyseniz düzeltebilirsiniz.",
                 buttonTitle: "Doğum tarihini düzelt"
             ) {
@@ -46,7 +46,7 @@ struct AgeGateView: View {
                     .foregroundStyle(theme.accent)
                 Text("Doğum tarihiniz")
                     .font(.title.bold())
-                Text("Namaz Kilidi 13 yaş ve üzeri içindir. Doğum tarihiniz saklanmaz, yalnızca yaş sınırı için sorulur.")
+                Text("Vakit Geldi 13 yaş ve üzeri içindir. Doğum tarihiniz saklanmaz, yalnızca yaş sınırı için sorulur.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
