@@ -31,10 +31,13 @@ struct AgeGateView: View {
             OnboardingPage(
                 systemImage: "person.crop.circle.badge.exclamationmark",
                 title: "Namaz Kilidi 13 yaş ve üzeri içindir",
-                message: "Şu an bu uygulamayı kullanamazsınız. Anlayışınız için teşekkür ederiz.",
-                buttonTitle: "Tamam"
-            ) {}
-            .disabled(true)
+                message: "Girdiğiniz tarihe göre şu an bu uygulamayı kullanamazsınız. Tarihi yanlış seçtiyseniz düzeltebilirsiniz.",
+                buttonTitle: "Doğum tarihini düzelt"
+            ) {
+                year = nil
+                month = 1
+                result = AgeGate.Result.unknown.rawValue
+            }
         } else {
             VStack(spacing: Spacing.l) {
                 Spacer()
@@ -60,7 +63,7 @@ struct AgeGateView: View {
                 }
                 .frame(height: 150)
                 Spacer()
-                PrimaryButton("Devam") {
+                PrimaryButton(year == nil ? "Doğum yılınızı seçin" : "Devam") {
                     guard let year else { return }
                     let age = AgeGate.age(birthYear: year, birthMonth: month)
                     result = (age >= AgeGate.minimumAge ? AgeGate.Result.allowed : .under).rawValue
