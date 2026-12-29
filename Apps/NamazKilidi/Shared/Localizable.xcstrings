@@ -19435,6 +19435,65 @@
         }
       }
     },
+    "Olası sapma ±%@°. Daha kesin sonuç için telefonu havada birkaç kez 8 çizerek döndürün.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olası sapma ±%@°. Daha kesin sonuç için telefonu havada birkaç kez 8 çizerek döndürün."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possible error ±%@°. For a more precise result, move the phone in a figure 8 a few times."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطأ المحتمل ±%@°. لنتيجة أدق حرّك الهاتف في الهواء على شكل الرقم 8 عدة مرات."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error posible de ±%@°. Para mayor precisión, mueve el teléfono en el aire dibujando un 8 varias veces."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可能误差 ±%@°。如需更精确，请手持手机在空中多画几次“8”字。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mögliche Abweichung ±%@°. Für ein genaueres Ergebnis das Telefon mehrmals in Form einer 8 bewegen."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kemungkinan selisih ±%@°. Agar lebih akurat, gerakkan ponsel membentuk angka 8 beberapa kali."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ممکنہ فرق ±%@°۔ زیادہ درست نتیجے کے لیے فون کو ہوا میں چند بار انگریزی ہندسے 8 کی شکل میں گھمائیں۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écart possible ±%@°. Pour plus de précision, décrivez plusieurs fois un 8 en l’air avec le téléphone."
+          }
+        }
+      }
+    },
     "Olası sapma ±%@°. Metal eşya, mıknatıslı kılıf ve araç içi pusulayı saptırır.": {
       "extractionState": "manual",
       "localizations": {
@@ -31408,6 +31467,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂时跳过"
+          }
+        }
+      }
+    },
+    "Şu anki sapma ±%@°": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu anki sapma ±%@°"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current error ±%@°"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطأ الحالي ±%@°"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error actual: ±%@°"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前误差 ±%@°"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuelle Abweichung ±%@°"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selisih saat ini ±%@°"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موجودہ فرق ±%@°"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écart actuel ±%@°"
           }
         }
       }

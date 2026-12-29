@@ -16,14 +16,14 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
     /// Gerçek kuzeye göre yön (0...360).
     @Published private(set) var heading: Double?
     /// Pusulanın bildirdiği olası sapma (derece).
-    @Published private(set) var accuracy: Double = 0
+    @Published private(set) var accuracy: Double?
     @Published private(set) var coordinate: CLLocationCoordinate2D?
 
     /// Telefon pusula için fazla dik tutuluyor.
     @Published private(set) var isTilted = false
 
     /// Bundan eski konum (telefonun sakladığı son yer) kullanılmaz.
-    private static let maximumLocationAge: TimeInterval = 600
+    private static let maximumLocationAge: TimeInterval = 120
     private var locatedAt: Date?
     /// Son pusula ölçümü: gerçek kuzeye göre yön ve olası sapma.
     private var measured: (north: Double, error: Double)?
@@ -76,8 +76,8 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
     /// Yön yalnızca güncel konum ve geçerli pusula ölçümü birlikte varsa gösterilir;
     /// kayıtlı şehre göre hesaplanan açı canlı pusulayla karıştırılmaz.
     private func update() {
-        guard coordinate != nil, let measured else { heading = nil; status = .waiting; return }
-        accuracy = max(0, measured.error)
+        guard coordinate != nil, let measured else { heading = nil; accuracy = nil; status = .waiting; return }
+        accuracy = measured.error >= 0 ? measured.error : nil
         status = Self.status(error: measured.error)
         heading = status == .needsCalibration ? nil : measured.north
     }
@@ -141,7 +141,7 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
 
-    nonisolated func locationManagerShouldDisplayHeadingCalibration(_ manager: CLLocationManager) -> Bool { true }
+    nonisolated func locationManagerShouldDisplayHeadingCalibration(_ manager: CLLocationManager) -> Bool { false } // kendi yönlendirmemiz var
 }
 
 /// Kıble sekmesi: telefonla birlikte dönen pusula ya da çevrenizin haritasında kıble çizgisi.
@@ -194,6 +194,7 @@ struct QiblaView: View {
         .onChange(of: compass.isTilted) { _ in follow(compass.heading) }
     }
 
+    private var errorText: String { String(Int((compass.accuracy ?? 0).rounded(.up))) }
     private var pointsAtQibla: Bool { turn.map { abs($0) <= Self.tolerance } == true }
     private var isTrusted: Bool { !compass.isTilted && (compass.status == .ready || compass.status == .approximate) }
 
@@ -212,11 +213,16 @@ struct QiblaView: View {
         ScrollView {
             VStack(spacing: Spacing.l) {
                 instruction
-                CompassDial(rotation: dialRotation, bearing: bearing, isLive: compass.heading != nil,
-                            showsQibla: compass.status != .waiting && compass.status != .needsCalibration,
-                            isTrusted: isTrusted, isAligned: isAligned)
-                    .frame(maxWidth: 320)
-                    .padding(.horizontal, Spacing.l)
+                if compass.status == .needsCalibration {
+                    CalibrationGuide(error: compass.accuracy)
+                        .frame(maxWidth: 320)
+                } else {
+                    CompassDial(rotation: dialRotation, bearing: bearing, isLive: compass.heading != nil,
+                                showsQibla: compass.status != .waiting && compass.status != .denied,
+                                isTrusted: isTrusted, isAligned: isAligned)
+                        .frame(maxWidth: 320)
+                        .padding(.horizontal, Spacing.l)
+                }
                 details
             }
             .padding(.horizontal, Spacing.m)
@@ -233,6 +239,8 @@ struct QiblaView: View {
                 }
             } else if compass.status == .needsCalibration {
                 Label(L("Pusulayı ayarlayın"), systemImage: "exclamationmark.triangle.fill").font(.title2.bold())
+            } else if compass.status == .denied {
+                Label(L("Konum izni kapalı"), systemImage: "location.slash.fill").font(.title2.bold())
             } else if let turn {
                 if compass.isTilted {
                     Label(L("Telefonu yatırın"), systemImage: "iphone.gen3.landscape")
@@ -266,10 +274,10 @@ struct QiblaView: View {
             switch compass.status {
             case .ready:
                 InfoRow(systemImage: "checkmark.seal.fill", title: L("Pusula hazır"),
-                        message: L("Olası sapma ±\(Int(compass.accuracy.rounded(.up)))°. Metal eşya, mıknatıslı kılıf ve araç içi pusulayı saptırır."))
+                        message: L("Olası sapma ±\(errorText)°. Metal eşya, mıknatıslı kılıf ve araç içi pusulayı saptırır."))
             case .approximate:
                 InfoRow(systemImage: "scope", title: L("Pusula yaklaşık gösteriyor"),
-                        message: L("Olası sapma ±\(Int(compass.accuracy.rounded(.up)))°. Metal eşya, mıknatıslı kılıf ve araç içi pusulayı saptırır."))
+                        message: L("Olası sapma ±\(errorText)°. Daha kesin sonuç için telefonu havada birkaç kez 8 çizerek döndürün."))
             case .needsCalibration:
                 InfoRow(systemImage: "exclamationmark.triangle.fill", title: L("Pusulayı ayarlayın"),
                         message: L("Ölçüm şu an güvenilir değil. Mıknatıslı kılıfı çıkarın, metalden uzaklaşın ve telefonu havada birkaç kez 8 çizerek döndürün."))
@@ -382,6 +390,53 @@ struct CompassDial: View {
             .rotationEffect(.degrees(-angle - rotation))
             .offset(y: -radius)
             .rotationEffect(.degrees(angle))
+    }
+}
+
+/// Pusula ayarı: telefonun havada çizeceği 8'i gösterir. Ölçüm düzelince ekran kendiliğinden kadrana döner.
+struct CalibrationGuide: View {
+    let error: Double?
+    @Environment(\.kilitTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: Spacing.m) {
+            TimelineView(.animation(paused: reduceMotion)) { timeline in
+                let t = reduceMotion ? 0.6 : timeline.date.timeIntervalSinceReferenceDate * 2
+                GeometryReader { geo in
+                    ZStack {
+                        Path { path in
+                            for i in 0...120 {
+                                let point = Self.point(Double(i) / 120 * 2 * .pi, in: geo.size)
+                                if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+                            }
+                        }
+                        .stroke(theme.track, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
+                        Image(systemName: "iphone")
+                            .font(.system(size: 52))
+                            .foregroundStyle(theme.accent)
+                            .rotationEffect(.degrees(35 * sin(t)))
+                            .rotation3DEffect(.degrees(40 * cos(t)), axis: (x: 0, y: 1, z: 0))
+                            .position(Self.point(t, in: geo.size))
+                    }
+                }
+            }
+            .frame(height: 190)
+            .environment(\.layoutDirection, .leftToRight)
+            .accessibilityHidden(true)
+
+            if let error {
+                Text(L("Şu anki sapma ±\(Int(error.rounded(.up)))°"))
+                    .font(.headline).monospacedDigit()
+            }
+        }
+        .padding(.vertical, Spacing.m)
+    }
+
+    /// Yatık 8 üzerindeki nokta.
+    private static func point(_ t: Double, in size: CGSize) -> CGPoint {
+        CGPoint(x: size.width / 2 + sin(t) * (size.width / 2 - 36),
+                y: size.height / 2 + sin(2 * t) * (size.height / 2 - 40))
     }
 }
 
