@@ -1,3 +1,4 @@
+import WidgetKit
 import Foundation
 import SwiftUI
 import UserNotifications
@@ -229,11 +230,12 @@ final class QuranStore: ObservableObject {
             lines = try? JSONDecoder().decode([String].self, from: data)
         }
         if lines == nil, selectedMeal == nil { lines = Self.bundledMeal }
-        guard lines == nil || lines!.count == ayahs.count else { return }
+        guard lines == nil || lines!.count == ayahs.count else { publishWidgetVerses(); return }
         ayahs = ayahs.enumerated().map { i, a in
             Ayah(surah: a.surah, number: a.number, arabic: a.arabic, meal: lines?[i] ?? (selectedMeal == nil ? a.meal : nil))
         }
         verseCache = nil
+        publishWidgetVerses()
     }
 
     /// Uygulama paketindeki telifsiz meal (varsa).
@@ -299,10 +301,32 @@ final class QuranStore: ObservableObject {
     }
 
     private func computeDailyVerse(_ day: DayKey) -> Ayah? {
-        // Kısa, tek başına okunabilir ayetler: mealde 40–220 harf.
-        let candidates = ayahs.filter { ($0.meal?.count ?? 0) >= 40 && ($0.meal?.count ?? 0) <= 220 }
+        let candidates = dailyCandidates
         guard !candidates.isEmpty else { return nil }
         return candidates[DailyVerse.index(for: day, total: candidates.count)]
+    }
+
+    /// Kısa, tek başına okunabilir ayetler: mealde 40–220 harf; meal yoksa Arapçası 20–120 harf.
+    private var dailyCandidates: [Ayah] {
+        let withMeal = ayahs.filter { ($0.meal?.count ?? 0) >= 40 && ($0.meal?.count ?? 0) <= 220 }
+        return withMeal.isEmpty ? ayahs.filter { (20...120).contains($0.arabic.count) } : withMeal
+    }
+
+    /// Widget Kur'an dosyasını okuyamaz; önümüzdeki haftanın ayetleri ortak alana yazılır.
+    private func publishWidgetVerses() {
+        let calendar = AppConfig.calendar
+        let today = DayKey(Date(), calendar: calendar)
+        let candidates = dailyCandidates
+        guard !candidates.isEmpty else { return }
+        let verses: [WidgetVerse] = (0..<7).compactMap { offset in
+            guard let day = today.adding(days: offset, calendar: calendar) else { return nil }
+            let a = candidates[DailyVerse.index(for: day, total: candidates.count)]
+            return WidgetVerse(day: day, surah: a.surah, number: a.number, arabic: a.arabic, meal: a.meal)
+        }
+        let state = AppConfig.makeState()
+        guard state.widgetVerses != verses else { return }
+        state.widgetVerses = verses
+        WidgetCenter.shared.reloadTimelines(ofKind: "GununAyeti")
     }
 
     func download() async {

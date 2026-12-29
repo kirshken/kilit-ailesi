@@ -5,7 +5,15 @@ import KilitDesign
 
 @main
 struct KilitWidgetBundle: WidgetBundle {
-    var body: some Widget { NextPrayerWidget() }
+    var body: some Widget {
+        NextPrayerWidget()
+        TodayTimesWidget()
+        LockStatusWidget()
+        RamadanWidget()
+        FastingWidget()
+        KazaWidget()
+        VerseWidget()
+    }
 }
 
 struct PrayerEntry: TimelineEntry {
@@ -147,7 +155,7 @@ struct NextPrayerView: View {
     }
 }
 
-private extension NotifySlot {
+extension NotifySlot {
     var widgetSymbol: String {
         switch self {
         case .imsak: return "moon.haze.fill"
@@ -160,7 +168,7 @@ private extension NotifySlot {
     }
 }
 
-private extension View {
+extension View {
     /// iOS 17 zemini ayrı ister; iOS 16'da kenar boşluğu da elle verilir.
     @ViewBuilder func widgetBackground(_ color: Color) -> some View {
         if #available(iOS 17.0, *) {

@@ -6,7 +6,7 @@
 
 ## 1. Veri sorumlusu
 
-Fatih Sağlam · [adres] · [destek e-postası]
+Fatih Sağlam · [adres] · thefatihsaglam@gmail.com
 
 ## 2. İşlenen bilgiler ve amaçları
 
@@ -34,4 +34,4 @@ Hava durumu ve harita için Apple'a, Kur'an metni için alquran.cloud'a, meal do
 
 KVKK'nın 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ya da silinmesini isteme, aktarıldığı kişileri öğrenme, işlemeye itiraz etme ve zararınızın giderilmesini talep etme haklarına sahipsiniz.
 
-Başvurularınızı [destek e-postası] adresine iletebilirsiniz. Başvurular en geç 30 gün içinde yanıtlanır.
+Başvurularınızı thefatihsaglam@gmail.com adresine iletebilirsiniz. Başvurular en geç 30 gün içinde yanıtlanır.

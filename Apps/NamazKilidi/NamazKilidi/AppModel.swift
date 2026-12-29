@@ -20,7 +20,7 @@ final class AppModel: ObservableObject {
     /// Ekran Süresi izni verildi mi. İlk açılışta atlanabilir, Ayarlar'dan sonra verilir.
     @Published private(set) var isAuthorized: Bool = false
     @Published var settings: LockSettings {
-        didSet { state.settings = settings; reschedule() }
+        didSet { state.settings = settings; reschedule(); WidgetCenter.shared.reloadTimelines(ofKind: "KilitDurumu") }
     }
     @Published var selection: FamilyActivitySelection {
         didSet { selectionStore.save(selection); reschedule() }
@@ -34,13 +34,13 @@ final class AppModel: ObservableObject {
         didSet { state.notifications = notificationSettings; rescheduleNotifications() }
     }
     @Published var kaza: KazaLog {
-        didSet { state.kaza = kaza }
+        didSet { state.kaza = kaza; WidgetCenter.shared.reloadTimelines(ofKind: "KazaTakibi"); WidgetCenter.shared.reloadTimelines(ofKind: "OrucTakvimi") }
     }
     @Published var zikir: ZikirState {
         didSet { state.zikir = zikir }
     }
     @Published var ramadan: RamadanLog {
-        didSet { state.ramadan = ramadan }
+        didSet { state.ramadan = ramadan; WidgetCenter.shared.reloadTimelines(ofKind: "OrucTakvimi") }
     }
     @Published var ramadanNotifications: RamadanNotificationSettings {
         didSet { state.ramadanNotifications = ramadanNotifications; rescheduleNotifications() }
@@ -64,6 +64,8 @@ final class AppModel: ObservableObject {
 
     init() {
         selectionStore = SelectionStore(store: state.store)
+        // Kilit durumu widget'ı kilitsiz sürümde bunu gösterir.
+        state.lockFeatureAvailable = AppConfig.lockFeatureEnabled
         hasCompletedOnboarding = state.hasCompletedOnboarding
         settings = state.settings
         selection = selectionStore.load()

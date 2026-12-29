@@ -83,7 +83,7 @@ struct HomeView: View {
 
     // MARK: Başlık
 
-    /// Apple'ın hava durumu kuralı: sıcaklığın yanında küçük Apple Weather işareti; kaynak
+    /// Apple'ın hava durumu kuralı: hava çipinde küçük Apple Weather işareti; kaynak
     /// bağlantısı hava ayrıntısında. İşaret yüklenmezse yazı gösterilmez.
     @ViewBuilder private var weatherMark: some View {
         if let mark = colorScheme == .dark ? weather.attributionLogoDark : weather.attributionLogoLight {
@@ -92,8 +92,8 @@ struct HomeView: View {
             } placeholder: {
                 Color.clear
             }
-            .frame(width: 34, height: 10)
-            .accessibilityLabel("Apple Weather")
+            .frame(width: 30, height: 8)
+            .accessibilityHidden(true)
         }
     }
 
@@ -120,25 +120,25 @@ struct HomeView: View {
             .accessibilityLabel("Şehir: \(model.location.name). Değiştir")
             Spacer()
             if let w = weather.current {
-                VStack(spacing: 3) {
-                    Button {
-                        showWeather = true
-                    } label: {
+                Button {
+                    showWeather = true
+                } label: {
+                    // Apple'ın kuralı: Apple Weather işareti hava çipinin içinde, sıcaklığın altında.
+                    VStack(spacing: 1) {
                         HStack(spacing: 4) {
                             Image(systemName: w.symbol).symbolRenderingMode(.multicolor)
                             Text("\(w.temperature)°").monospacedDigit()
                         }
-                        .font(.subheadline.weight(.medium))
-                        .padding(.horizontal, 12)
-                        .frame(height: 40)
-                        .background(theme.card, in: Capsule())
-                        .overlay(Capsule().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
+                        weatherMark
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Hava \(w.temperature) derece, \(w.condition)")
-                    // Apple'ın kuralı: küçük Apple Weather işareti sıcaklığın hemen altında.
-                    weatherMark
+                    .font(.subheadline.weight(.medium))
+                    .padding(.horizontal, 12)
+                    .frame(height: 40)
+                    .background(theme.card, in: Capsule())
+                    .overlay(Capsule().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Hava \(w.temperature) derece, \(w.condition). Kaynak Apple Weather")
             } else if weather.failed {
                 Button {
                     showWeather = true
