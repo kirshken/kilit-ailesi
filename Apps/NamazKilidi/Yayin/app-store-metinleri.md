@@ -18,7 +18,7 @@ Sınırlar: ad 30, alt başlık 30, anahtar kelimeler 100 karakter (virgülle, b
 
 - **Ad:** Vakit Geldi: Ezan ve İmsakiye
 - **Alt başlık:** Namaz Vakti, Ramazan, Kıble
-- **Anahtar kelimeler (94):** `ezan,vakti,imsak,iftar,sahur,oruç,kaza,zikirmatik,kuran,meal,diyanet,hicri,odak,mola,ayet,cuma`
+- **Anahtar kelimeler (96):** `ezan,vakti,imsak,iftar,sahur,oruç,kaza,zikirmatik,kuran,tesbih,diyanet,hicri,odak,mola,ayet,cuma`
 - **Tanıtım metni (154):** Ramazan hazırlığı: iftar ve sahur sayacı, oruç takvimi, kaza orucu ve Kadir Gecesi hatırlatması. Vakitler internet olmadan, Diyanet yöntemiyle hesaplanır.
 
 **Açıklama:**
@@ -29,7 +29,7 @@ Vakit Geldi, namaz vakitlerini bulunduğunuz yere göre telefonda hesaplar; inte
 • Ezan ve vakit bildirimleri
 • Ramazan: iftar ve sahur sayacı, sahur uyandırması, oruç takvimi, teravih
 • Kaza namazı ve kaza orucu takibi
-• Kıble pusulası, zikirmatik, Kur'an ve meal
+• Kıble pusulası, zikirmatik, Kur'an
 • Ana ekran ve kilit ekranı widget'ları
 • İsteğe bağlı odak molası: vakit girince seçtiğiniz uygulamalara kısa bir ara verin
 
