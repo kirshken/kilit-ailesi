@@ -57,7 +57,10 @@ struct SkyCard: View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(next.title) vaktine kalan")
+                    Text(RamadanCalendar.isRamadan(DayKey(now, calendar: calendar)) && next == .aksam
+                         ? "İftara kalan"
+                         : RamadanCalendar.isRamadan(DayKey(now, calendar: calendar)) && next == .imsak
+                            ? "Sahurun bitmesine kalan" : "\(next.title) vaktine kalan")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(theme.accent)
                     Text(timerInterval: now...max(now, nextDate), countsDown: true)

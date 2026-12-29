@@ -70,7 +70,8 @@ enum BackgroundRefresh {
         let calendar = AppConfig.calendar
         let now = Date()
         let times = PrayerTimeUpdater(state: state).update(today: DayKey(now, calendar: calendar), calendar: calendar)
-        await NotificationScheduler.schedule(NotificationPlanner().plan(times: times, settings: state.notifications, now: now),
+        await NotificationScheduler.schedule(CombinedNotificationPlanner.plan(times: times, prayer: state.notifications,
+                                                                              ramadan: state.ramadanNotifications, now: now, calendar: calendar),
                                              calendar: calendar)
     }
 }
@@ -168,7 +169,28 @@ final class QuranStore: ObservableObject {
         return dir.appendingPathComponent("kuran-v2.json")
     }
 
+    /// Uygulama paketindeki Arapça metin (Tanzil "sure|ayet|metin" biçimi), varsa.
+    static var bundledArabic: [(surah: Int, number: Int, text: String)]? {
+        guard let url = Bundle.main.url(forResource: "quran-uthmani", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        let rows: [(Int, Int, String)] = text.split(separator: "\n").compactMap { line in
+            let parts = line.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false)
+            guard parts.count == 3, let s = Int(parts[0]), let a = Int(parts[1]) else { return nil }
+            return (s, a, String(parts[2]))
+        }
+        return rows.count == 6236 ? rows.map { (surah: $0.0, number: $0.1, text: $0.2) } : nil
+    }
+
     init() {
+        // Arapça metin uygulamayla geliyorsa indirme gerekmez; meal ayrıca seçilir.
+        if let arabic = Self.bundledArabic {
+            let meal = Self.bundledMeal
+            ayahs = arabic.enumerated().map { i, a in
+                Ayah(surah: a.surah, number: a.number, arabic: a.text, meal: meal?[i])
+            }
+            state = .ready
+            return
+        }
         if let data = try? Data(contentsOf: fileURL),
            let saved = try? JSONDecoder().decode([Ayah].self, from: data), saved.count == 6236 {
             ayahs = saved

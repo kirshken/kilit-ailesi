@@ -22,6 +22,7 @@ struct HomeView: View {
                 .navigationDestination(for: HomeRoute.self) { route in
                     switch route {
                     case .religiousDays: ReligiousDaysView()
+                    case .ramadan: RamadanView()
                     case .lock: LockTabView()
                     }
                 }
@@ -29,7 +30,7 @@ struct HomeView: View {
         .task(id: model.location) { await weather.refresh(for: model.location) }
     }
 
-    enum HomeRoute: Hashable { case religiousDays, lock }
+    enum HomeRoute: Hashable { case religiousDays, lock, ramadan }
 
     private var content: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -52,6 +53,8 @@ struct HomeView: View {
                     }
                     timesCard(moment, now: now)
                     if let verse = quran.dailyVerse(for: model.today) { verseCard(verse) }
+                    NavigationLink(value: HomeRoute.ramadan) { ramadanCard(now: now) }
+                        .buttonStyle(.plain)
                     NavigationLink(value: HomeRoute.religiousDays) { religiousCard }
                         .buttonStyle(.plain)
                     if AppConfig.lockFeatureEnabled {
@@ -246,6 +249,33 @@ struct HomeView: View {
             Text(verse.meal ?? "")
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private func ramadanCard(now: Date) -> some View {
+        let days = model.ramadanDays
+        Card {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    SectionLabel("Ramazan")
+                    if let index = days.firstIndex(of: model.today), let t = model.todayTimes {
+                        let fasting = now >= t.imsak && now < t.aksam
+                        Text(fasting ? "İftar \(TurkishDate.time(t.aksam, calendar: model.calendar))" : "\(index + 1). gün")
+                            .font(.headline).foregroundStyle(.primary)
+                        Text("İmsakiye, oruç takvimi ve sahur uyandırması")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    } else if let first = days.first, let a = model.today.startDate(calendar: model.calendar),
+                              let b = first.startDate(calendar: model.calendar) {
+                        Text("Ramazan'a \(model.calendar.dateComponents([.day], from: a, to: b).day ?? 0) gün")
+                            .font(.headline).foregroundStyle(.primary)
+                        Text("\(TurkishDate.short(first, calendar: model.calendar)) · imsakiye hazır")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                Image(systemName: "moon.stars.fill").font(.title2).foregroundStyle(theme.sun)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
         }
     }
 

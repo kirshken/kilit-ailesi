@@ -102,7 +102,7 @@ public struct RamadanNotificationPlanner: Sendable {
             for t in ramadanDays {
                 let at = t.imsak.addingTimeInterval(TimeInterval(-before * 60))
                 guard at > now else { continue }
-                result.append(PlannedNotification(id: "kilit.ramazan.sahur.\(t.day)", date: at,
+                result.append(PlannedNotification(id: "kilit.bildirim.ramazan.sahur.\(t.day)", date: at,
                                                   title: "Sahur vakti",
                                                   body: "İmsaka \(before) dakika kaldı.", ezan: false))
                 if result.count >= limit { return result }
@@ -110,10 +110,25 @@ public struct RamadanNotificationPlanner: Sendable {
         }
         if settings.kadirReminder,
            let kadir = ramadanDays.first(where: { HijriDate($0.day)?.day == 26 }), kadir.aksam > now {
-            result.append(PlannedNotification(id: "kilit.ramazan.kadir.\(kadir.day)", date: kadir.aksam,
+            result.append(PlannedNotification(id: "kilit.bildirim.ramazan.kadir.\(kadir.day)", date: kadir.aksam,
                                               title: "Bu gece Kadir Gecesi",
                                               body: "Hayırlı ve bereketli bir gece dileriz.", ezan: false))
         }
         return Array(result.prefix(limit))
+    }
+}
+
+/// Vakit ve Ramazan bildirimlerini birlikte planlar (iOS en fazla 64 bekleyen bildirim tutar).
+public enum CombinedNotificationPlanner {
+    public static func plan(times: [DailyPrayerTimes], prayer: NotificationSettings,
+                            ramadan: RamadanNotificationSettings, now: Date, calendar: Calendar) -> [PlannedNotification] {
+        let r = RamadanNotificationPlanner().plan(times: times, settings: ramadan, now: now, calendar: calendar, limit: 12)
+        let p = NotificationPlanner().plan(times: times, settings: prayer, now: now,
+                                           limit: NotificationPlanner.defaultLimit - r.count)
+        return (p + r).sorted { $0.date < $1.date }
+    }
+
+    public static func wantsAny(prayer: NotificationSettings, ramadan: RamadanNotificationSettings) -> Bool {
+        prayer.isAnyOn || ramadan.sahurMinutesBefore != nil || ramadan.kadirReminder
     }
 }

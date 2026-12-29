@@ -38,6 +38,12 @@ final class AppModel: ObservableObject {
     @Published var zikir: ZikirState {
         didSet { state.zikir = zikir }
     }
+    @Published var ramadan: RamadanLog {
+        didSet { state.ramadan = ramadan }
+    }
+    @Published var ramadanNotifications: RamadanNotificationSettings {
+        didSet { state.ramadanNotifications = ramadanNotifications; rescheduleNotifications() }
+    }
 
     @Published var themeChoice: ThemeChoice {
         didSet {
@@ -66,6 +72,8 @@ final class AppModel: ObservableObject {
         notificationSettings = state.notifications
         kaza = state.kaza
         zikir = state.zikir
+        ramadan = state.ramadan
+        ramadanNotifications = state.ramadanNotifications
         let choice = state.theme
         themeChoice = choice
         theme = KilitTheme(choice)
@@ -134,9 +142,10 @@ final class AppModel: ObservableObject {
     /// Bildirim izni yoksa ister (ilk kez), sonra önümüzdeki vakitleri kaydeder.
     func rescheduleNotifications() {
         guard hasCompletedOnboarding else { return }
-        let plan = NotificationPlanner().plan(times: times, settings: notificationSettings, now: Date())
         let calendar = self.calendar
-        let wantsAny = notificationSettings.isAnyOn
+        let plan = CombinedNotificationPlanner.plan(times: times, prayer: notificationSettings,
+                                                     ramadan: ramadanNotifications, now: Date(), calendar: calendar)
+        let wantsAny = CombinedNotificationPlanner.wantsAny(prayer: notificationSettings, ramadan: ramadanNotifications)
         // Sırayla çalışsın: eski plan yenisinin üstüne yazmasın.
         let previous = notificationTask
         notificationTask = Task {
@@ -220,6 +229,34 @@ final class AppModel: ObservableObject {
             return DayProgress(day: day, done: done, total: enabled.count)
         }
     }
+    // MARK: Ramazan
+
+    /// Bu yılın (ya da sıradaki) Ramazan günleri.
+    var ramadanDays: [DayKey] {
+        let day = today
+        if let ramadanCache, ramadanCache.day == day { return ramadanCache.days }
+        let days = RamadanCalendar.days(around: day, calendar: calendar)
+        ramadanCache = (day, days)
+        return days
+    }
+    private var ramadanCache: (day: DayKey, days: [DayKey])?
+
+    /// Ramazan günlerinin vakitleri (önbellekte yoksa anında hesaplanır).
+    func ramadanTimes() -> [DailyPrayerTimes] {
+        let cached = Dictionary(uniqueKeysWithValues: times.map { ($0.day, $0) })
+        let calc = state.calculator
+        return ramadanDays.compactMap { cached[$0] ?? calc.times(for: $0, at: location) }
+    }
+
+    func moveMissedFastsToKaza() -> Int {
+        var log = ramadan
+        var k = kaza
+        let n = log.moveMissed(in: ramadanDays, to: &k)
+        ramadan = log
+        kaza = k
+        return n
+    }
+
 }
 
 struct DayProgress: Hashable {
