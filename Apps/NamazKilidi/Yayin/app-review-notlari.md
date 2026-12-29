@@ -25,4 +25,7 @@ Vakit Geldi shows Islamic prayer times and, if the user chooses, blocks apps the
 - Family mode needs two devices and an Apple Family Sharing group with a child account aged 13 to 17: Settings > "Family mode" > "Set up family" > "Add child", then "Invite to family". On the child's device accept the invite, choose "Child (13–17)", then "Request parental approval".
 - Privacy policy (9 languages): https://kirshken.github.io/kilit-ailesi/gizlilik/
 
+**Qibla compass**
+- Works best outdoors and needs location permission. Near metal or a computer the app hides the arrow on purpose and shows "Compass is unreliable here". This is expected; move a few meters away to see the arrow. "Check with the Sun" works only in daytime.
+
 Contact: [ad soyad, telefon, e-posta]
