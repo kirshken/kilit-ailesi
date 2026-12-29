@@ -32,6 +32,9 @@ jobs:
       - name: Uygulama ve eklentiler (iOS)
         working-directory: Apps/NamazKilidi
         run: xcodebuild -project NamazKilidi.xcodeproj -scheme NamazKilidi -destination 'generic/platform=iOS' -skipPackagePluginValidation build CODE_SIGNING_ALLOWED=NO
+      - name: Kilitsiz sürüm (iOS)
+        working-directory: Apps/NamazKilidi
+        run: xcodebuild -project NamazKilidi.xcodeproj -scheme NamazKilidiLite -destination 'generic/platform=iOS' -skipPackagePluginValidation build CODE_SIGNING_ALLOWED=NO
       - name: Uygulama (iOS Simulator)
         working-directory: Apps/NamazKilidi
         run: xcodebuild -project NamazKilidi.xcodeproj -scheme NamazKilidi -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation build CODE_SIGNING_ALLOWED=NO
@@ -49,7 +52,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f Apps/NamazKilidi/NamazKilidi.xcodeproj Apps/NamazKilidi/NamazKilidi/Info.plist Apps/NamazKilidi/NamazKilidi/NamazKilidi.entitlements Apps/NamazKilidi/Extensions/*/Info.plist Apps/NamazKilidi/Extensions/*/*.entitlements
+          git add -f Apps/NamazKilidi/NamazKilidi.xcodeproj Apps/NamazKilidi/NamazKilidi/Info.plist Apps/NamazKilidi/NamazKilidi/NamazKilidi.entitlements Apps/NamazKilidi/Extensions/*/Info.plist Apps/NamazKilidi/Extensions/*/*.entitlements Apps/NamazKilidi/Lite
           git reset -q -- 'Apps/NamazKilidi/NamazKilidi.xcodeproj/xcuserdata' 'Apps/NamazKilidi/NamazKilidi.xcodeproj/project.xcworkspace/xcuserdata' 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Değişiklik yok"

@@ -6,6 +6,14 @@ import KilitCore
 enum AppConfig {
     static let appGroup = "group.com.saglam.namazkilidi"
 
+    /// Kilit özelliği açık mı. "NamazKilidiLite" hedefi `KILITSIZ` ile derlenir:
+    /// Ekran Süresi izni gelmeden App Store'a çıkabilecek, kilitsiz ilk sürüm.
+    #if KILITSIZ
+    static let lockFeatureEnabled = false
+    #else
+    static let lockFeatureEnabled = true
+    #endif
+
     static func makeState() -> KilitState {
         let store: KeyValueStore = UserDefaultsStore(suiteName: appGroup) ?? UserDefaultsStore(defaults: .standard)
         return KilitState(store: store)

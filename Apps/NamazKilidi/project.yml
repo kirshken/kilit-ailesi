@@ -22,6 +22,8 @@ targets:
     sources:
       - path: NamazKilidi
       - path: Shared
+      - path: Privacy/App/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - package: KilitKit
         product: KilitCore
@@ -45,11 +47,56 @@ targets:
         BGTaskSchedulerPermittedIdentifiers: [com.saglam.namazkilidi.refresh]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
+        ITSAppUsesNonExemptEncryption: false
         NSLocationWhenInUseUsageDescription: Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için. Hesap telefonda yapılır.
     entitlements:
       path: NamazKilidi/NamazKilidi.entitlements
       properties:
         com.apple.developer.family-controls: true
+        com.apple.developer.weatherkit: true
+        com.apple.security.application-groups: [group.com.saglam.namazkilidi]
+
+
+  # Kilitsiz ilk sürüm: Ekran Süresi izni gelmeden App Store'a çıkmak için.
+  # Aynı kimlikle derlenir; eklentiler ve Ekran Süresi yetkisi yoktur.
+  NamazKilidiLite:
+    type: application
+    platform: iOS
+    sources:
+      - path: NamazKilidi
+        excludes:
+          - "Info.plist"
+          - "*.entitlements"
+      - path: Shared
+      - path: Privacy/App/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - package: KilitKit
+        product: KilitCore
+      - package: KilitKit
+        product: KilitBlocking
+      - package: KilitKit
+        product: KilitDesign
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi
+        PRODUCT_NAME: NamazKilidi
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) KILITSIZ"
+    info:
+      path: Lite/Info.plist
+      properties:
+        CFBundleDisplayName: Namaz Kilidi
+        CFBundleDevelopmentRegion: tr
+        UILaunchScreen: {}
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.saglam.namazkilidi.refresh]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için. Hesap telefonda yapılır.
+    entitlements:
+      path: Lite/NamazKilidiLite.entitlements
+      properties:
         com.apple.developer.weatherkit: true
         com.apple.security.application-groups: [group.com.saglam.namazkilidi]
 
@@ -59,6 +106,8 @@ targets:
     sources:
       - path: Extensions/Monitor
       - path: Shared
+      - path: Privacy/Monitor/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - package: KilitKit
         product: KilitCore
@@ -86,6 +135,8 @@ targets:
     sources:
       - path: Extensions/Shield
       - path: Shared
+      - path: Privacy/Shield/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - package: KilitKit
         product: KilitCore
@@ -111,6 +162,8 @@ targets:
     sources:
       - path: Extensions/ShieldAction
       - path: Shared
+      - path: Privacy/ShieldAction/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - package: KilitKit
         product: KilitCore

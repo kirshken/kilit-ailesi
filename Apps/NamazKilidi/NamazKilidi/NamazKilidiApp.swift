@@ -47,28 +47,34 @@ struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = Tab.vakitler
+    @AppStorage(AgeGate.storageKey) private var ageGate = AgeGate.Result.unknown.rawValue
 
-    enum Tab { case kuran, kible, vakitler, zikir, kaza }
+    enum Tab { case vakitler, takip, kuran, kible, zikir }
 
     var body: some View {
         Group {
-            if model.hasCompletedOnboarding {
+            if ageGate != AgeGate.Result.allowed.rawValue {
+                AgeGateView()
+            } else if model.hasCompletedOnboarding {
                 TabView(selection: $tab) {
+                    HomeView()
+                        .tabItem { Label("Vakitler", systemImage: "clock.fill") }
+                        .tag(Tab.vakitler)
+                    TrackingView()
+                        .tabItem {
+                            Label(AppConfig.lockFeatureEnabled ? "Takip" : "Kaza",
+                                  systemImage: AppConfig.lockFeatureEnabled ? "lock.shield" : "checkmark.circle")
+                        }
+                        .tag(Tab.takip)
                     QuranView()
                         .tabItem { Label("Kur'an", systemImage: "book") }
                         .tag(Tab.kuran)
                     QiblaView()
                         .tabItem { Label("Kıble", systemImage: "safari") }
                         .tag(Tab.kible)
-                    HomeView()
-                        .tabItem { Label("Vakitler", systemImage: "clock.fill") }
-                        .tag(Tab.vakitler)
                     ZikirView()
                         .tabItem { Label("Zikir", image: "Tesbih") }
                         .tag(Tab.zikir)
-                    KazaView()
-                        .tabItem { Label("Kaza", systemImage: "checkmark.circle") }
-                        .tag(Tab.kaza)
                 }
             } else {
                 OnboardingView()

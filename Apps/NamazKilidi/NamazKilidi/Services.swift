@@ -132,8 +132,12 @@ final class WeatherModel: ObservableObject {
 // MARK: - Kur'an
 
 /// Kur'an metni ve meal. İlk açılışta indirilir, sonra telefonda saklanır ve internetsiz çalışır.
-/// Arapça metin: Tanzil Projesi (Uthmani). Meal: Diyanet İşleri Başkanlığı meali.
-/// Yayından önce meal için Diyanet'ten kullanım izni alınmalı.
+/// Arapça metin: Tanzil Projesi (Uthmani), değiştirilmeden ve kaynak gösterilerek kullanılır.
+/// Meal: Elmalılı Hamdi Yazır (1935; yazar 1942'de vefat etti, telif süresi doldu).
+/// Yayın sürümü meali yalnızca uygulama paketindeki `meal-elmalili.json` dosyasından okur
+/// (6236 satırlık metin dizisi, özgün 1935 metninden). Dosya yoksa yalnızca Arapça gösterilir.
+/// Geliştirme sürümünde deneme için Tanzil'in Elmalılı metni indirilir; Tanzil bu metni
+/// yalnızca ticari olmayan kullanıma açıyor, yayında kullanılmaz.
 @MainActor
 final class QuranStore: ObservableObject {
     enum State: Equatable { case notDownloaded, downloading, ready, failed(String) }
@@ -142,11 +146,26 @@ final class QuranStore: ObservableObject {
     @Published private(set) var ayahs: [Ayah] = []
 
     static let arabicURL = URL(string: "https://api.alquran.cloud/v1/quran/quran-uthmani")!
-    static let mealURL = URL(string: "https://api.alquran.cloud/v1/quran/tr.diyanet")!
+    #if DEBUG
+    static let mealURL: URL? = URL(string: "https://api.alquran.cloud/v1/quran/tr.yazir")!
+    #else
+    static let mealURL: URL? = nil
+    #endif
+
+    static let mealCredit = "Meal: Elmalılı Hamdi Yazır (1935)"
+
+    /// Uygulama paketindeki telifsiz meal (varsa).
+    static var bundledMeal: [String]? {
+        guard let url = Bundle.main.url(forResource: "meal-elmalili", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let lines = try? JSONDecoder().decode([String].self, from: data), lines.count == 6236 else { return nil }
+        return lines
+    }
 
     private var fileURL: URL {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return dir.appendingPathComponent("kuran.json")
+        // v2: Diyanet meali kaldırıldı; eski indirme yok sayılır.
+        return dir.appendingPathComponent("kuran-v2.json")
     }
 
     init() {
@@ -185,11 +204,17 @@ final class QuranStore: ObservableObject {
         guard state != .downloading else { return }
         state = .downloading
         do {
-            async let arabic = Self.fetch(Self.arabicURL)
-            async let meal = Self.fetch(Self.mealURL)
-            let (a, m) = try await (arabic, meal)
-            guard a.count == 6236, m.count == 6236 else { throw URLError(.cannotParseResponse) }
-            let merged = zip(a, m).map { Ayah(surah: $0.0.surah, number: $0.0.number, arabic: $0.0.text, meal: $0.1.text) }
+            let a = try await Self.fetch(Self.arabicURL)
+            guard a.count == 6236 else { throw URLError(.cannotParseResponse) }
+            var meal: [String?] = Array(repeating: nil, count: a.count)
+            if let bundled = Self.bundledMeal {
+                meal = bundled.map { Optional($0) }
+            } else if let url = Self.mealURL, let m = try? await Self.fetch(url), m.count == 6236 {
+                meal = m.map(\.text)
+            }
+            let merged = a.indices.map { i in
+                Ayah(surah: a[i].surah, number: a[i].number, arabic: a[i].text, meal: meal[i])
+            }
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(merged).write(to: fileURL, options: .atomic)
             ayahs = merged

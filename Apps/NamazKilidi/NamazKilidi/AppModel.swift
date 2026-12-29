@@ -153,7 +153,7 @@ final class AppModel: ObservableObject {
         times = PrayerTimeUpdater(state: state).update(today: today, calendar: calendar)
         log = state.log
         activeLock = state.activeLock
-        isAuthorized = KilitAuthorization.isApproved
+        isAuthorized = AppConfig.lockFeatureEnabled && KilitAuthorization.isApproved
         streak = StreakCalculator().currentStreak(log: log, enabled: settings.enabledPrayers, today: today, calendar: calendar)
         // Arka planda açıldıysa Ekran Süresi izni henüz okunamayabilir; kilit planını silmemek için
         // bekle. Öne gelince yeniden çağrılır, bildirimleri de `BackgroundRefresh` yeniler.
@@ -164,7 +164,7 @@ final class AppModel: ObservableObject {
     }
 
     func reschedule() {
-        guard hasCompletedOnboarding else { return }
+        guard hasCompletedOnboarding, AppConfig.lockFeatureEnabled else { return }
         guard isLockReady else {
             scheduler.stopAll()
             return
@@ -187,7 +187,7 @@ final class AppModel: ObservableObject {
         } else {
             current.markCompleted(prayer, on: today)
             if state.activeLock?.prayer == prayer {
-                ShieldController().clear()
+                if AppConfig.lockFeatureEnabled { ShieldController().clear() }
                 state.activeLock = nil
             }
         }
@@ -197,7 +197,7 @@ final class AppModel: ObservableObject {
 
     func pause(hours: Int) {
         settings.pausedUntil = Date().addingTimeInterval(TimeInterval(hours * 3600))
-        ShieldController().clear()
+        if AppConfig.lockFeatureEnabled { ShieldController().clear() }
         state.activeLock = nil
         activeLock = nil
     }

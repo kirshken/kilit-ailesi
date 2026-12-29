@@ -44,7 +44,10 @@ struct QuranView: View {
                         .listRowBackground(theme.card)
                     }
                 } footer: {
-                    Text("Arapça metin: Tanzil Projesi. Meal: Diyanet İşleri Başkanlığı.")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(QuranStore.mealCredit + ".")
+                        Link("Arapça metin: Tanzil Projesi (tanzil.net)", destination: URL(string: "https://tanzil.net")!)
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -57,7 +60,7 @@ struct QuranView: View {
 
     @ViewBuilder private var downloadCard: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            Label("Kur'an ve meal bir kez indirilir", systemImage: "arrow.down.circle")
+            Label("Kur'an metni bir kez indirilir", systemImage: "arrow.down.circle")
                 .font(.headline)
             Text("Yaklaşık 4 MB. Sonra internetsiz okunur.")
                 .font(.footnote).foregroundStyle(.secondary)

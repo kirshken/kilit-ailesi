@@ -21,7 +21,9 @@ struct OnboardingView: View {
                 OnboardingPage(
                     systemImage: "moon.stars.fill",
                     title: "Vakit girince telefon beklesin",
-                    message: "Namaz vakitlerini Diyanet'in yöntemiyle gösterir, isterseniz vakit girince seçtiğiniz uygulamaları kilitler.",
+                    message: AppConfig.lockFeatureEnabled
+                        ? "Namaz vakitlerini Diyanet'in yöntemiyle gösterir, isterseniz vakit girince seçtiğiniz uygulamaları kilitler."
+                        : "Namaz vakitlerini Diyanet'in yöntemiyle gösterir; kıble, Kur'an, zikir ve kaza takibi de burada.",
                     buttonTitle: "Başlayalım"
                 ) { step = .city }
             case .city:
@@ -53,7 +55,9 @@ struct OnboardingView: View {
                 OnboardingPage(
                     systemImage: "checkmark.circle.fill",
                     title: "Hazır",
-                    message: model.isLockReady
+                    message: !AppConfig.lockFeatureEnabled
+                        ? "Vakitler hazır. Bildirimleri Ayarlar'dan düzenleyebilirsiniz."
+                        : model.isLockReady
                         ? "Bir sonraki vakitte kilit devreye girecek. Vakitleri ve süreyi Ayarlar'dan değiştirebilirsiniz."
                         : "Vakitler hazır. Kilidi istediğiniz zaman Ayarlar'dan kurabilirsiniz.",
                     buttonTitle: "Bitir"
@@ -93,7 +97,7 @@ struct OnboardingView: View {
             }
             Spacer()
             if model.hasChosenLocation {
-                PrimaryButton("Devam") { step = .lock }
+                PrimaryButton("Devam") { step = AppConfig.lockFeatureEnabled ? .lock : .done }
                 SecondaryButton("Şehri değiştir") { showLocations = true }
             } else {
                 PrimaryButton(finder.isSearching ? "Konum bulunuyor…" : "Konumumu kullan") {

@@ -7,6 +7,7 @@ import KilitDesign
 struct HomeView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.kilitTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
     @State private var showLocations = false
     @State private var showLockSetup = false
     @State private var showSettings = false
@@ -37,10 +38,12 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: Spacing.m - 4) {
                     header
+                    weatherAttribution
                     if let moment {
                         SkyCard(
                             now: now,
                             arc: SkyArc(now: now, yesterday: model.yesterdayTimes, today: model.todayTimes, tomorrow: model.tomorrowTimes),
+                            today: model.todayTimes,
                             next: moment.next,
                             nextDate: moment.nextDate,
                             dateLine: "\(TurkishDate.gregorian(now, calendar: model.calendar)) · \(model.hijriToday)",
@@ -51,8 +54,10 @@ struct HomeView: View {
                     if let verse = quran.dailyVerse(for: model.today) { verseCard(verse) }
                     NavigationLink(value: HomeRoute.religiousDays) { religiousCard }
                         .buttonStyle(.plain)
-                    NavigationLink(value: HomeRoute.lock) { lockSummary }
-                        .buttonStyle(.plain)
+                    if AppConfig.lockFeatureEnabled {
+                        NavigationLink(value: HomeRoute.lock) { lockSummary }
+                            .buttonStyle(.plain)
+                    }
                 }
                 .padding(.horizontal, Spacing.m)
                 .padding(.bottom, Spacing.l)
@@ -75,6 +80,30 @@ struct HomeView: View {
     }
 
     // MARK: Başlık
+
+    /// Apple'ın hava durumu kuralı: veri gösterilen yerde Apple Weather işareti ve kaynak bağlantısı.
+    @ViewBuilder private var weatherAttribution: some View {
+        if weather.current != nil, let legal = weather.attributionLegal {
+            HStack {
+                Spacer()
+                Link(destination: legal) {
+                    if let mark = colorScheme == .dark ? weather.attributionLogoDark : weather.attributionLogoLight {
+                        AsyncImage(url: mark) { image in
+                            image.resizable().scaledToFit()
+                        } placeholder: {
+                            Text("Apple Weather").font(.caption2)
+                        }
+                        .frame(height: 11)
+                    } else {
+                        Text("Apple Weather").font(.caption2)
+                    }
+                }
+                .foregroundStyle(.secondary)
+                .accessibilityLabel("Apple Weather veri kaynakları")
+            }
+            .padding(.top, -6)
+        }
+    }
 
     private var header: some View {
         HStack(spacing: Spacing.s) {

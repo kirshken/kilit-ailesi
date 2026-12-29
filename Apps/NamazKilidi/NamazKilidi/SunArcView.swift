@@ -71,10 +71,12 @@ struct ArcShape: Shape {
     }
 }
 
-/// Ana ekranın üst kartı: yay, sıradaki vakte geri sayım, miladi ve hicri tarih.
+/// Ana ekranın üst kartı: sıradaki vakte geri sayım, miladi ve hicri tarih,
+/// altında günün vakitlerini gösteren yatay "gün şeridi".
 struct SkyCard: View {
     let now: Date
     let arc: SkyArc?
+    let today: DailyPrayerTimes?
     let next: TimeSlot
     let nextDate: Date
     let dateLine: String
@@ -82,78 +84,99 @@ struct SkyCard: View {
     @Environment(\.kilitTheme) private var theme
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack(alignment: .bottom) {
-                if let arc {
-                    arcLayer(arc)
-                        .padding(.horizontal, 14)
-                        .padding(.top, 26)
-                }
-                VStack(spacing: 6) {
-                    Text("\(next.title.uppercased(with: Locale(identifier: "tr_TR"))) VAKTİNE")
-                        .font(.caption.weight(.semibold))
-                        .tracking(2)
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(next.title) vaktine kalan")
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(theme.accent)
                     Text(timerInterval: now...max(now, nextDate), countsDown: true)
-                        .font(.system(size: 54, weight: .light, design: .rounded))
+                        .font(.system(size: 48, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .minimumScaleFactor(0.7)
                         .lineLimit(1)
-                    Text(dateLine)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
                 }
-                .padding(.bottom, 26)
+                Spacer(minLength: Spacing.s)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Image(systemName: (arc?.isDay ?? true) ? "sun.max.fill" : "moon.stars.fill")
+                        .font(.title2)
+                        .foregroundStyle(theme.sun)
+                    Text(TurkishDate.time(nextDate, calendar: calendar))
+                        .font(.headline)
+                        .monospacedDigit()
+                }
             }
-            .frame(height: 230)
-
-            if let arc {
-                HStack {
-                    Text("\(arc.startLabel) \(TurkishDate.time(arc.start, calendar: calendar))")
-                    Spacer()
-                    Text("\(arc.endLabel) \(TurkishDate.time(arc.end, calendar: calendar))")
-                }
-                .font(.caption)
-                .monospacedDigit()
+            Text(dateLine)
+                .font(.footnote)
                 .foregroundStyle(.secondary)
-                .padding(.horizontal, Spacing.m)
-                .padding(.bottom, Spacing.s + 4)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            if let today {
+                DayBand(now: now, times: today, calendar: calendar)
             }
         }
+        .padding(Spacing.m + 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(theme.card, in: RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous).stroke(theme.track.opacity(0.6), lineWidth: 0.5))
         .accessibilityElement(children: .combine)
     }
+}
 
-    private func arcLayer(_ arc: SkyArc) -> some View {
-        let f = arc.fraction(now)
-        return GeometryReader { geo in
-            let rect = CGRect(origin: .zero, size: geo.size)
-            ZStack {
-                ArcShape()
-                    .stroke(theme.track, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                ArcShape(from: 0, to: f)
-                    .stroke(theme.accent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                ForEach(arc.marks.indices, id: \.self) { i in
-                    let mf = arc.fraction(arc.marks[i])
-                    ArcShape(from: max(0, mf - 0.012), to: min(1, mf + 0.012), inset: 13)
-                        .stroke(theme.sun.opacity(0.8), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                }
-                let pos = ArcShape.point(f, in: rect)
-                ZStack {
-                    Circle().fill(theme.sun.opacity(0.25)).frame(width: 34, height: 34)
-                    if arc.isDay {
-                        Circle().fill(theme.sun).frame(width: 20, height: 20)
-                    } else {
-                        Image(systemName: "moon.fill")
-                            .font(.system(size: 16, weight: .semibold))
+/// Günün 24 saatini yatay bir şerit olarak gösterir: gece, sabah, gündüz ve akşam bölümleri;
+/// şu anki zaman küçük bir güneş ya da ay işaretiyle.
+struct DayBand: View {
+    let now: Date
+    let times: DailyPrayerTimes
+    let calendar: Calendar
+    @Environment(\.kilitTheme) private var theme
+
+    private func x(_ date: Date) -> Double {
+        let start = calendar.startOfDay(for: now)
+        return min(1, max(0, date.timeIntervalSince(start) / 86_400))
+    }
+
+    var body: some View {
+        let bounds: [Double] = [0, x(times.imsak), x(times.gunes), x(times.ogle), x(times.ikindi), x(times.aksam), x(times.yatsi), 1]
+        let colors: [Color] = [
+            theme.track, theme.accent.opacity(0.35), theme.sun.opacity(0.35), theme.sun.opacity(0.6),
+            theme.sun.opacity(0.4), theme.accent.opacity(0.35), theme.track,
+        ]
+        let nowX = x(now)
+        let isDay = now >= times.gunes && now < times.aksam
+        VStack(spacing: 6) {
+            GeometryReader { geo in
+                let w = geo.size.width
+                ZStack(alignment: .leading) {
+                    HStack(spacing: 0) {
+                        ForEach(0..<7, id: \.self) { i in
+                            Rectangle().fill(colors[i]).frame(width: max(0, w * (bounds[i + 1] - bounds[i])))
+                        }
+                    }
+                    .frame(height: 12)
+                    .clipShape(Capsule())
+                    ZStack {
+                        Circle().fill(theme.card).frame(width: 26, height: 26)
+                        Image(systemName: isDay ? "sun.max.fill" : "moon.fill")
+                            .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(theme.sun)
                     }
+                    .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
+                    .offset(x: max(0, min(w - 26, w * nowX - 13)))
                 }
-                .position(pos)
+                .frame(height: 26)
             }
+            .frame(height: 26)
+            HStack {
+                ForEach(["00", "06", "12", "18", "24"], id: \.self) { h in
+                    Text(h)
+                    if h != "24" { Spacer() }
+                }
+            }
+            .font(.caption2)
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
         }
+        .accessibilityHidden(true)
     }
 }

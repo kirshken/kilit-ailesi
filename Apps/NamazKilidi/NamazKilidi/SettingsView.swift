@@ -36,6 +36,7 @@ struct SettingsView: View {
                 PalettePicker(choice: $model.themeChoice)
             }
 
+            if AppConfig.lockFeatureEnabled {
             Section {
                 if model.isAuthorized {
                     Label("Ekran Süresi izni verildi", systemImage: "checkmark.shield.fill")
@@ -80,6 +81,11 @@ struct SettingsView: View {
             Section {
                 Button("24 saat duraklat (özel hal, yolculuk, hastalık)") { model.pause(hours: 24) }
                 Button("3 gün duraklat") { model.pause(hours: 72) }
+            }
+            }
+
+            Section {
+                EmptyView()
             } footer: {
                 Text("Vakitler Diyanet'in hesap yöntemiyle telefonda hesaplanır; internet gerekmez. Diyanet'in yayınladığı vakitlerle en fazla 1 dakika fark olabilir.")
             }
