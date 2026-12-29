@@ -48,6 +48,7 @@ targets:
       path: NamazKilidi/NamazKilidi.entitlements
       properties:
         com.apple.developer.family-controls: true
+        com.apple.developer.weatherkit: true
         com.apple.security.application-groups: [group.com.saglam.namazkilidi]
 
   KilitMonitor:

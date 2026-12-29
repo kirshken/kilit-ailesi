@@ -51,6 +51,21 @@ public final class KilitState {
         store.decode(PrayerLocation.self, forKey: PrayerLocation.storageKey) != nil
     }
 
+    public var notifications: NotificationSettings {
+        get { store.decode(NotificationSettings.self, forKey: NotificationSettings.storageKey) ?? NotificationSettings() }
+        set { store.encode(newValue, forKey: NotificationSettings.storageKey) }
+    }
+
+    public var kaza: KazaLog {
+        get { store.decode(KazaLog.self, forKey: KazaLog.storageKey) ?? KazaLog() }
+        set { store.encode(newValue, forKey: KazaLog.storageKey) }
+    }
+
+    public var zikir: ZikirState {
+        get { store.decode(ZikirState.self, forKey: ZikirState.storageKey) ?? ZikirState() }
+        set { store.encode(newValue, forKey: ZikirState.storageKey) }
+    }
+
     public var hasCompletedOnboarding: Bool {
         get { store.decode(Bool.self, forKey: "kilit.onboarded") ?? false }
         set { store.encode(newValue, forKey: "kilit.onboarded") }

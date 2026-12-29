@@ -10,8 +10,27 @@ struct HomeView: View {
     @State private var showLocations = false
     @State private var showLockSetup = false
     @State private var showSettings = false
+    @State private var showWeather = false
+    @EnvironmentObject private var quran: QuranStore
+    @EnvironmentObject private var weather: WeatherModel
 
     var body: some View {
+        NavigationStack {
+            content
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: HomeRoute.self) { route in
+                    switch route {
+                    case .religiousDays: ReligiousDaysView()
+                    case .lock: LockTabView()
+                    }
+                }
+        }
+        .task(id: model.location) { await weather.refresh(for: model.location) }
+    }
+
+    enum HomeRoute: Hashable { case religiousDays, lock }
+
+    private var content: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let now = context.date
             let moment = PrayerMoment(now: now, today: model.todayTimes, tomorrow: model.tomorrowTimes)
@@ -29,7 +48,11 @@ struct HomeView: View {
                         )
                     }
                     timesCard(moment, now: now)
-                    lockSummary
+                    if let verse = quran.dailyVerse(for: model.today) { verseCard(verse) }
+                    NavigationLink(value: HomeRoute.religiousDays) { religiousCard }
+                        .buttonStyle(.plain)
+                    NavigationLink(value: HomeRoute.lock) { lockSummary }
+                        .buttonStyle(.plain)
                 }
                 .padding(.horizontal, Spacing.m)
                 .padding(.bottom, Spacing.l)
@@ -38,6 +61,7 @@ struct HomeView: View {
         .background(theme.background.ignoresSafeArea())
         .sheet(isPresented: $showLocations) { LocationPickerView() }
         .sheet(isPresented: $showLockSetup) { LockSetupView() }
+        .sheet(isPresented: $showWeather) { WeatherSheet() }
         .sheet(isPresented: $showSettings) {
             NavigationStack {
                 SettingsView()
@@ -74,6 +98,23 @@ struct HomeView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Şehir: \(model.location.name). Değiştir")
             Spacer()
+            if let w = weather.current {
+                Button {
+                    showWeather = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: w.symbol).symbolRenderingMode(.multicolor)
+                        Text("\(w.temperature)°").monospacedDigit()
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .padding(.horizontal, 12)
+                    .frame(height: 40)
+                    .background(theme.card, in: Capsule())
+                    .overlay(Capsule().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Hava \(w.temperature) derece, \(w.condition)")
+            }
             Button {
                 showSettings = true
             } label: {
@@ -155,11 +196,43 @@ struct HomeView: View {
         .background(isCurrent ? theme.accentSoft : .clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
+    // MARK: Günün ayeti ve dini günler
+
+    private func verseCard(_ verse: Ayah) -> some View {
+        Card {
+            SectionLabel("Günün ayeti", trailing: "\(Surahs.names[verse.surah - 1]) · \(verse.number)")
+            Text(verse.meal ?? "")
+                .font(.body)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private var religiousCard: some View {
+        let next = model.religiousDays().first
+        Card {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    SectionLabel("Dini günler")
+                    if let next {
+                        Text(next.name).font(.headline).foregroundStyle(.primary)
+                        Text("\(TurkishDate.short(next.day, calendar: model.calendar)) · \(next.hijri.text)")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+        }
+    }
+
     // MARK: Kilit özeti
 
     @ViewBuilder private var lockSummary: some View {
         Card {
-            SectionLabel("Kilit")
+            HStack {
+                SectionLabel("Kilit")
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
             if !model.isLockReady {
                 HStack(spacing: Spacing.m) {
                     Text("Kilit henüz kurulmadı. Vakitler kilit olmadan da çalışır.")

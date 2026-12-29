@@ -111,3 +111,25 @@ enum TurkishDate {
         return f.string(from: date)
     }
 }
+
+typealias KilitCoreNotificationPreference = NotificationPreference
+
+enum KilitCoreSlots {
+    static let all = NotifySlot.allCases
+
+    static func symbol(_ slot: NotifySlot) -> String {
+        switch slot {
+        case .imsak: return TimeSlot.imsak.symbol
+        case .gunes: return TimeSlot.gunes.symbol
+        case .ogle: return TimeSlot.ogle.symbol
+        case .ikindi: return TimeSlot.ikindi.symbol
+        case .aksam: return TimeSlot.aksam.symbol
+        case .yatsi: return TimeSlot.yatsi.symbol
+        }
+    }
+}
+
+enum NotificationPreferenceChoices {
+    static let all: [Int?] = NotificationPreference.choices
+    static func label(_ m: Int?) -> String { NotificationPreference.label(m) }
+}

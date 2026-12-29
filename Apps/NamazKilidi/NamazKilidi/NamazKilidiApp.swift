@@ -4,12 +4,16 @@ import KilitDesign
 @main
 struct NamazKilidiApp: App {
     @StateObject private var model = AppModel()
+    @StateObject private var quran = QuranStore()
+    @StateObject private var weather = WeatherModel()
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(model)
+                .environmentObject(quran)
+                .environmentObject(weather)
                 .environment(\.kilitTheme, .namaz)
                 .tint(KilitTheme.namaz.accent)
                 .preferredColorScheme(Appearance(rawValue: appearance)?.colorScheme)
@@ -43,24 +47,27 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = Tab.vakitler
 
-    enum Tab { case vakitler, kible, gunler, kilit }
+    enum Tab { case kuran, kible, vakitler, zikir, kaza }
 
     var body: some View {
         Group {
             if model.hasCompletedOnboarding {
                 TabView(selection: $tab) {
-                    HomeView()
-                        .tabItem { Label("Vakitler", systemImage: "clock.fill") }
-                        .tag(Tab.vakitler)
+                    QuranView()
+                        .tabItem { Label("Kur'an", systemImage: "book") }
+                        .tag(Tab.kuran)
                     QiblaView()
                         .tabItem { Label("Kıble", systemImage: "safari") }
                         .tag(Tab.kible)
-                    ReligiousDaysView()
-                        .tabItem { Label("Dini Günler", systemImage: "sparkles") }
-                        .tag(Tab.gunler)
-                    LockTabView()
-                        .tabItem { Label("Kilit", systemImage: "lock") }
-                        .tag(Tab.kilit)
+                    HomeView()
+                        .tabItem { Label("Vakitler", systemImage: "clock.fill") }
+                        .tag(Tab.vakitler)
+                    ZikirView()
+                        .tabItem { Label("Zikir", systemImage: "circle.dotted") }
+                        .tag(Tab.zikir)
+                    KazaView()
+                        .tabItem { Label("Kaza", systemImage: "checkmark.circle") }
+                        .tag(Tab.kaza)
                 }
             } else {
                 OnboardingView()

@@ -1,0 +1,176 @@
+import Foundation
+import SwiftUI
+import UserNotifications
+import WeatherKit
+import CoreLocation
+import KilitCore
+
+// MARK: - Bildirimler
+
+/// Vakit bildirimlerini iOS'a kaydeder. Ezan sesi için uygulama paketinde `ezan.caf`
+/// (en fazla 30 saniye) bulunmalı; yoksa varsayılan bildirim sesi çalar.
+enum NotificationScheduler {
+    static let prefix = "kilit.bildirim."
+
+    static var hasEzanSound: Bool { Bundle.main.url(forResource: "ezan", withExtension: "caf") != nil }
+
+    static func requestAuthorizationIfNeeded() async {
+        let center = UNUserNotificationCenter.current()
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .notDetermined else { return }
+        _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
+    }
+
+    static func isAuthorized() async -> Bool {
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        return status == .authorized || status == .provisional
+    }
+
+    static func schedule(_ plan: [PlannedNotification], calendar: Calendar) async {
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests()
+        center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(prefix) })
+        guard await isAuthorized() else { return }
+        for item in plan {
+            let content = UNMutableNotificationContent()
+            content.title = item.title
+            content.body = item.body
+            content.sound = item.ezan && hasEzanSound ? UNNotificationSound(named: UNNotificationSoundName("ezan.caf")) : .default
+            let comps = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: item.date)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+            try? await center.add(UNNotificationRequest(identifier: item.id, content: content, trigger: trigger))
+        }
+    }
+}
+
+// MARK: - Hava durumu
+
+/// Apple'ın hava durumu servisi. Geliştirici hesabında WeatherKit açık olmalı;
+/// değilse hata verir ve ana ekrandaki hava bilgisi gizlenir.
+@MainActor
+final class WeatherModel: ObservableObject {
+    struct Snapshot {
+        let temperature: Int
+        let feelsLike: Int
+        let symbol: String
+        let condition: String
+    }
+
+    @Published private(set) var current: Snapshot?
+    @Published private(set) var attributionLogoLight: URL?
+    @Published private(set) var attributionLogoDark: URL?
+    @Published private(set) var attributionLegal: URL?
+
+    private var lastFetch: Date?
+    private var lastLocation: PrayerLocation?
+
+    func refresh(for location: PrayerLocation) async {
+        if let lastFetch, lastLocation == location, Date().timeIntervalSince(lastFetch) < 30 * 60, current != nil { return }
+        do {
+            let service = WeatherService.shared
+            let now = try await service.weather(for: CLLocation(latitude: location.latitude, longitude: location.longitude),
+                                                including: .current)
+            current = Snapshot(
+                temperature: Int(now.temperature.converted(to: .celsius).value.rounded()),
+                feelsLike: Int(now.apparentTemperature.converted(to: .celsius).value.rounded()),
+                symbol: now.symbolName,
+                condition: now.condition.description
+            )
+            let attribution = try await service.attribution
+            attributionLogoLight = attribution.combinedMarkLightURL
+            attributionLogoDark = attribution.combinedMarkDarkURL
+            attributionLegal = attribution.legalPageURL
+            lastFetch = Date()
+            lastLocation = location
+        } catch {
+            current = nil
+        }
+    }
+}
+
+// MARK: - Kur'an
+
+/// Kur'an metni ve meal. İlk açılışta indirilir, sonra telefonda saklanır ve internetsiz çalışır.
+/// Arapça metin: Tanzil Projesi (Uthmani). Meal: Diyanet İşleri Başkanlığı meali.
+/// Yayından önce meal için Diyanet'ten kullanım izni alınmalı.
+@MainActor
+final class QuranStore: ObservableObject {
+    enum State: Equatable { case notDownloaded, downloading, ready, failed(String) }
+
+    @Published private(set) var state: State = .notDownloaded
+    @Published private(set) var ayahs: [Ayah] = []
+
+    static let arabicURL = URL(string: "https://api.alquran.cloud/v1/quran/quran-uthmani")!
+    static let mealURL = URL(string: "https://api.alquran.cloud/v1/quran/tr.diyanet")!
+
+    private var fileURL: URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return dir.appendingPathComponent("kuran.json")
+    }
+
+    init() {
+        if let data = try? Data(contentsOf: fileURL),
+           let saved = try? JSONDecoder().decode([Ayah].self, from: data), saved.count == 6236 {
+            ayahs = saved
+            state = .ready
+        }
+    }
+
+    func ayahs(of surah: Int) -> ArraySlice<Ayah> {
+        let start = Surahs.ayahCounts.prefix(surah - 1).reduce(0, +)
+        let count = Surahs.ayahCounts[surah - 1]
+        guard ayahs.count >= start + count else { return [] }
+        return ayahs[start..<(start + count)]
+    }
+
+    private var verseCache: (day: DayKey, ayah: Ayah?)?
+
+    func dailyVerse(for day: DayKey) -> Ayah? {
+        guard state == .ready else { return nil }
+        if let verseCache, verseCache.day == day { return verseCache.ayah }
+        let ayah = computeDailyVerse(day)
+        verseCache = (day, ayah)
+        return ayah
+    }
+
+    private func computeDailyVerse(_ day: DayKey) -> Ayah? {
+        // Kısa, tek başına okunabilir ayetler: mealde 40–220 harf.
+        let candidates = ayahs.filter { ($0.meal?.count ?? 0) >= 40 && ($0.meal?.count ?? 0) <= 220 }
+        guard !candidates.isEmpty else { return nil }
+        return candidates[DailyVerse.index(for: day, total: candidates.count)]
+    }
+
+    func download() async {
+        guard state != .downloading else { return }
+        state = .downloading
+        do {
+            async let arabic = Self.fetch(Self.arabicURL)
+            async let meal = Self.fetch(Self.mealURL)
+            let (a, m) = try await (arabic, meal)
+            guard a.count == 6236, m.count == 6236 else { throw URLError(.cannotParseResponse) }
+            let merged = zip(a, m).map { Ayah(surah: $0.0.surah, number: $0.0.number, arabic: $0.0.text, meal: $0.1.text) }
+            try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONEncoder().encode(merged).write(to: fileURL, options: .atomic)
+            ayahs = merged
+            state = .ready
+        } catch {
+            state = .failed("İndirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.")
+        }
+    }
+
+    private struct Row { let surah: Int; let number: Int; let text: String }
+
+    private struct Response: Decodable {
+        struct DataBody: Decodable { let surahs: [Surah] }
+        struct Surah: Decodable { let number: Int; let ayahs: [A] }
+        struct A: Decodable { let numberInSurah: Int; let text: String }
+        let data: DataBody
+    }
+
+    private static func fetch(_ url: URL) async throws -> [Row] {
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+        let decoded = try JSONDecoder().decode(Response.self, from: data)
+        return decoded.data.surahs.flatMap { s in s.ayahs.map { Row(surah: s.number, number: $0.numberInSurah, text: $0.text) } }
+    }
+}

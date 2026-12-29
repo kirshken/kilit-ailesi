@@ -23,6 +23,15 @@ final class AppModel: ObservableObject {
         didSet { selectionStore.save(selection); reschedule() }
     }
     @Published var errorMessage: String?
+    @Published var notificationSettings: NotificationSettings {
+        didSet { state.notifications = notificationSettings; rescheduleNotifications() }
+    }
+    @Published var kaza: KazaLog {
+        didSet { state.kaza = kaza }
+    }
+    @Published var zikir: ZikirState {
+        didSet { state.zikir = zikir }
+    }
 
     private let state = AppConfig.makeState()
     private let selectionStore: SelectionStore
@@ -38,6 +47,9 @@ final class AppModel: ObservableObject {
         log = state.log
         location = state.location
         hasChosenLocation = state.hasChosenLocation
+        notificationSettings = state.notifications
+        kaza = state.kaza
+        zikir = state.zikir
         refresh()
     }
 
@@ -60,8 +72,14 @@ final class AppModel: ObservableObject {
 
     var hijriToday: String { HijriDate(today)?.text ?? "" }
 
+    private var religiousCache: (day: DayKey, days: [ReligiousDay])?
+
     func religiousDays() -> [ReligiousDay] {
-        ReligiousCalendar.upcoming(from: today, calendar: calendar)
+        let day = today
+        if let religiousCache, religiousCache.day == day { return religiousCache.days }
+        let days = ReligiousCalendar.upcoming(from: day, calendar: calendar)
+        religiousCache = (day, days)
+        return days
     }
 
     var tomorrowTimes: DailyPrayerTimes? {
@@ -89,6 +107,19 @@ final class AppModel: ObservableObject {
         state.hasCompletedOnboarding = true
         hasCompletedOnboarding = true
         reschedule()
+        rescheduleNotifications()
+    }
+
+    /// Bildirim izni yoksa ister (ilk kez), sonra önümüzdeki vakitleri kaydeder.
+    func rescheduleNotifications() {
+        guard hasCompletedOnboarding else { return }
+        let plan = NotificationPlanner().plan(times: times, settings: notificationSettings, now: Date())
+        let calendar = self.calendar
+        let wantsAny = notificationSettings.isAnyOn
+        Task {
+            if wantsAny { await NotificationScheduler.requestAuthorizationIfNeeded() }
+            await NotificationScheduler.schedule(wantsAny ? plan : [], calendar: calendar)
+        }
     }
 
     func setLocation(_ newLocation: PrayerLocation) {
@@ -105,7 +136,10 @@ final class AppModel: ObservableObject {
         activeLock = state.activeLock
         isAuthorized = KilitAuthorization.isApproved
         streak = StreakCalculator().currentStreak(log: log, enabled: settings.enabledPrayers, today: today, calendar: calendar)
-        if hasCompletedOnboarding { reschedule() }
+        if hasCompletedOnboarding {
+            reschedule()
+            rescheduleNotifications()
+        }
     }
 
     func reschedule() {
