@@ -131,4 +131,11 @@ final class LockPlannerTests: XCTestCase {
         XCTAssertEqual(parsed?.day, Fixtures.d1)
         XCTAssertNil(LockWindow.parse(activityName: "baska.bir.sey"))
     }
+
+    func testStartsUpToTwoHoursBefore() {
+        let settings = LockSettings(enabledPrayers: [.ikindi], delayMinutes: -120, maxLockMinutes: 60)
+        XCTAssertEqual(settings.delayMinutes, -120)
+        XCTAssertEqual(settings.maxLockMinutes, LockSettings.minimumDuration(delay: -120))
+        XCTAssertEqual(LockSettings(delayMinutes: -150).delayMinutes, -120)
+    }
 }

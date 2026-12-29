@@ -114,12 +114,12 @@ struct LockTimingPicker: View {
 
     /// Elle girilen ara değerler (ör. 7 dk) de tekerlekte görünsün diye listeye eklenir.
     private var delayOptions: [Int] {
-        Set(stride(from: -30, through: 30, by: 5)).union([delayMinutes]).sorted()
+        Set(stride(from: LockSettings.delayRange.lowerBound, through: 30, by: 5)).union([delayMinutes]).sorted()
     }
 
     private var durationOptions: [Int] {
         let shortest = LockSettings.minimumDuration(delay: delayMinutes)
-        return Set(stride(from: 15, through: 120, by: 5)).filter { $0 >= shortest }.union([maxLockMinutes]).sorted()
+        return Set(stride(from: 15, through: max(120, shortest + 60), by: 5)).filter { $0 >= shortest }.union([maxLockMinutes]).sorted()
     }
 
     /// Başlangıç öne alınınca süre, kilit vakit girdikten sonra da sürecek kadar uzatılır.
@@ -244,7 +244,7 @@ struct ManualTimingView: View {
     private var problem: String? {
         guard let delay, let end else { return "Bitiş için dakika girin." }
         guard LockSettings.delayRange.contains(delay) else {
-            return "Başlangıç vakitten en fazla \(LockSettings.delayRange.upperBound) dk önce ya da sonra olabilir."
+            return "Başlangıç vakitten en fazla \(-LockSettings.delayRange.lowerBound) dk önce, \(LockSettings.delayRange.upperBound) dk sonra olabilir."
         }
         guard end <= LockSettings.latestEndMinutes else {
             return "Bitiş vakitten en fazla \(LockSettings.latestEndMinutes) dk sonra olabilir."

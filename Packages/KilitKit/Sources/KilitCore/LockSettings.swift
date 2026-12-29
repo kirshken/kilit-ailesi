@@ -28,7 +28,7 @@ public struct LockSettings: Codable, Hashable, Sendable {
     }
 
     /// Başlangıcın vakte göre alabileceği değerler (dakika).
-    public static let delayRange = -60...60
+    public static let delayRange = -120...60
     /// Bitişin vakte göre en geç değeri (dakika). Vakit daha erken çıkarsa kilit vakitle biter.
     public static let latestEndMinutes = 180
 

@@ -39,7 +39,6 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: Spacing.m - 4) {
                     header
-                    weatherAttribution
                     if let moment {
                         SkyCard(
                             now: now,
@@ -84,27 +83,17 @@ struct HomeView: View {
 
     // MARK: Başlık
 
-    /// Apple'ın hava durumu kuralı: veri gösterilen yerde Apple Weather işareti ve kaynak bağlantısı.
-    @ViewBuilder private var weatherAttribution: some View {
-        if weather.current != nil, let legal = weather.attributionLegal {
-            HStack {
-                Spacer()
-                Link(destination: legal) {
-                    if let mark = colorScheme == .dark ? weather.attributionLogoDark : weather.attributionLogoLight {
-                        AsyncImage(url: mark) { image in
-                            image.resizable().scaledToFit()
-                        } placeholder: {
-                            Text("Apple Weather").font(.caption2)
-                        }
-                        .frame(height: 11)
-                    } else {
-                        Text("Apple Weather").font(.caption2)
-                    }
-                }
-                .foregroundStyle(.secondary)
-                .accessibilityLabel("Apple Weather veri kaynakları")
+    /// Apple'ın hava durumu kuralı: sıcaklığın yanında küçük Apple Weather işareti; kaynak
+    /// bağlantısı hava ayrıntısında. İşaret yüklenmezse yazı gösterilmez.
+    @ViewBuilder private var weatherMark: some View {
+        if let mark = colorScheme == .dark ? weather.attributionLogoDark : weather.attributionLogoLight {
+            AsyncImage(url: mark) { image in
+                image.resizable().scaledToFit()
+            } placeholder: {
+                Color.clear
             }
-            .padding(.top, -6)
+            .frame(width: 34, height: 10)
+            .accessibilityLabel("Apple Weather")
         }
     }
 
@@ -137,6 +126,7 @@ struct HomeView: View {
                     HStack(spacing: 4) {
                         Image(systemName: w.symbol).symbolRenderingMode(.multicolor)
                         Text("\(w.temperature)°").monospacedDigit()
+                        weatherMark
                     }
                     .font(.subheadline.weight(.medium))
                     .padding(.horizontal, 12)
