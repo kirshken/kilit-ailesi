@@ -15,11 +15,15 @@ final class MagneticNorthSolverTests: XCTestCase {
                      noise: Double = 0) -> MagneticNorthSolver.Solution? {
         var solver = MagneticNorthSolver()
         let n = -northYaw * .pi / 180
-        let world = [25 * cos(n), 25 * sin(n), -40]
+        let world: [Double] = [25 * cos(n), 25 * sin(n), -40]
         for (i, yaw) in yaws.enumerated() {
             let r = rotation(yaw: yaw, pitch: pitch(i))
-            let field = (0..<3).map { axis in
-                (0..<3).reduce(phone[axis]) { $0 + r[axis][$1] * world[$1] } + noise * sin(Double(i * 7 + axis * 13))
+            // Linux derleyicisi tek satırlık ifadede tür çıkarımında zaman aşımına uğruyor; adımlara bölündü.
+            let field: [Double] = (0..<3).map { (axis: Int) -> Double in
+                var sum: Double = phone[axis]
+                for k in 0..<3 { sum += r[axis][k] * world[k] }
+                let wobble: Double = noise * sin(Double(i * 7 + axis * 13))
+                return sum + wobble
             }
             solver.add(rotation: r, field: field)
         }
