@@ -41,36 +41,6 @@ struct SkyArc {
     }
 }
 
-/// Yarım daire biçimli yay. `from`/`to` 0 (sol) ile 1 (sağ) arasıdır.
-struct ArcShape: Shape {
-    var from: Double = 0
-    var to: Double = 1
-    var inset: CGFloat = 0
-
-    func path(in rect: CGRect) -> Path {
-        let r = radius(in: rect) + inset
-        let c = CGPoint(x: rect.midX, y: rect.maxY)
-        var p = Path()
-        let steps = 120
-        let a = max(0, min(1, from)), b = max(a, min(1, to))
-        for i in 0...steps {
-            let f = a + (b - a) * Double(i) / Double(steps)
-            let theta = Double.pi * (1 - f)
-            let pt = CGPoint(x: c.x + r * cos(theta), y: c.y - r * sin(theta))
-            if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
-        }
-        return p
-    }
-
-    func radius(in rect: CGRect) -> CGFloat { min(rect.width / 2, rect.height) }
-
-    static func point(_ f: Double, in rect: CGRect, inset: CGFloat = 0) -> CGPoint {
-        let r = min(rect.width / 2, rect.height) + inset
-        let theta = Double.pi * (1 - f)
-        return CGPoint(x: rect.midX + r * cos(theta), y: rect.maxY - r * sin(theta))
-    }
-}
-
 /// Ana ekranın üst kartı: sıradaki vakte geri sayım, miladi ve hicri tarih,
 /// altında günün vakitlerini gösteren yatay "gün şeridi".
 struct SkyCard: View {

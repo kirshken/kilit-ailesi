@@ -1,5 +1,21 @@
+# macOS ve Xcode
 .DS_Store
 .build/
 .swiftpm/
 DerivedData/
+build/
 xcuserdata/
+*.xcuserstate
+
+# İmza ve gizli bilgiler: depoya asla girmemeli
+*.p12
+*.cer
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+AuthKey_*.p8
+*.p8
+.env
+.env.*
+secrets/
