@@ -318,11 +318,12 @@ final class QuranStore: ObservableObject {
         return candidates[DailyVerse.index(for: day, total: candidates.count)]
     }
 
-    /// Kısa, tek başına okunabilir ayetler: mealde 40–220 harf; meal yoksa Arapçası 20–120 harf.
-    /// Dipnotlu ayetler seçilmez: kartta ve widget'ta dipnot gösterilemiyor.
+    /// Elle seçilmiş ayetler. Kartta ve widget'ta dipnot gösterilemediği için dipnotsuzlar
+    /// yeterliyse yalnızca onlar kullanılır.
     private var dailyCandidates: [Ayah] {
-        let withMeal = ayahs.filter { (40...220).contains($0.meal?.count ?? 0) && note(for: $0) == nil }
-        return withMeal.isEmpty ? ayahs.filter { (20...120).contains($0.arabic.count) } : withMeal
+        let all = DailyVerse.curated.compactMap { v in ayahs(of: v.surah).first { $0.number == v.number } }
+        let plain = all.filter { note(for: $0) == nil }
+        return plain.count >= 20 ? plain : all
     }
 
     /// Widget Kur'an dosyasını okuyamaz; önümüzdeki haftanın ayetleri ortak alana yazılır.

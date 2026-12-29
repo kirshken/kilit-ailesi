@@ -343,10 +343,33 @@ public struct Ayah: Codable, Hashable, Sendable {
 }
 
 public enum DailyVerse {
-    /// Gün için sabit bir ayet sırası (0..<toplam). Aynı gün hep aynı ayet gelir.
+    /// Günün ayeti için elle seçilmiş (sure, ayet) listesi: tek başına okununca anlamı bozulmayanlar.
+    /// Mealleriyle birlikte: `Apps/NamazKilidi/Yayin/gunun-ayeti-listesi.md`.
+    public static let curated: [(surah: Int, number: Int)] = [
+        (2, 45), (2, 153), (6, 162), (7, 204), (11, 114), (20, 14), (22, 77), (29, 45),
+        (33, 56), (2, 152), (2, 186), (7, 55), (13, 28), (33, 41), (63, 9), (2, 201),
+        (3, 8), (14, 40), (14, 41), (17, 24), (18, 10), (23, 118), (25, 74), (59, 10),
+        (3, 139), (3, 160), (8, 2), (9, 51), (10, 62), (11, 6), (11, 115), (39, 10),
+        (39, 53), (41, 30), (42, 43), (50, 16), (94, 5), (2, 261), (2, 263), (3, 92),
+        (3, 134), (16, 90), (16, 97), (41, 34), (55, 60), (64, 16), (99, 7), (4, 58),
+        (4, 86), (7, 31), (7, 199), (17, 23), (17, 36), (17, 37), (30, 21), (31, 17),
+        (31, 18), (33, 70), (49, 10), (18, 46), (21, 35), (21, 107), (28, 77), (53, 39),
+        (59, 18), (67, 2),
+    ]
+
+    /// Gün için sabit bir ayet sırası (0..<toplam). Aynı gün hep aynı ayet gelir;
+    /// liste bitmeden hiçbir ayet yinelenmez ve art arda günler farklı konulardan gelir.
     public static func index(for day: DayKey, total: Int) -> Int {
-        guard total > 0 else { return 0 }
-        let seed = day.year * 372 + day.month * 31 + day.day
-        return (seed &* 2654435761 & 0x7fffffff) % total
+        guard total > 1 else { return 0 }
+        func gcd(_ a: Int, _ b: Int) -> Int { b == 0 ? a : gcd(b, a % b) }
+        var step = max(1, total * 3 / 8)
+        while gcd(step, total) != 1 { step += 1 }
+        return (ordinal(day) % total) * step % total
+    }
+
+    /// Miladi günün sıra numarası (ardışık günlerde bir artar).
+    private static func ordinal(_ day: DayKey) -> Int {
+        let a = (14 - day.month) / 12, y = day.year + 4800 - a, m = day.month + 12 * a - 3
+        return day.day + (153 * m + 2) / 5 + 365 * y + y / 4 - y / 100 + y / 400
     }
 }

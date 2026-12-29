@@ -104,4 +104,13 @@ final class ExtrasTests: XCTestCase {
         XCTAssertTrue((0..<6236).contains(i))
         XCTAssertEqual(i, DailyVerse.index(for: Fixtures.d1, total: 6236))
     }
+
+    func testCuratedVersesAreValidAndDoNotRepeat() throws {
+        let list = DailyVerse.curated
+        XCTAssertEqual(Set(list.map { "\($0.surah):\($0.number)" }).count, 66)
+        for v in list { XCTAssertTrue((1...Surahs.ayahCounts[v.surah - 1]).contains(v.number)) }
+        let calendar = Fixtures.calendar
+        let days = try (0..<66).map { try XCTUnwrap(Fixtures.d1.adding(days: $0, calendar: calendar)) }
+        XCTAssertEqual(Set(days.map { DailyVerse.index(for: $0, total: 66) }).count, 66)
+    }
 }
