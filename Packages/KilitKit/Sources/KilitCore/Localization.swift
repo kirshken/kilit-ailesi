@@ -10,6 +10,14 @@ public enum AppLanguage {
 
     /// Tarih ve büyük harf için. Rakamlar her dilde 0-9 kalır; saatler ve sayaçlar aynı görünsün.
     public static let locale = Locale(identifier: isTurkish ? "tr_TR" : code + "@numbers=latn")
+
+    /// Geri sayımlar her dilde "16:30" görünür; bazı diller nokta koyar ve saat sanılır.
+    public static let timerLocale = Locale(identifier: "en_US_POSIX")
+
+    /// "17:40 – 18:20". Sağdan sola dillerde başlangıç sağda durur.
+    public static func timeRange(_ start: String, _ end: String) -> String {
+        (code.hasPrefix("ar") || code.hasPrefix("ur") ? "\u{200F}" : "") + "\(start) – \(end)"
+    }
 }
 
 extension AppLanguage {

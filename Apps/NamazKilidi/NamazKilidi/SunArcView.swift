@@ -64,6 +64,7 @@ struct SkyCard: View {
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(theme.accent)
                     Text(timerInterval: now...max(now, nextDate), countsDown: true)
+                        .environment(\.locale, AppLanguage.timerLocale)
                         .font(.system(size: 48, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .minimumScaleFactor(0.7)

@@ -56,7 +56,7 @@ struct LockTabView: View {
                 } else if let next = model.upcomingLocks().first {
                     Label(next.kind == .iftarTable ? L("Sıradaki kilit: İftar sofrası") : L("Sıradaki kilit: \(next.prayer.displayName)"),
                           systemImage: "lock").font(.headline)
-                    Text("\(TurkishDate.time(next.start, calendar: model.calendar)) – \(TurkishDate.time(next.end, calendar: model.calendar))")
+                    Text(AppLanguage.timeRange(TurkishDate.time(next.start, calendar: model.calendar), TurkishDate.time(next.end, calendar: model.calendar)))
                         .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
                 } else {
                     Label(L("Açık kilit vakti yok"), systemImage: "lock.open").font(.headline)

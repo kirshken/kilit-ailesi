@@ -62,6 +62,7 @@ struct RamadanView: View {
                 SectionLabel(fasting ? L("İftara kalan") : L("Sahurun bitmesine kalan"))
                 if let target {
                     Text(timerInterval: now...max(now, target), countsDown: true)
+                        .environment(\.locale, AppLanguage.timerLocale)
                         .font(.system(size: 48, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                 }
@@ -169,7 +170,7 @@ struct RamadanView: View {
                 .foregroundStyle(isToday ? theme.accent : .secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(TurkishDate.short(t.day, calendar: model.calendar)).font(.subheadline)
-                Text("\(TurkishDate.time(t.imsak, calendar: model.calendar)) – \(TurkishDate.time(t.aksam, calendar: model.calendar))")
+                Text(AppLanguage.timeRange(TurkishDate.time(t.imsak, calendar: model.calendar), TurkishDate.time(t.aksam, calendar: model.calendar)))
                     .font(.caption).monospacedDigit().foregroundStyle(.secondary)
             }
             Spacer()

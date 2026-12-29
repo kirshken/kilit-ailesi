@@ -200,7 +200,7 @@ struct LockRangePicker: View {
                 HStack {
                     Label(next.prayer.displayName, systemImage: "lock.fill")
                     Spacer()
-                    Text("\(clock(next.start)) – \(clock(next.end))").monospacedDigit()
+                    Text(AppLanguage.timeRange(clock(next.start), clock(next.end))).monospacedDigit()
                 }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(theme.accent)

@@ -13,7 +13,9 @@ public struct HijriDate: Hashable, Sendable {
     public var monthName: String { (1...12).contains(month) ? Self.monthNames[month - 1] : "" }
 
     /// Ör. "19 Recep 1448"
-    public var text: String { "\(day) \(monthName) \(year)" }
+    public var text: String {
+        AppLanguage.code.hasPrefix("zh") ? "\(year)年\(monthName)\(day)日" : "\(day) \(monthName) \(year)"
+    }
 
     /// Verilen miladi günün hicri karşılığı (gün değişimi gece yarısı kabul edilir).
     public init?(_ day: DayKey) {

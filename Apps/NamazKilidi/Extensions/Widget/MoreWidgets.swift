@@ -58,6 +58,7 @@ private struct Countdown: View {
     let to: Date
     var body: some View {
         Text(timerInterval: from...max(from, to), countsDown: true)
+            .environment(\.locale, AppLanguage.timerLocale)
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -234,6 +235,7 @@ struct LockStatusView: View {
         case .accessoryInline:
             if let target {
                 Label { Text(title) + Text(" · ") + Text(target, style: .timer) } icon: { Image(systemName: symbol) }
+                    .environment(\.locale, AppLanguage.timerLocale)
             } else {
                 Label(title, systemImage: symbol)
             }
@@ -384,6 +386,7 @@ struct RamadanCountdownView: View {
         case .accessoryInline:
             if let target {
                 Label { Text("\(title) ") + Text(target, style: .timer) } icon: { Image(systemName: symbol) }
+                    .environment(\.locale, AppLanguage.timerLocale)
             } else if case .before(let days, _) = entry.countdown {
                 Label(L("Ramazan'a \(days) gün"), systemImage: symbol)
             } else {

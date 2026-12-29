@@ -144,6 +144,7 @@ struct NextPrayerView: View {
 
     private var countdown: some View {
         Text(timerInterval: entry.date...max(entry.date, span.end), countsDown: true)
+            .environment(\.locale, AppLanguage.timerLocale)
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.6)
