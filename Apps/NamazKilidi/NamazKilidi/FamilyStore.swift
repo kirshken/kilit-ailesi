@@ -194,13 +194,12 @@ final class FamilyStore: ObservableObject {
     func addChild(name: String) async -> ChildLockPlan? {
         guard let membership, membership.role == .organizer else { return nil }
         let plan = ChildLockPlan(name: name.trimmed, settings: LockSettings(maxLockMinutes: 30))
-        var saved: ChildLockPlan?
+        errorMessage = nil
         await run {
             try await self.cloud.saveChildPlan(plan, membership: membership)
-            saved = plan
             await self.refresh()
         }
-        return saved
+        return errorMessage == nil ? plan : nil
     }
 
     func saveChildPlan(_ plan: ChildLockPlan) async {
