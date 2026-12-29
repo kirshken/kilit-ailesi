@@ -158,6 +158,17 @@ public struct KazaLog: Codable, Hashable, Sendable {
         counts[kind] = max(0, self[kind] - amount)
     }
 
+    /// Tekerlekle girilebilen en büyük sayı.
+    public static let maximumEntry = 99_999
+
+    /// Borcu doğrudan verilen sayıya getirir.
+    public mutating func set(_ kind: Kind, to value: Int) {
+        counts[kind] = max(0, value)
+    }
+
+    /// Bütün vakitleri sıfırlar.
+    public mutating func reset() { counts = [:] }
+
     /// Gün sayısı kadar her vakti (vitir dahil) ekler.
     public mutating func addDays(_ days: Int) {
         for k in Kind.allCases { add(k, days) }

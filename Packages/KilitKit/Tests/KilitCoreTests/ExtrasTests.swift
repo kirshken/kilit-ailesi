@@ -54,6 +54,19 @@ final class ExtrasTests: XCTestCase {
         XCTAssertEqual(k.total, 10)
     }
 
+    func testKazaSetAndReset() {
+        var k = KazaLog()
+        k.addDays(3)
+        k.set(.ogle, to: 1250)
+        XCTAssertEqual(k[.ogle], 1250)
+        XCTAssertEqual(k.total, 1265)
+        k.set(.ogle, to: -4)
+        XCTAssertEqual(k[.ogle], 0)
+        k.reset()
+        XCTAssertEqual(k.total, 0)
+        XCTAssertEqual(k, KazaLog())
+    }
+
     func testZikirRounds() {
         var z = ZikirState()
         for _ in 0..<32 { XCTAssertFalse(z.increment()) }
