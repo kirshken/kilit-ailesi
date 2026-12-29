@@ -20,6 +20,7 @@
 		1AE5C4A938CB1708BB89C6A9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C35B1A9CFB9416675FCD8248 /* Assets.xcassets */; };
 		1CBA72970FD5FD30C97647FA /* KilitMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4F940CE7E7AD962A9D002CF0 /* KilitMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1E31A8F93762D6DC25AF557E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C35B1A9CFB9416675FCD8248 /* Assets.xcassets */; };
+		2244AD3EAE1E52D36FD192CB /* RamadanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB84B1D206FF2449F89EE6E4 /* RamadanView.swift */; };
 		261AE750E4B61A6480855983 /* KilitBlocking in Frameworks */ = {isa = PBXBuildFile; productRef = 5F731AD0DD7D9D63F2BFA4DA /* KilitBlocking */; };
 		3D2E62D04D989305A6A77DB8 /* CalculationSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9F1DAAAD270689C1CD89536 /* CalculationSettingsSection.swift */; };
 		3EB4C8F2890607BDCE9EA4A5 /* TrackingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D5857F0BD597FE55CDCF1F /* TrackingView.swift */; };
@@ -57,6 +58,7 @@
 		BBA09492F6E4C04144E123D4 /* KazaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B8F547FCF483CC942FBF076 /* KazaView.swift */; };
 		C8BCECB6BE26BA0B306E4143 /* AgeGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F0FC10E453F03159A3CE818 /* AgeGateView.swift */; };
 		CAF4A02F5851344A6A6C3DF1 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1936ED71208825D6F906655 /* AppConfig.swift */; };
+		CD57D97B69F5FE15C6CF6C44 /* RamadanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB84B1D206FF2449F89EE6E4 /* RamadanView.swift */; };
 		CF6E0B3DBA27460F8150DCB6 /* PrayerSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4AF81EE93676EDC478F2D19 /* PrayerSchedule.swift */; };
 		D1A76225C206387059D39DBC /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1936ED71208825D6F906655 /* AppConfig.swift */; };
 		D1E3816BDE4CB894CD626944 /* KilitCore in Frameworks */ = {isa = PBXBuildFile; productRef = D10E7468CC1A45692666D8B9 /* KilitCore */; };
@@ -150,6 +152,7 @@
 		B2E86329BF251915081C2ABA /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		C1936ED71208825D6F906655 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
 		C35B1A9CFB9416675FCD8248 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		CB84B1D206FF2449F89EE6E4 /* RamadanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RamadanView.swift; sourceTree = "<group>"; };
 		D2C5DAED140C164343CF7552 /* WeatherSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherSheet.swift; sourceTree = "<group>"; };
 		D2F5B3E4D06AEB192B407AE2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		DA3105591FECD33322F3966B /* Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services.swift; sourceTree = "<group>"; };
@@ -262,6 +265,7 @@
 				E4AF81EE93676EDC478F2D19 /* PrayerSchedule.swift */,
 				F6BEAEF93694AEAB2E60C8FD /* QiblaView.swift */,
 				31958BED70118B074664F5CA /* QuranView.swift */,
+				CB84B1D206FF2449F89EE6E4 /* RamadanView.swift */,
 				AA139BC0220D68DB1B2B75C3 /* ReligiousDaysView.swift */,
 				DA3105591FECD33322F3966B /* Services.swift */,
 				1C2E27DB27B2BCB00FBE1328 /* SettingsView.swift */,
@@ -596,6 +600,7 @@
 				CF6E0B3DBA27460F8150DCB6 /* PrayerSchedule.swift in Sources */,
 				5B12A78D8D13348D89921D10 /* QiblaView.swift in Sources */,
 				1777713CA2DA69AFE0B2FBE7 /* QuranView.swift in Sources */,
+				2244AD3EAE1E52D36FD192CB /* RamadanView.swift in Sources */,
 				9B7CC725170A1A58509ED354 /* ReligiousDaysView.swift in Sources */,
 				9FC19106B8F96C21D8CBAB49 /* Services.swift in Sources */,
 				8E7F3A160ABBAA5F4C5588A6 /* SettingsView.swift in Sources */,
@@ -642,6 +647,7 @@
 				57D23AB235A64258AC126981 /* PrayerSchedule.swift in Sources */,
 				B00AA795947CAE9E345AC98C /* QiblaView.swift in Sources */,
 				EB23260A44B4B8A11BFC8EA6 /* QuranView.swift in Sources */,
+				CD57D97B69F5FE15C6CF6C44 /* RamadanView.swift in Sources */,
 				41903AD84BCE7BE5A92E22BE /* ReligiousDaysView.swift in Sources */,
 				96AB19061FB28D4DE2C74292 /* Services.swift in Sources */,
 				BA4BCE613DC98DA77D0C35F4 /* SettingsView.swift in Sources */,
