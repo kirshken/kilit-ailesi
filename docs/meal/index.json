@@ -1,1 +1,78 @@
-[]
+[
+ {
+  "id": "turkish-shahin",
+  "language": "tr",
+  "name": "Dr. Ali Özek ve diğerleri",
+  "note": "Rowwad Tercüme Merkezi gözetiminde geliştirilmiştir.",
+  "source": "QuranEnc.com",
+  "version": "1.0.1",
+  "file": "turkish-shahin.json",
+  "bytes": 928686
+ },
+ {
+  "id": "english-rwwad",
+  "language": "en",
+  "name": "Rowwad Translation Center",
+  "source": "QuranEnc.com",
+  "version": "1.0.22",
+  "file": "english-rwwad.json",
+  "bytes": 1132575
+ },
+ {
+  "id": "german-bubenheim",
+  "language": "de",
+  "name": "Frank Bubenheim, Nadeem Elyas",
+  "source": "QuranEnc.com",
+  "version": "1.1.6",
+  "file": "german-bubenheim.json",
+  "bytes": 958262
+ },
+ {
+  "id": "french-rashid",
+  "language": "fr",
+  "name": "Rachid Maach",
+  "source": "QuranEnc.com",
+  "version": "1.0.6",
+  "file": "french-rashid.json",
+  "bytes": 1211507
+ },
+ {
+  "id": "spanish-garcia",
+  "language": "es",
+  "name": "Muhammad Isa García",
+  "source": "QuranEnc.com",
+  "version": "1.0.3",
+  "file": "spanish-garcia.json",
+  "bytes": 1174102
+ },
+ {
+  "id": "indonesian-affairs",
+  "language": "id",
+  "name": "Kementerian Agama Republik Indonesia",
+  "note": "Dikembangkan di bawah pengawasan Rowwad Translation Center.",
+  "source": "QuranEnc.com",
+  "version": "1.0.1",
+  "file": "indonesian-affairs.json",
+  "bytes": 1257818
+ },
+ {
+  "id": "urdu-junagarhi",
+  "language": "ur",
+  "name": "محمد ابراہیم جوناگڑھی",
+  "note": "Rowwad Translation Center کی نگرانی میں تیار کیا گیا۔",
+  "source": "QuranEnc.com",
+  "version": "1.1.3",
+  "file": "urdu-junagarhi.json",
+  "bytes": 5865166
+ },
+ {
+  "id": "chinese-makin",
+  "language": "zh",
+  "name": "马坚",
+  "note": "在 Rowwad Translation Center 监督下修订。",
+  "source": "QuranEnc.com",
+  "version": "1.0.2",
+  "file": "chinese-makin.json",
+  "bytes": 753689
+ }
+]
