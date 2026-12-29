@@ -18,7 +18,7 @@ Sınırlar: ad 30, alt başlık 30, anahtar kelimeler 100 karakter (virgülle, b
 
 - **Ad:** Vakit Geldi: Ezan ve İmsakiye
 - **Alt başlık:** Namaz Vakti, Ramazan, Kıble
-- **Anahtar kelimeler (96):** `ezan,vakti,imsak,iftar,sahur,oruç,kaza,zikirmatik,kuran,tesbih,diyanet,hicri,odak,mola,ayet,cuma`
+- **Anahtar kelimeler (96):** `ezan,vakti,imsak,iftar,sahur,oruç,kaza,zikirmatik,kuran,tesbih,diyanet,hicri,odak,meal,ayet,cuma`
 - **Tanıtım metni (154):** Ramazan hazırlığı: iftar ve sahur sayacı, oruç takvimi, kaza orucu ve Kadir Gecesi hatırlatması. Vakitler internet olmadan, Diyanet yöntemiyle hesaplanır.
 
 **Açıklama:**
