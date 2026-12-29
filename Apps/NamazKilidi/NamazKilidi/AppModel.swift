@@ -25,6 +25,10 @@ final class AppModel: ObservableObject {
         didSet { selectionStore.save(selection); reschedule() }
     }
     @Published var errorMessage: String?
+    /// Vakit hesap yöntemi, ikindi görüşü ve dakika ayarları.
+    @Published var calculation: CalculationSettings {
+        didSet { state.calculation = calculation; refresh() }
+    }
     @Published var notificationSettings: NotificationSettings {
         didSet { state.notifications = notificationSettings; rescheduleNotifications() }
     }
@@ -58,6 +62,7 @@ final class AppModel: ObservableObject {
         log = state.log
         location = state.location
         hasChosenLocation = state.hasChosenLocation
+        calculation = state.calculation
         notificationSettings = state.notifications
         kaza = state.kaza
         zikir = state.zikir

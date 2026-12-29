@@ -26,6 +26,8 @@ struct SettingsView: View {
                 }
             }
 
+            CalculationSettingsSection()
+
             NotificationSettingsSection()
 
             Section("Görünüm") {

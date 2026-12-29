@@ -1,5 +1,6 @@
 import SwiftUI
 import CoreLocation
+import MapKit
 import KilitCore
 import KilitDesign
 
@@ -54,9 +55,17 @@ final class LocationFinder: NSObject, ObservableObject, CLLocationManagerDelegat
         Task { @MainActor in
             let lat = (c.latitude * 100).rounded() / 100
             let lng = (c.longitude * 100).rounded() / 100
-            let province = TurkeyProvinces.nearest(latitude: lat, longitude: lng)
+            // Ülke ve şehir adı için Apple'ın adres servisi (yöntemin ülkeye göre seçilmesi için).
+            let placemark = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: lat, longitude: lng)).first
+            let country = placemark?.isoCountryCode
+            let name: String
+            if country == nil || country == "TR" {
+                name = "\(TurkeyProvinces.nearest(latitude: lat, longitude: lng).name) · konumum"
+            } else {
+                name = "\(placemark?.locality ?? placemark?.name ?? "Konumum") · konumum"
+            }
             self.isSearching = false
-            self.completion?(PrayerLocation(name: "\(province.name) · konumum", latitude: lat, longitude: lng))
+            self.completion?(PrayerLocation(name: name, latitude: lat, longitude: lng, countryCode: country))
             self.completion = nil
         }
     }
@@ -76,6 +85,33 @@ struct LocationPickerView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var finder = LocationFinder()
     @State private var query = ""
+
+    @State private var worldResults: [PrayerLocation] = []
+
+    /// Dünya genelinde şehir araması (Apple Haritalar). Yazmayı bırakınca çalışır.
+    private func searchWorld() async {
+        let text = query.trimmingCharacters(in: .whitespaces)
+        guard text.count >= 3 else { worldResults = []; return }
+        try? await Task.sleep(nanoseconds: 400_000_000)
+        guard !Task.isCancelled else { return }
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = text
+        request.resultTypes = .address
+        guard let response = try? await MKLocalSearch(request: request).start() else { worldResults = []; return }
+        var seen = Set<String>()
+        worldResults = response.mapItems.compactMap { item -> PrayerLocation? in
+            let p = item.placemark
+            let city = p.locality ?? p.administrativeArea ?? item.name ?? ""
+            guard !city.isEmpty else { return nil }
+            let name = [city, p.country].compactMap { $0 }.joined(separator: ", ")
+            guard seen.insert(name).inserted else { return nil }
+            let c = p.coordinate
+            return PrayerLocation(name: name, latitude: (c.latitude * 100).rounded() / 100,
+                                  longitude: (c.longitude * 100).rounded() / 100, countryCode: p.isoCountryCode)
+        }
+        .prefix(8)
+        .map { $0 }
+    }
 
     private var provinces: [PrayerLocation] {
         let tr = Locale(identifier: "tr_TR")
@@ -104,7 +140,20 @@ struct LocationPickerView: View {
                     Text(finder.message ?? "Konumunuz yalnızca vakitleri hesaplamak için kullanılır ve telefonda kalır.")
                 }
 
-                Section("İller") {
+                if !worldResults.isEmpty {
+                    Section("Dünya şehirleri") {
+                        ForEach(worldResults) { place in
+                            Button {
+                                model.setLocation(place)
+                                dismiss()
+                            } label: {
+                                Text(place.name).foregroundStyle(.primary)
+                            }
+                        }
+                    }
+                }
+
+                Section("Türkiye'nin illeri") {
                     ForEach(provinces) { province in
                         Button {
                             model.setLocation(province)
@@ -123,7 +172,8 @@ struct LocationPickerView: View {
             }
             .scrollContentBackground(.hidden)
             .background(theme.background.ignoresSafeArea())
-            .searchable(text: $query, prompt: "İl ara")
+            .searchable(text: $query, prompt: "Şehir ara (dünya genelinde)")
+            .task(id: query) { await searchWorld() }
             .navigationTitle("Şehir seçin")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
