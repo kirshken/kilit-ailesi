@@ -155,6 +155,87 @@ final class QuranStore: ObservableObject {
 
     static let mealCredit = "Meal: Elmalılı Hamdi Yazır (1935)"
 
+    // MARK: İndirilebilir mealler (GitHub Pages)
+
+    /// Bir meal paketi. Liste ve dosyalar uygulamanın herkese açık sayfasından iner.
+    struct MealPack: Codable, Identifiable, Hashable {
+        let id: String          // ör. "tr-elmalili"
+        let language: String    // ör. "tr"
+        let name: String        // ör. "Elmalılı Hamdi Yazır (1935)"
+        let note: String?       // kaynak ve telif notu
+        let file: String        // ör. "tr-elmalili.json" (6236 satırlık metin dizisi)
+        let bytes: Int?
+    }
+
+    static let mealBaseURL = URL(string: "https://kirshken.github.io/kilit-ailesi/meal/")!
+    static let selectedMealKey = "kilit.meal.selected"
+
+    @Published private(set) var catalog: [MealPack] = []
+    @Published private(set) var installed: Set<String> = []
+    @Published private(set) var selectedMeal: String? = UserDefaults.standard.string(forKey: QuranStore.selectedMealKey)
+    @Published private(set) var mealBusy: String?
+    @Published var mealError: String?
+
+    private var mealDir: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("meal", isDirectory: true)
+    }
+
+    private func mealFile(_ id: String) -> URL { mealDir.appendingPathComponent("\(id).json") }
+
+    func refreshCatalog() async {
+        installed = Set(((try? FileManager.default.contentsOfDirectory(atPath: mealDir.path)) ?? [])
+            .filter { $0.hasSuffix(".json") }.map { String($0.dropLast(5)) })
+        guard let (data, response) = try? await URLSession.shared.data(from: Self.mealBaseURL.appendingPathComponent("index.json")),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let packs = try? JSONDecoder().decode([MealPack].self, from: data) else { return }
+        catalog = packs
+    }
+
+    func install(_ pack: MealPack) async {
+        mealBusy = pack.id
+        defer { mealBusy = nil }
+        do {
+            let (data, response) = try await URLSession.shared.data(from: Self.mealBaseURL.appendingPathComponent(pack.file))
+            guard (response as? HTTPURLResponse)?.statusCode == 200,
+                  let lines = try? JSONDecoder().decode([String].self, from: data), lines.count == 6236 else {
+                throw URLError(.cannotParseResponse)
+            }
+            try FileManager.default.createDirectory(at: mealDir, withIntermediateDirectories: true)
+            try data.write(to: mealFile(pack.id), options: .atomic)
+            installed.insert(pack.id)
+            selectMeal(pack.id)
+        } catch {
+            mealError = "Meal indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin."
+        }
+    }
+
+    func removeMeal(_ id: String) {
+        try? FileManager.default.removeItem(at: mealFile(id))
+        installed.remove(id)
+        if selectedMeal == id { selectMeal(nil) }
+    }
+
+    /// Seçili meali ayetlere uygular; `nil` mealsiz (yalnızca Arapça).
+    func selectMeal(_ id: String?) {
+        selectedMeal = id
+        UserDefaults.standard.set(id, forKey: Self.selectedMealKey)
+        applySelectedMeal()
+    }
+
+    private func applySelectedMeal() {
+        guard !ayahs.isEmpty else { return }
+        var lines: [String]? = nil
+        if let id = selectedMeal, let data = try? Data(contentsOf: mealFile(id)) {
+            lines = try? JSONDecoder().decode([String].self, from: data)
+        }
+        if lines == nil, selectedMeal == nil { lines = Self.bundledMeal }
+        guard lines == nil || lines!.count == ayahs.count else { return }
+        ayahs = ayahs.enumerated().map { i, a in
+            Ayah(surah: a.surah, number: a.number, arabic: a.arabic, meal: lines?[i] ?? (selectedMeal == nil ? a.meal : nil))
+        }
+        verseCache = nil
+    }
+
     /// Uygulama paketindeki telifsiz meal (varsa).
     static var bundledMeal: [String]? {
         guard let url = Bundle.main.url(forResource: "meal-elmalili", withExtension: "json"),
@@ -189,12 +270,14 @@ final class QuranStore: ObservableObject {
                 Ayah(surah: a.surah, number: a.number, arabic: a.text, meal: meal?[i])
             }
             state = .ready
+            applySelectedMeal()
             return
         }
         if let data = try? Data(contentsOf: fileURL),
            let saved = try? JSONDecoder().decode([Ayah].self, from: data), saved.count == 6236 {
             ayahs = saved
             state = .ready
+            applySelectedMeal()
         }
     }
 
@@ -241,6 +324,7 @@ final class QuranStore: ObservableObject {
             try JSONEncoder().encode(merged).write(to: fileURL, options: .atomic)
             ayahs = merged
             state = .ready
+            applySelectedMeal()
         } catch {
             state = .failed("İndirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.")
         }

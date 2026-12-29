@@ -30,6 +30,8 @@ struct SettingsView: View {
 
             NotificationSettingsSection()
 
+            MealSettingsSection()
+
             Section("Görünüm") {
                 Picker("Tema", selection: $appearance) {
                     ForEach(Appearance.allCases) { Text($0.title).tag($0.rawValue) }
