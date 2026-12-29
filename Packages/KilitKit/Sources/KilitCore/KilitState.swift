@@ -59,6 +59,16 @@ public final class KilitState {
     /// Geçerli ayarlarla vakit hesaplayıcı.
     public var calculator: PrayerCalculator { calculation.calculator(for: location) }
 
+    public var ramadan: RamadanLog {
+        get { store.decode(RamadanLog.self, forKey: RamadanLog.storageKey) ?? RamadanLog() }
+        set { store.encode(newValue, forKey: RamadanLog.storageKey) }
+    }
+
+    public var ramadanNotifications: RamadanNotificationSettings {
+        get { store.decode(RamadanNotificationSettings.self, forKey: RamadanNotificationSettings.storageKey) ?? RamadanNotificationSettings() }
+        set { store.encode(newValue, forKey: RamadanNotificationSettings.storageKey) }
+    }
+
     public var notifications: NotificationSettings {
         get { store.decode(NotificationSettings.self, forKey: NotificationSettings.storageKey) ?? NotificationSettings() }
         set { store.encode(newValue, forKey: NotificationSettings.storageKey) }

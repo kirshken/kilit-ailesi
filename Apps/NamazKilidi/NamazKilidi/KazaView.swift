@@ -31,7 +31,7 @@ struct KazaView: View {
                     VStack(spacing: 0) {
                         ForEach(KazaLog.Kind.allCases, id: \.self) { kind in
                             row(kind)
-                            if kind != .vitir { Divider().padding(.leading, Spacing.m) }
+                            if kind != KazaLog.Kind.allCases.last { Divider().padding(.leading, Spacing.m) }
                         }
                     }
                     .padding(.vertical, Spacing.xs)

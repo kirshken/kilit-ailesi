@@ -52,6 +52,10 @@ swift test --package-path Packages/KilitKit
 
 GitHub Actions her gönderimde çekirdek testleri Linux'ta çalıştırır. iPhone derlemesi (macOS makinesi) dakika kotası harcamamak için Actions sekmesinden elle başlatılır.
 
+## Telif
+
+© 2026 Fatih Sağlam. Tüm hakları saklıdır. Bu depodaki kod ve içerik izinsiz kopyalanamaz, değiştirilemez ve dağıtılamaz.
+
 ## Sıradaki işler
 
 - Abonelik ve ödeme ekranı (RevenueCat)

@@ -136,7 +136,9 @@ public struct NotificationPlanner: Sendable {
 /// Kaza namazı sayaçları. Sadece cihazda tutulur.
 public struct KazaLog: Codable, Hashable, Sendable {
     public enum Kind: String, CaseIterable, Codable, Sendable {
-        case sabah, ogle, ikindi, aksam, yatsi, vitir
+        case sabah, ogle, ikindi, aksam, yatsi, vitir, oruc
+        /// Namaz sayaçları (oruç hariç).
+        public static let namaz: [Kind] = [.sabah, .ogle, .ikindi, .aksam, .yatsi, .vitir]
         public var title: String {
             switch self {
             case .sabah: return "Sabah"
@@ -145,6 +147,7 @@ public struct KazaLog: Codable, Hashable, Sendable {
             case .aksam: return "Akşam"
             case .yatsi: return "Yatsı"
             case .vitir: return "Vitir"
+            case .oruc: return "Oruç"
             }
         }
     }
@@ -178,9 +181,9 @@ public struct KazaLog: Codable, Hashable, Sendable {
     /// Bütün vakitleri sıfırlar.
     public mutating func reset() { counts = [:] }
 
-    /// Gün sayısı kadar her vakti (vitir dahil) ekler.
+    /// Gün sayısı kadar her vakti (vitir dahil) ekler; oruca dokunmaz.
     public mutating func addDays(_ days: Int) {
-        for k in Kind.allCases { add(k, days) }
+        for k in Kind.namaz { add(k, days) }
     }
 
     public static let storageKey = "kilit.kaza"
