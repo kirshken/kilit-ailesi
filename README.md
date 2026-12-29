@@ -50,7 +50,7 @@ Gerçek iPhone'da denemek için: Xcode'da beş hedefin (NamazKilidi, KilitMonito
 - **App Review notları:** `Apps/NamazKilidi/Yayin/app-review-notlari.md`.
 - **Hava durumu:** Apple Developer hesabında App ID için WeatherKit hem App Services hem App Capabilities sekmesinde açık olmalı.
 - **Widget:** Apple Developer hesabında `com.saglam.namazkilidi.widget` kimliğine `group.com.saglam.namazkilidi` App Group'u bağlı olmalı.
-- **Gizlilik:** Politika `docs/gizlilik` içinde 9 dilde yayında; iletişim e-postası doldurulmalı. KVKK aydınlatma metni taslağı `Apps/NamazKilidi/Yayin/kvkk-aydinlatma-taslak.md` (web'de yayınlanmaz); hukukçuya okutulmalı.
+- **Gizlilik:** Politika `docs/gizlilik` içinde 9 dilde yayında, iletişim e-postası yazıldı. KVKK aydınlatma metni taslağı `Apps/NamazKilidi/Yayin/kvkk-aydinlatma-taslak.md` (web'de yayınlanmaz); hukukçuya okutulmalı.
 
 ## Testler
 
