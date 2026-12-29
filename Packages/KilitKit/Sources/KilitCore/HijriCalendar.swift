@@ -138,6 +138,15 @@ public enum Qibla {
         tilt > (wasTilted ? 30 : 40)
     }
 
+    /// Telefonun üst kenarının yatay düzlemdeki yönü (saat yönünde, 0–360), jiroskopun rastgele
+    /// başlangıcına göre. `m21`, `m22`: CMRotationMatrix'te telefonun y ekseninin yatay bileşenleri.
+    public static func yaw(m21: Double, m22: Double) -> Double { normalized(-atan2(m22, m21) * 180 / .pi) }
+
+    public static func normalized(_ degrees: Double) -> Double {
+        let d = degrees.truncatingRemainder(dividingBy: 360)
+        return d < 0 ? d + 360 : d
+    }
+
     /// Kilometre cinsinden uzaklık.
     public static func distanceKm(latitude: Double, longitude: Double) -> Double {
         let r = 6371.0

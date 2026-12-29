@@ -60,6 +60,20 @@ final class ExtrasTests: XCTestCase {
         XCTAssertEqual(Qibla.quality(error: 21), .unusable)
     }
 
+    /// Telefon sağa (saat yönünde) dönünce yön aynı miktarda artmalı; eğim sonucu değiştirmemeli.
+    func testYawFollowsClockwiseTurn() {
+        func yaw(clockwise degrees: Double, tilt: Double = 0) -> Double {
+            // Başlangıçta y ekseni referansın x eksenine bakıyor; z yukarı, saat yönü eksi açı.
+            let a = -degrees * .pi / 180, c = cos(tilt * .pi / 180)
+            return Qibla.yaw(m21: cos(a) * c, m22: sin(a) * c)
+        }
+        XCTAssertEqual(Qibla.turn(heading: yaw(clockwise: 0), bearing: yaw(clockwise: 90)), 90, accuracy: 1e-9)
+        XCTAssertEqual(Qibla.turn(heading: yaw(clockwise: 350), bearing: yaw(clockwise: 10)), 20, accuracy: 1e-9)
+        XCTAssertEqual(yaw(clockwise: 70, tilt: 30), 70, accuracy: 1e-9)
+        // Haritayla eşleştirme: telefon 200°'ye bakarken jiroskop 30° diyorsa fark 170°.
+        XCTAssertEqual(Qibla.normalized(75 + Qibla.normalized(200 - 30)), 245, accuracy: 1e-9)
+    }
+
     func testTiltFromGravity() {
         XCTAssertEqual(Qibla.tilt(gravityZ: -1), 0, accuracy: 1e-9)
         XCTAssertEqual(Qibla.tilt(gravityZ: 0), 90, accuracy: 1e-9)

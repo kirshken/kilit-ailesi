@@ -10644,6 +10644,65 @@
         }
       }
     },
+    "Eşleşti": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleşti"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It matches"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متطابقة"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coincide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已对齐"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimmt überein"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sudah cocok"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مطابق ہے"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça correspond"
+          }
+        }
+      }
+    },
     "G": {
       "extractionState": "manual",
       "localizations": {
@@ -12292,6 +12351,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "地图"
+          }
+        }
+      }
+    },
+    "Haritayla doğrula": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haritayla doğrula"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify with the map"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحقق بالخريطة"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificar con el mapa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用地图核对"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit der Karte prüfen"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifikasi dengan peta"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقشے سے تصدیق کریں"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier avec la carte"
+          }
+        }
+      }
+    },
+    "Haritayla doğrulandı": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haritayla doğrulandı"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verified with the map"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التحقق بالخريطة"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificado con el mapa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已用地图核对"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit der Karte geprüft"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terverifikasi dengan peta"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقشے سے تصدیق ہو گئی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifié avec la carte"
           }
         }
       }
@@ -20202,6 +20379,65 @@
         }
       }
     },
+    "Pusula yanılabilir. Kesin yön için haritayla doğrulayın.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pusula yanılabilir. Kesin yön için haritayla doğrulayın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The compass can be wrong. Verify with the map for a reliable direction."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد تخطئ البوصلة. تحقق بالخريطة للحصول على اتجاه موثوق."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La brújula puede equivocarse. Verifica con el mapa para tener una dirección fiable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指南针可能有误。请用地图核对以获得可靠方向。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Kompass kann falsch liegen. Prüfe die Richtung mit der Karte."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompas bisa keliru. Verifikasi dengan peta untuk arah yang andal."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قطب نما غلط ہو سکتا ہے۔ قابلِ اعتماد سمت کے لیے نقشے سے تصدیق کریں۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La boussole peut se tromper. Vérifiez avec la carte pour une direction fiable."
+          }
+        }
+      }
+    },
     "Pusulayı ayarlayın": {
       "extractionState": "manual",
       "localizations": {
@@ -24155,6 +24391,65 @@
         }
       }
     },
+    "Telefonu yere paralel tutun. Haritadaki sokak ve binalar çevrenizdekilerle aynı yöne bakana kadar dönün ya da haritayı iki parmakla çevirin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonu yere paralel tutun. Haritadaki sokak ve binalar çevrenizdekilerle aynı yöne bakana kadar dönün ya da haritayı iki parmakla çevirin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the phone flat. Turn yourself, or rotate the map with two fingers, until its streets and buildings line up with those around you."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أمسك الهاتف أفقيًا. استدر أو أدر الخريطة بإصبعين حتى تتطابق شوارعها ومبانيها مع ما حولك."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén el teléfono en horizontal. Gira tú o gira el mapa con dos dedos hasta que sus calles y edificios coincidan con los que te rodean."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将手机放平。转动身体，或用两指旋转地图，直到图中的街道和建筑与周围一致。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte das Telefon flach. Dreh dich oder drehe die Karte mit zwei Fingern, bis Straßen und Gebäude mit deiner Umgebung übereinstimmen."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegang ponsel mendatar. Berputarlah atau putar peta dengan dua jari sampai jalan dan bangunannya sejajar dengan sekitar Anda."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فون کو افقی رکھیں۔ خود گھومیں یا نقشے کو دو انگلیوں سے گھمائیں، یہاں تک کہ اس کی سڑکیں اور عمارتیں آپ کے اردگرد سے مل جائیں۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenez le téléphone à plat. Tournez-vous, ou faites pivoter la carte avec deux doigts, jusqu’à ce que ses rues et bâtiments correspondent à ce qui vous entoure."
+          }
+        }
+      }
+    },
     "Telefonu yere paralel tutun. Ok tam yukarıyı gösterince karşınız kıbledir.": {
       "extractionState": "manual",
       "localizations": {
@@ -27341,6 +27636,65 @@
         }
       }
     },
+    "Yeniden doğrula": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden doğrula"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verify again"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحقق مرة أخرى"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificar de nuevo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新核对"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut prüfen"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifikasi ulang"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دوبارہ تصدیق کریں"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier à nouveau"
+          }
+        }
+      }
+    },
     "Yetişkin": {
       "extractionState": "manual",
       "localizations": {
@@ -27514,6 +27868,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "成年人可参加通读，也可自愿参加开斋餐桌锁定。你自己的锁定设置仍由你掌握。"
+          }
+        }
+      }
+    },
+    "Yön artık pusuladan değil, eşleştirdiğiniz haritadan hesaplanıyor. Bu ekrandan çıkana kadar, en çok 10 dakika geçerli.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yön artık pusuladan değil, eşleştirdiğiniz haritadan hesaplanıyor. Bu ekrandan çıkana kadar, en çok 10 dakika geçerli."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The direction now comes from the map you matched, not the compass. Valid until you leave this screen, for up to 10 minutes."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحسب الاتجاه الآن من الخريطة التي طابقتها لا من البوصلة. يسري حتى تغادر هذه الشاشة، ولمدة 10 دقائق كحد أقصى."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dirección ahora se calcula con el mapa que ajustaste, no con la brújula. Vale hasta que salgas de esta pantalla, 10 minutos como máximo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向现在根据你对齐的地图计算，而不是指南针。离开此页面前有效，最长 10 分钟。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Richtung kommt jetzt von der ausgerichteten Karte, nicht vom Kompass. Gültig, bis du diese Ansicht verlässt, höchstens 10 Minuten."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arah kini dihitung dari peta yang Anda cocokkan, bukan kompas. Berlaku sampai Anda keluar dari layar ini, paling lama 10 menit."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سمت اب قطب نما سے نہیں بلکہ آپ کے ملائے ہوئے نقشے سے نکالی جا رہی ہے۔ اس اسکرین سے نکلنے تک، زیادہ سے زیادہ 10 منٹ مؤثر۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La direction vient maintenant de la carte que vous avez alignée, pas de la boussole. Valable jusqu’à ce que vous quittiez cet écran, 10 minutes au maximum."
           }
         }
       }
