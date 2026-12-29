@@ -90,6 +90,49 @@ public final class KilitState {
         log = current
     }
 
+    private var emergencyRequest: EmergencyRequest? {
+        get { store.decode(EmergencyRequest.self, forKey: EmergencyRequest.storageKey) }
+        set { store.encode(newValue, forKey: EmergencyRequest.storageKey) }
+    }
+
+    /// Acil açmayla açılan son kilit. Plan tazelenince aynı vakit yeniden kilitlenmesin diye saklanır.
+    public private(set) var emergencyUnlockedActivity: String? {
+        get { store.decode(String.self, forKey: "kilit.emergencyUnlockedActivity") }
+        set { store.encode(newValue, forKey: "kilit.emergencyUnlockedActivity") }
+    }
+
+    public func emergencyRemaining(now: Date, calendar: Calendar) -> Int {
+        EmergencyUnlockPolicy.forSettings(settings).remaining(history: emergencyHistory, now: now, calendar: calendar)
+    }
+
+    public func emergencyStage(now: Date, calendar: Calendar) -> EmergencyStage {
+        guard emergencyRemaining(now: now, calendar: calendar) > 0 else { return .exhausted }
+        guard let request = emergencyRequest, request.activityName == activeLock?.activityName else { return .idle }
+        let wait = TimeInterval(EmergencyUnlockPolicy.forSettings(settings).waitSeconds)
+        let elapsed = now.timeIntervalSince(request.date)
+        // Eksi süre: saat geri alınmış; isteği yok say.
+        guard elapsed >= 0, elapsed <= wait + EmergencyRequest.validity else { return .idle }
+        return elapsed >= wait ? .ready : .waiting(seconds: Int((wait - elapsed).rounded(.up)))
+    }
+
+    /// Kilit ekranındaki acil düğmesi: ilk basışta beklemeyi başlatır, bekleme bitince hakkı
+    /// kullanıp kilidi kaldırır. `true` dönerse kilit açılmalıdır.
+    public func pressEmergency(now: Date, calendar: Calendar) -> Bool {
+        switch emergencyStage(now: now, calendar: calendar) {
+        case .exhausted, .waiting:
+            return false
+        case .idle:
+            emergencyRequest = EmergencyRequest(date: now, activityName: activeLock?.activityName)
+            return false
+        case .ready:
+            guard useEmergencyUnlock(now: now, calendar: calendar) else { return false }
+            emergencyRequest = nil
+            emergencyUnlockedActivity = activeLock?.activityName
+            activeLock = nil
+            return true
+        }
+    }
+
     /// Acil açma hakkı varsa kullanır ve `true` döner. 30 günden eski kayıtları temizler.
     public func useEmergencyUnlock(now: Date, calendar: Calendar) -> Bool {
         let policy = EmergencyUnlockPolicy.forSettings(settings)

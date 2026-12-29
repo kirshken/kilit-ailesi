@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 import FamilyControls
 import KilitCore
 import KilitBlocking
@@ -123,13 +124,18 @@ final class AppModel: ObservableObject {
         rescheduleNotifications()
     }
 
+    private var notificationTask: Task<Void, Never>?
+
     /// Bildirim izni yoksa ister (ilk kez), sonra önümüzdeki vakitleri kaydeder.
     func rescheduleNotifications() {
         guard hasCompletedOnboarding else { return }
         let plan = NotificationPlanner().plan(times: times, settings: notificationSettings, now: Date())
         let calendar = self.calendar
         let wantsAny = notificationSettings.isAnyOn
-        Task {
+        // Sırayla çalışsın: eski plan yenisinin üstüne yazmasın.
+        let previous = notificationTask
+        notificationTask = Task {
+            await previous?.value
             if wantsAny { await NotificationScheduler.requestAuthorizationIfNeeded() }
             await NotificationScheduler.schedule(wantsAny ? plan : [], calendar: calendar)
         }
@@ -149,7 +155,9 @@ final class AppModel: ObservableObject {
         activeLock = state.activeLock
         isAuthorized = KilitAuthorization.isApproved
         streak = StreakCalculator().currentStreak(log: log, enabled: settings.enabledPrayers, today: today, calendar: calendar)
-        if hasCompletedOnboarding {
+        // Arka planda açıldıysa Ekran Süresi izni henüz okunamayabilir; kilit planını silmemek için
+        // bekle. Öne gelince yeniden çağrılır, bildirimleri de `BackgroundRefresh` yeniler.
+        if hasCompletedOnboarding, UIApplication.shared.applicationState != .background {
             reschedule()
             rescheduleNotifications()
         }

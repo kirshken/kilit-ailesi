@@ -21,7 +21,7 @@ Apps/OdakKilidi/            İkinci uygulama (planlama aşamasında)
 
 1. Uygulama, önümüzdeki 10 kilit penceresini Ekran Süresi izleyicisine kaydeder (her pencere en az 15 dakika; Apple daha kısasını kabul etmiyor).
 2. Pencere başlayınca `MonitorExtension` seçilen uygulamaları kilitler. Uygulama kapalı olsa da sistem çalıştırır.
-3. Kullanıcı kilitli bir uygulamayı açınca kilit ekranı görünür. "Kıldım" vakti işaretler ve kilidi açar; "Acil durum" günlük hak varsa açar (normal modda 3, katı modda 1).
+3. Kullanıcı kilitli bir uygulamayı açınca kilit ekranı görünür. "Kıldım" vakti işaretler ve kilidi açar; "Acil durum" kısa bir beklemeden sonra (10 saniye, katı modda 30) günlük haktan düşerek açar (normal modda 3, katı modda 1).
 4. Pencere bitince kilit kendiliğinden kalkar. Uygulama her açıldığında plan tazelenir.
 
 Tüm veriler (seçilen uygulamalar, namaz geçmişi, ayarlar) App Group içinde, cihazda kalır. Hesap yok, sunucu yok. Namaz geçmişi KVKK'da özel nitelikli veri sayılabileceği için bu bilinçli bir tercih.
@@ -41,7 +41,7 @@ Gerçek iPhone'da denemek için: Xcode'da dört hedefin (NamazKilidi, KilitMonit
 ## Yayın öncesi zorunlu adımlar
 
 - **Ekran Süresi dağıtım izni:** TestFlight ve App Store için Apple'a ayrı başvuru gerekir. Uygulama ve 3 eklentinin her biri için ayrı istenir. Bekleme haftalar sürebilir; erken başvurun.
-- **Gerçek vakitler:** `NamazKilidi/DemoPrayerTimes.swift` sabit deneme verisidir. Diyanet'in vakit servisine erişim alınınca bir `PrayerTimeProvider` yazılacak ve `PrayerTimeCache` ile ayın vakitleri indirilecek.
+- **Hava durumu:** Apple Developer hesabında App ID için WeatherKit hem App Services hem App Capabilities sekmesinde açık olmalı.
 - **Gizlilik:** Gizlilik politikası ve KVKK aydınlatma metni.
 
 ## Testler
@@ -54,9 +54,6 @@ GitHub Actions her gönderimde çekirdek testleri Linux'ta çalıştırır. iPho
 
 ## Sıradaki işler
 
-- Diyanet vakit servisi istemcisi
 - Abonelik ve ödeme ekranı (RevenueCat)
 - Widget ve kilit ekranı widget'ı (sonraki vakte geri sayım)
-- Arka planda plan tazeleme
-- Acil açmada birkaç saniyelik bekleme ekranı
 - Ramazan modu

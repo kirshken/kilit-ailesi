@@ -41,6 +41,8 @@ targets:
         CFBundleDisplayName: Namaz Kilidi
         CFBundleDevelopmentRegion: tr
         UILaunchScreen: {}
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.saglam.namazkilidi.refresh]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
         NSLocationWhenInUseUsageDescription: Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için. Hesap telefonda yapılır.

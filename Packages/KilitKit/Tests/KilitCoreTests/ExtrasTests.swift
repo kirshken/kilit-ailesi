@@ -16,7 +16,14 @@ final class ExtrasTests: XCTestCase {
         XCTAssertEqual(plan.first?.title, "Öğle vaktine 15 dakika")
         XCTAssertFalse(plan.first!.ezan, "Ezan yalnızca vaktinde çalar")
         XCTAssertTrue(plan.first { $0.title == "Akşam vakti girdi" }!.ezan)
-        XCTAssertEqual(NotificationPlanner().plan(times: times, settings: settings, now: now, limit: 3).count, 3)
+        XCTAssertEqual(plan.last?.body, "Hayırlı ibadetler.")
+
+        let short = NotificationPlanner().plan(times: times, settings: settings, now: now, limit: 3)
+        XCTAssertEqual(short.map(\.id), plan.prefix(3).map(\.id))
+        XCTAssertTrue(short.last!.body.contains("uygulamayı bir kez açın"))
+        XCTAssertEqual(short[1], plan[1])
+        // Tam sığıyorsa uyarı gerekmez.
+        XCTAssertEqual(NotificationPlanner().plan(times: times, settings: settings, now: now, limit: 9), plan)
     }
 
     /// Küresel üçgenden bağımsız denetim: Kâbe'nin yön vektörü, yerel doğu ve kuzey eksenlerine izdüşürülür.

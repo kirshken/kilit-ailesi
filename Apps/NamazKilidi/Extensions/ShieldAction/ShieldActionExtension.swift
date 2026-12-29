@@ -6,7 +6,8 @@ import KilitBlocking
 /// Kilit ekranındaki düğmeler.
 /// "Kıldım": vakti kılındı olarak işaretler ve kilidi açar.
 /// Vakit henüz girmediyse yalnızca uygulamayı kapatır; kılındı saymaz, kilit sürer.
-/// "Acil durum": günlük hak varsa kilidi açar, yoksa kilit ekranında kalır.
+/// "Acil durum": önce kısa bir bekleme başlatır; süre dolunca aynı düğme ("Kilidi aç") günlük haktan
+/// düşerek kilidi açar. `.defer` kilit ekranını yeni metinle yeniden çizdirir.
 final class ShieldActionExtension: ShieldActionDelegate {
     override func handle(action: ShieldAction, for application: ApplicationToken,
                          completionHandler: @escaping (ShieldActionResponse) -> Void) {
@@ -35,8 +36,7 @@ final class ShieldActionExtension: ShieldActionDelegate {
             ShieldController().clear()
             return .close
         case .secondaryButtonPressed:
-            // TODO: Uygulamada birkaç saniyelik bekleme ekranı (EmergencyUnlockPolicy.waitSeconds).
-            guard state.useEmergencyUnlock(now: Date(), calendar: AppConfig.calendar) else { return .none }
+            guard state.pressEmergency(now: Date(), calendar: AppConfig.calendar) else { return .defer }
             ShieldController().clear()
             return .close
         default:

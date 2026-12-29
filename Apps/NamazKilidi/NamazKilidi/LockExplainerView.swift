@@ -34,7 +34,7 @@ struct LockExplainerView: View {
                                 message: "Kilit vakitle başlar, en fazla \(maxLockMinutes) dakika sürer. Zamanını Ayarlar'dan değiştirebilirsiniz.")
                         InfoRow(systemImage: "checkmark.circle.fill",
                                 title: "\"Kıldım\" deyince açılır",
-                                message: "Acil bir durumda kilit ekranındaki düğmeyle de açabilirsiniz.")
+                                message: "Acil bir durumda kilit ekranındaki düğmeyle, kısa bir beklemeden sonra da açabilirsiniz.")
                         InfoRow(systemImage: "lock.shield.fill",
                                 title: "Her şey telefonunuzda",
                                 message: "Hangi uygulamayı ne kadar kullandığınızı göremeyiz. Hiçbir bilgi dışarı gönderilmez.")

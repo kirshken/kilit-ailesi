@@ -30,3 +30,26 @@ public struct EmergencyUnlockPolicy: Codable, Hashable, Sendable {
 
     public static let historyKey = "kilit.emergencyHistory"
 }
+
+/// Kilit ekranında başlatılmış acil açma isteği.
+public struct EmergencyRequest: Codable, Hashable, Sendable {
+    public let date: Date
+    /// İsteğin yapıldığı kilit; başka bir vaktin kilidine taşınmaz.
+    public let activityName: String?
+
+    /// Bekleme bittikten sonra istek bu kadar süre geçerli kalır.
+    public static let validity: TimeInterval = 5 * 60
+    public static let storageKey = "kilit.emergencyRequest"
+}
+
+/// Acil açmanın kilit ekranındaki aşaması.
+public enum EmergencyStage: Hashable, Sendable {
+    /// Henüz istenmedi.
+    case idle
+    /// İstendi; açmak için kalan saniye.
+    case waiting(seconds: Int)
+    /// Bekleme bitti, açılabilir.
+    case ready
+    /// Bugünkü hak bitti.
+    case exhausted
+}

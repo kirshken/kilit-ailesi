@@ -115,10 +115,19 @@ public struct NotificationPlanner: Sendable {
                 result.append(PlannedNotification(id: "kilit.bildirim.\(slot.rawValue).\(day.day.description)",
                                                   date: at, title: title, body: body,
                                                   ezan: pref.ezan && before == 0 && slot != .gunes))
-                if result.count >= limit { return result }
+                if result.count > limit { return closing(Array(result.prefix(limit))) }
             }
         }
         return result
+    }
+
+    /// Sığmayan bildirim varsa sonuncusu haber verir: telefon arka planda yenileyememişse
+    /// bildirimler sessizce kesilmesin.
+    private func closing(_ plan: [PlannedNotification]) -> [PlannedNotification] {
+        guard let last = plan.last else { return plan }
+        return plan.dropLast() + [PlannedNotification(id: last.id, date: last.date, title: last.title,
+                                                      body: "Vakit bildirimlerinin sürmesi için uygulamayı bir kez açın.",
+                                                      ezan: last.ezan)]
     }
 }
 

@@ -30,15 +30,35 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             let c = palette.shades(dark: traits.userInterfaceStyle == .dark).accent
             return UIColor(red: c.red, green: c.green, blue: c.blue, alpha: 1)
         }
+        var title = isEarly ? "\(prayerName) vakti yaklaşıyor" : "\(prayerName) vakti"
+        var subtitle = "Namazdan sonra uygulamalarınız açılacak."
+        var emergency: String? = "Acil durum"
+        let now = Date()
+        let remaining = state.emergencyRemaining(now: now, calendar: AppConfig.calendar)
+        switch state.emergencyStage(now: now, calendar: AppConfig.calendar) {
+        case .idle:
+            break
+        case .waiting(let seconds):
+            // Ekran kendiliğinden saymaz; düğmeye her basışta kalan süre güncellenir.
+            title = "Bir nefes alın"
+            subtitle = "Gerçekten gerekiyorsa \(seconds) saniye bekleyip “Kilidi aç”a dokunun. Bugün kalan hakkınız: \(remaining)."
+            emergency = "Kilidi aç"
+        case .ready:
+            subtitle = "“Kilidi aç”a dokunabilirsiniz. Bugün kalan hakkınız: \(remaining)."
+            emergency = "Kilidi aç"
+        case .exhausted:
+            subtitle += " Bugünkü acil açma hakkınız bitti."
+            emergency = nil
+        }
         return ShieldConfiguration(
             backgroundBlurStyle: .systemMaterial,
             backgroundColor: .systemBackground,
             icon: UIImage(systemName: "moon.stars.fill"),
-            title: ShieldConfiguration.Label(text: isEarly ? "\(prayerName) vakti yaklaşıyor" : "\(prayerName) vakti", color: .label),
-            subtitle: ShieldConfiguration.Label(text: "Namazdan sonra uygulamalarınız açılacak.", color: .secondaryLabel),
+            title: ShieldConfiguration.Label(text: title, color: .label),
+            subtitle: ShieldConfiguration.Label(text: subtitle, color: .secondaryLabel),
             primaryButtonLabel: ShieldConfiguration.Label(text: isEarly ? "Tamam" : "Kıldım", color: .systemBackground),
             primaryButtonBackgroundColor: accent,
-            secondaryButtonLabel: ShieldConfiguration.Label(text: "Acil durum", color: accent)
+            secondaryButtonLabel: emergency.map { ShieldConfiguration.Label(text: $0, color: accent) }
         )
     }
 }

@@ -72,7 +72,7 @@ struct SettingsView: View {
             Section {
                 LockTimingPicker(delayMinutes: $model.settings.delayMinutes,
                                  maxLockMinutes: $model.settings.maxLockMinutes)
-                Toggle("Katı mod (günde 1 acil açma)", isOn: $model.settings.strictMode)
+                Toggle("Katı mod (günde 1 acil açma, 30 sn bekleme)", isOn: $model.settings.strictMode)
             } header: {
                 Text("Kilit zamanı")
             }

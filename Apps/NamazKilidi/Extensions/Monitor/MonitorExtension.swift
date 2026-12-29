@@ -13,6 +13,8 @@ final class MonitorExtension: DeviceActivityMonitor {
         let state = AppConfig.makeState()
         if state.settings.isPaused(at: Date()) { return }
         if state.log.isCompleted(parsed.prayer, on: parsed.day) { return }
+        // Plan tazelenince süren pencere yeniden başlar; acil açılan kilidi geri getirme.
+        if state.emergencyUnlockedActivity == activity.rawValue { return }
 
         state.activeLock = ActiveLock(prayer: parsed.prayer, day: parsed.day, activityName: activity.rawValue)
         ShieldController().shield(SelectionStore(store: state.store).load())

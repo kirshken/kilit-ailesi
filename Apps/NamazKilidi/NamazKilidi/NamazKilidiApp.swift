@@ -18,6 +18,7 @@ struct NamazKilidiApp: App {
                 .tint(model.theme.accent)
                 .preferredColorScheme(Appearance(rawValue: appearance)?.colorScheme)
         }
+        .backgroundTask(.appRefresh(BackgroundRefresh.identifier)) { await BackgroundRefresh.run() }
     }
 }
 
@@ -75,6 +76,7 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { phase in
             if phase == .active { model.refresh() }
+            if phase == .background { BackgroundRefresh.scheduleNext() }
         }
     }
 }

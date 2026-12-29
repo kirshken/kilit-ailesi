@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import UserNotifications
+import BackgroundTasks
 import WeatherKit
 import CoreLocation
 import KilitCore
@@ -28,8 +29,12 @@ enum NotificationScheduler {
 
     static func schedule(_ plan: [PlannedNotification], calendar: Calendar) async {
         let center = UNUserNotificationCenter.current()
+        // Aynı kimlikli bildirim eklenince eskisinin yerine geçer; yalnızca artık istenmeyenleri sil.
+        // Böylece iş yarıda kesilirse mevcut bildirimler kaybolmaz.
+        let wanted = Set(plan.map(\.id))
         let pending = await center.pendingNotificationRequests()
-        center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(prefix) })
+        center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier)
+            .filter { $0.hasPrefix(prefix) && !wanted.contains($0) })
         guard await isAuthorized() else { return }
         for item in plan {
             let content = UNMutableNotificationContent()
@@ -40,6 +45,33 @@ enum NotificationScheduler {
             let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
             try? await center.add(UNNotificationRequest(identifier: item.id, content: content, trigger: trigger))
         }
+    }
+}
+
+/// Uygulama açılmasa da vakit bildirimlerini yeniler. Ne zaman çalışacağına iOS karar verir;
+/// hiç çalışmazsa son bildirim kullanıcıdan uygulamayı açmasını ister (`NotificationPlanner`).
+enum BackgroundRefresh {
+    static let identifier = "com.saglam.namazkilidi.refresh"
+
+    static func scheduleNext() {
+        let request = BGAppRefreshTaskRequest(identifier: identifier)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 12 * 3600)
+        do {
+            try BGTaskScheduler.shared.submit(request)
+        } catch {
+            print("Arka plan yenilemesi kaydedilemedi: \(error)")
+        }
+    }
+
+    static func run() async {
+        scheduleNext()
+        let state = AppConfig.makeState()
+        guard state.hasCompletedOnboarding else { return }
+        let calendar = AppConfig.calendar
+        let now = Date()
+        let times = PrayerTimeUpdater(state: state).update(today: DayKey(now, calendar: calendar), calendar: calendar)
+        await NotificationScheduler.schedule(NotificationPlanner().plan(times: times, settings: state.notifications, now: now),
+                                             calendar: calendar)
     }
 }
 
