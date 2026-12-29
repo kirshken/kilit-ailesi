@@ -32,7 +32,7 @@ public final class KilitState {
     }
 
     public var settings: LockSettings {
-        get { store.decode(LockSettings.self, forKey: LockSettings.storageKey) ?? LockSettings() }
+        get { (store.decode(LockSettings.self, forKey: LockSettings.storageKey) ?? LockSettings()).withinLimits }
         set { store.encode(newValue, forKey: LockSettings.storageKey) }
     }
 

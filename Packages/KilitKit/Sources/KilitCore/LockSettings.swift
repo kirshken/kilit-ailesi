@@ -28,14 +28,39 @@ public struct LockSettings: Codable, Hashable, Sendable {
     }
 
     /// Başlangıcın vakte göre alabileceği değerler (dakika).
-    public static let delayRange = -120...60
+    public static let delayRange = -30...60
     /// Bitişin vakte göre en geç değeri (dakika). Vakit daha erken çıkarsa kilit vakitle biter.
-    public static let latestEndMinutes = 180
+    public static let latestEndMinutes = 60
 
     /// Verilen başlangıç için en kısa kilit süresi. Erken başlayan kilit de vakit girdikten
     /// sonra en az 15 dakika sürer; yoksa namaz vaktinden önce açılırdı.
     public static func minimumDuration(delay: Int) -> Int {
         LockPlanner.minimumMinutes + max(0, -delay)
+    }
+
+    /// Kilit vakitten kaç dakika önce başlar.
+    public var minutesBefore: Int { max(0, -delayMinutes) }
+    /// Kilit vakitten kaç dakika sonra biter.
+    public var minutesAfter: Int { delayMinutes + maxLockMinutes }
+
+    /// Ekranda seçilebilen aralık değerleri. Kilit toplamda en fazla 1,5 saat sürer.
+    public static let beforeChoices = [0, 5, 10, 15, 20, 30]
+    public static let afterChoices = [15, 20, 30, 45, 60]
+
+    /// Kilidi "vakitten `before` dk önce, `after` dk sonra" aralığına ayarlar.
+    public mutating func setRange(before: Int, after: Int) {
+        let start = min(max(0, before), -Self.delayRange.lowerBound)
+        let end = min(max(LockPlanner.minimumMinutes, after), Self.latestEndMinutes)
+        delayMinutes = -start
+        maxLockMinutes = start + end
+    }
+
+    /// Eski sürümlerde kaydedilmiş uzun aralıkları bugünkü sınırlara indirir.
+    /// Vakitten sonra başlayan eski kilitler vakitle başlar, bitişleri korunur.
+    public var withinLimits: LockSettings {
+        var copy = self
+        copy.setRange(before: minutesBefore, after: minutesAfter)
+        return copy
     }
 
     public func isPaused(at date: Date) -> Bool {
