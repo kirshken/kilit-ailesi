@@ -9,6 +9,9 @@ jobs:
   gizli-bilgi-taramasi:
     # Her güncellemede: anahtar, şifre, sertifika gibi gizli bilgiler depoya girmesin.
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
