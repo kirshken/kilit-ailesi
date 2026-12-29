@@ -43,7 +43,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
-        NSLocationWhenInUseUsageDescription: Namaz vakitlerini bulunduğunuz yere göre hesaplamak için. Konumunuz telefonda kalır, hiçbir yere gönderilmez.
+        NSLocationWhenInUseUsageDescription: Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için. Hesap telefonda yapılır.
     entitlements:
       path: NamazKilidi/NamazKilidi.entitlements
       properties:

@@ -63,7 +63,7 @@ struct RootView: View {
                         .tabItem { Label("Vakitler", systemImage: "clock.fill") }
                         .tag(Tab.vakitler)
                     ZikirView()
-                        .tabItem { Label("Zikir", systemImage: "circle.dotted") }
+                        .tabItem { Label("Zikir", image: "Tesbih") }
                         .tag(Tab.zikir)
                     KazaView()
                         .tabItem { Label("Kaza", systemImage: "checkmark.circle") }

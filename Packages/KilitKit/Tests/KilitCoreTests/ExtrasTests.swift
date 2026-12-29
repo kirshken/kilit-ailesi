@@ -19,6 +19,32 @@ final class ExtrasTests: XCTestCase {
         XCTAssertEqual(NotificationPlanner().plan(times: times, settings: settings, now: now, limit: 3).count, 3)
     }
 
+    /// Küresel üçgenden bağımsız denetim: Kâbe'nin yön vektörü, yerel doğu ve kuzey eksenlerine izdüşürülür.
+    func testQiblaBearingMatchesVectorCalculation() {
+        func unit(_ lat: Double, _ lng: Double) -> [Double] {
+            let a = lat * .pi / 180, b = lng * .pi / 180
+            return [cos(a) * cos(b), cos(a) * sin(b), sin(a)]
+        }
+        func dot(_ x: [Double], _ y: [Double]) -> Double { zip(x, y).map(*).reduce(0, +) }
+        let kaaba = unit(Qibla.kaabaLatitude, Qibla.kaabaLongitude)
+        var places = TurkeyProvinces.all.map { ($0.latitude, $0.longitude) }
+        places += [(52.52, 13.40), (40.71, -74.0), (-33.87, 151.21), (-6.2, 106.85), (12.0, 39.0)]
+        for (lat, lng) in places {
+            let a = lat * .pi / 180, b = lng * .pi / 180
+            let east = [-sin(b), cos(b), 0], north = [-sin(a) * cos(b), -sin(a) * sin(b), cos(a)]
+            let expected = atan2(dot(kaaba, east), dot(kaaba, north)) * 180 / .pi
+            let actual = Qibla.bearing(latitude: lat, longitude: lng)
+            XCTAssertEqual(Qibla.turn(heading: expected, bearing: actual), 0, accuracy: 0.0001, "\(lat), \(lng)")
+        }
+    }
+
+    func testQiblaTurnTakesShortWay() {
+        XCTAssertEqual(Qibla.turn(heading: 150, bearing: 160), 10, accuracy: 1e-9)
+        XCTAssertEqual(Qibla.turn(heading: 350, bearing: 10), 20, accuracy: 1e-9)
+        XCTAssertEqual(Qibla.turn(heading: 10, bearing: 350), -20, accuracy: 1e-9)
+        XCTAssertEqual(Qibla.turn(heading: 0, bearing: 180), 180, accuracy: 1e-9)
+    }
+
     func testKazaNeverNegative() {
         var k = KazaLog()
         k.addDays(2)

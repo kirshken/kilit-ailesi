@@ -42,6 +42,7 @@
 		ED01C0BE3AA273DFBF85C06F /* KilitCore in Frameworks */ = {isa = PBXBuildFile; productRef = BF76C1F418511421A4CAB852 /* KilitCore */; };
 		F722F6EC78D4264D223C5093 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1936ED71208825D6F906655 /* AppConfig.swift */; };
 		FEFF9E5BB5B487CC3E2765E3 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF19F0BED10F5872367F7E7 /* AppModel.swift */; };
+		A55E75000000000000000002 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A55E75000000000000000003 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -119,6 +120,7 @@
 		F3047B55611131671B0266C7 /* KilitKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = KilitKit; path = ../../Packages/KilitKit; sourceTree = SOURCE_ROOT; };
 		F6BEAEF93694AEAB2E60C8FD /* QiblaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QiblaView.swift; sourceTree = "<group>"; };
 		FC05EFD14EBF12220E65D4A9 /* ShieldConfigurationExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldConfigurationExtension.swift; sourceTree = "<group>"; };
+		A55E75000000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -201,6 +203,7 @@
 				063ECDD1F0DE60E3A7140CDF /* SunArcView.swift */,
 				D2C5DAED140C164343CF7552 /* WeatherSheet.swift */,
 				A22A32EDBDCAE78EEEB2FDF8 /* ZikirView.swift */,
+				A55E75000000000000000003 /* Assets.xcassets */,
 			);
 			path = NamazKilidi;
 			sourceTree = "<group>";
@@ -332,6 +335,7 @@
 			buildConfigurationList = FAA83E59CBD8144CC5EB3284 /* Build configuration list for PBXNativeTarget "NamazKilidi" */;
 			buildPhases = (
 				ACF32BA536AE443B5A62146C /* Sources */,
+				A55E75000000000000000001 /* Resources */,
 				73E13305E597417F8865B3AA /* Frameworks */,
 				2FAD85E709C3ED71F910C8B7 /* Embed Foundation Extensions */,
 			);
@@ -399,6 +403,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A55E75000000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A55E75000000000000000002 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		518AA9A5137182BC69673E1E /* Sources */ = {

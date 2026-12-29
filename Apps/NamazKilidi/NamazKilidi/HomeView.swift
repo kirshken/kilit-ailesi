@@ -114,6 +114,19 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Hava \(w.temperature) derece, \(w.condition)")
+            } else if weather.failed {
+                Button {
+                    showWeather = true
+                } label: {
+                    Image(systemName: "icloud.slash")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 40, height: 40)
+                        .background(theme.card, in: Circle())
+                        .overlay(Circle().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Hava durumu alınamadı")
             }
             Button {
                 showSettings = true

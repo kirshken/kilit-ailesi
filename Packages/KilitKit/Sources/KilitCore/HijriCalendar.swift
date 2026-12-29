@@ -104,6 +104,13 @@ public enum Qibla {
         return (deg + 360).truncatingRemainder(dividingBy: 360)
     }
 
+    /// Kıbleye dönmek için gereken açı: artı sağa, eksi sola (-180...180).
+    /// `heading` telefonun üst kenarının gerçek kuzeye göre baktığı yön.
+    public static func turn(heading: Double, bearing: Double) -> Double {
+        let d = (bearing - heading).truncatingRemainder(dividingBy: 360)
+        return d > 180 ? d - 360 : (d <= -180 ? d + 360 : d)
+    }
+
     /// Kilometre cinsinden uzaklık.
     public static func distanceKm(latitude: Double, longitude: Double) -> Double {
         let r = 6371.0

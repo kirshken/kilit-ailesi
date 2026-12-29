@@ -20,6 +20,12 @@ struct WeatherSheet: View {
                     Text(w.condition).font(.title3)
                     Text("Hissedilen \(w.feelsLike)°").foregroundStyle(.secondary)
                     Text(model.location.name).font(.footnote).foregroundStyle(.secondary)
+                } else {
+                    Image(systemName: "icloud.slash").font(.system(size: 48)).foregroundStyle(.secondary)
+                    Text("Hava durumu alınamadı").font(.title3)
+                    Text("Apple'ın hava durumu servisi şu an yanıt vermiyor.")
+                        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    SecondaryButton("Tekrar dene") { Task { await weather.refresh(for: model.location) } }
                 }
                 Spacer()
                 VStack(spacing: Spacing.s) {

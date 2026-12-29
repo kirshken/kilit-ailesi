@@ -46,7 +46,7 @@ enum NotificationScheduler {
 // MARK: - Hava durumu
 
 /// Apple'ın hava durumu servisi. Geliştirici hesabında WeatherKit açık olmalı;
-/// değilse hata verir ve ana ekrandaki hava bilgisi gizlenir.
+/// değilse (App ID > App Services > WeatherKit) hata verir ve ekranda alınamadığı yazar.
 @MainActor
 final class WeatherModel: ObservableObject {
     struct Snapshot {
@@ -57,6 +57,8 @@ final class WeatherModel: ObservableObject {
     }
 
     @Published private(set) var current: Snapshot?
+    /// Son deneme başarısız oldu; ekranda gizlenmek yerine söylenir.
+    @Published private(set) var failed = false
     @Published private(set) var attributionLogoLight: URL?
     @Published private(set) var attributionLogoDark: URL?
     @Published private(set) var attributionLegal: URL?
@@ -76,14 +78,21 @@ final class WeatherModel: ObservableObject {
                 symbol: now.symbolName,
                 condition: now.condition.description
             )
-            let attribution = try await service.attribution
-            attributionLogoLight = attribution.combinedMarkLightURL
-            attributionLogoDark = attribution.combinedMarkDarkURL
-            attributionLegal = attribution.legalPageURL
+            failed = false
             lastFetch = Date()
             lastLocation = location
+            // Kaynak bilgisi gelmezse hava bilgisi yine gösterilir.
+            if let attribution = try? await service.attribution {
+                attributionLogoLight = attribution.combinedMarkLightURL
+                attributionLogoDark = attribution.combinedMarkDarkURL
+                attributionLegal = attribution.legalPageURL
+            }
+        } catch is CancellationError {
+            return
         } catch {
+            print("Hava durumu alınamadı: \(error)")
             current = nil
+            failed = true
         }
     }
 }
