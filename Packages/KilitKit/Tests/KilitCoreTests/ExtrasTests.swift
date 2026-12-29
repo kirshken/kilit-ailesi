@@ -52,6 +52,24 @@ final class ExtrasTests: XCTestCase {
         XCTAssertEqual(Qibla.turn(heading: 0, bearing: 180), 180, accuracy: 1e-9)
     }
 
+    func testCompassQualityLimits() {
+        XCTAssertEqual(Qibla.quality(error: -1), .unusable)
+        XCTAssertEqual(Qibla.quality(error: 10), .precise)
+        XCTAssertEqual(Qibla.quality(error: 10.5), .approximate)
+        XCTAssertEqual(Qibla.quality(error: 20), .approximate)
+        XCTAssertEqual(Qibla.quality(error: 21), .unusable)
+    }
+
+    func testTiltFromGravity() {
+        XCTAssertEqual(Qibla.tilt(gravityZ: -1), 0, accuracy: 1e-9)
+        XCTAssertEqual(Qibla.tilt(gravityZ: 0), 90, accuracy: 1e-9)
+        XCTAssertEqual(Qibla.tilt(gravityZ: 1.01), 180, accuracy: 1e-9)
+        XCTAssertFalse(Qibla.isTooTilted(35, wasTilted: false))
+        XCTAssertTrue(Qibla.isTooTilted(35, wasTilted: true))
+        XCTAssertTrue(Qibla.isTooTilted(90, wasTilted: false))
+        XCTAssertFalse(Qibla.isTooTilted(10, wasTilted: true))
+    }
+
     func testKazaNeverNegative() {
         var k = KazaLog()
         k.addDays(2)

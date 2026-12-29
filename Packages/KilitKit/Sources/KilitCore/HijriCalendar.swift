@@ -113,6 +113,31 @@ public enum Qibla {
         return d > 180 ? d - 360 : (d <= -180 ? d + 360 : d)
     }
 
+    /// Pusulanın bildirdiği olası sapmaya göre ne kadar güvenilir olduğu.
+    public enum CompassQuality: Hashable, Sendable {
+        /// "Kıbleye dönüksünüz" denebilir.
+        case precise
+        /// Yön gösterilir ama yaklaşık olduğu söylenir.
+        case approximate
+        case unusable
+    }
+
+    public static func quality(error: Double) -> CompassQuality {
+        guard error >= 0 else { return .unusable }
+        return error <= 10 ? .precise : (error <= 20 ? .approximate : .unusable)
+    }
+
+    /// Ekranı yukarı bakan telefonun yatayla açısı (0 = yere paralel, 90 = dik).
+    /// `gravityZ`: yerçekiminin ekrana dik bileşeni; telefon düz yatarken -1.
+    public static func tilt(gravityZ: Double) -> Double {
+        acos(min(1, max(-1, -gravityZ))) * 180 / .pi
+    }
+
+    /// Pusula için fazla eğik mi? Sınırda yanıp sönmesin diye 40°'de başlar, 30°'de biter.
+    public static func isTooTilted(_ tilt: Double, wasTilted: Bool) -> Bool {
+        tilt > (wasTilted ? 30 : 40)
+    }
+
     /// Kilometre cinsinden uzaklık.
     public static func distanceKm(latitude: Double, longitude: Double) -> Double {
         let r = 6371.0
