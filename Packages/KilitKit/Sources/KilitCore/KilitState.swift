@@ -5,11 +5,21 @@ public struct ActiveLock: Codable, Hashable, Sendable {
     public let prayer: Prayer
     public let day: DayKey
     public let activityName: String
+    /// Eski kayıtlarda yoktur; yoksa namaz kilidi sayılır.
+    private let kindValue: LockKind?
 
-    public init(prayer: Prayer, day: DayKey, activityName: String) {
+    public var kind: LockKind { kindValue ?? .prayer }
+
+    public init(prayer: Prayer, day: DayKey, activityName: String, kind: LockKind = .prayer) {
         self.prayer = prayer
         self.day = day
         self.activityName = activityName
+        self.kindValue = kind
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case prayer, day, activityName
+        case kindValue = "kind"
     }
 }
 
@@ -88,6 +98,70 @@ public final class KilitState {
     public var theme: ThemeChoice {
         get { store.decode(ThemeChoice.self, forKey: ThemeChoice.storageKey) ?? ThemeChoice() }
         set { store.encode(newValue, forKey: ThemeChoice.storageKey) }
+    }
+
+    /// İftar sofrası kilidi (Ramazan'da, aileyle). Kapalıysa `isEnabled` false.
+    public var iftarTable: IftarTableSettings {
+        get { store.decode(IftarTableSettings.self, forKey: IftarTableSettings.storageKey) ?? IftarTableSettings() }
+        set { store.encode(newValue, forKey: IftarTableSettings.storageKey) }
+    }
+
+    /// Aile modundaki yeriniz. Aileye katılmadıysanız `nil`.
+    public var family: FamilyMembership? {
+        get { store.decode(FamilyMembership.self, forKey: FamilyMembership.storageKey) }
+        set { store.encode(newValue, forKey: FamilyMembership.storageKey) }
+    }
+
+    /// Ebeveynin bu telefon için en son uyguladığı kilit planı (yalnız çocuk rolünde).
+    public var appliedChildPlan: ChildLockPlan? {
+        get { store.decode(ChildLockPlan.self, forKey: ChildLockPlan.appliedKey) }
+        set { store.encode(newValue, forKey: ChildLockPlan.appliedKey) }
+    }
+
+    /// Kilit ayarlarını ebeveyn mi yönetiyor.
+    public var isManagedByParent: Bool { family?.role == .child && appliedChildPlan != nil }
+
+    /// Ebeveynin planını uygular. Plan yeniyse ayarları değiştirir ve `true` döner.
+    @discardableResult
+    public func apply(childPlan plan: ChildLockPlan, iftar: IftarTableSettings?) -> Bool {
+        var changed = false
+        if appliedChildPlan.map({ plan.updatedAt > $0.updatedAt || plan.childKey != $0.childKey }) ?? true {
+            // Seçilen uygulamalar ve acil açma geçmişi çocuğun telefonunda kalır; yalnız zamanlama ebeveynden gelir.
+            settings = plan.settings
+            appliedChildPlan = plan
+            changed = true
+        }
+        if let iftar, iftar != iftarTable {
+            iftarTable = iftar
+            changed = true
+        }
+        return changed
+    }
+
+    /// Bu telefonda planlanacak kilit pencereleri (namaz ve varsa iftar sofrası).
+    public func plannedWindows(times: [DailyPrayerTimes], now: Date, limit: Int = LockPlanner.defaultLimit) -> [LockWindow] {
+        LockPlanner().windows(from: times, settings: settings, now: now, limit: limit, iftar: iftarTable)
+    }
+
+    /// Şu an içinde bulunulan kilit penceresi.
+    public func activeWindow(times: [DailyPrayerTimes], now: Date) -> LockWindow? {
+        LockPlanner().activeWindow(from: times, settings: settings, now: now, iftar: iftarTable)
+    }
+
+    /// "Verilerimi sil" için: bu depodaki bütün anahtarlar.
+    public static let allKeys: [String] = [
+        LockSettings.storageKey, PrayerLog.storageKey, EmergencyUnlockPolicy.historyKey, "kilit.activeLock",
+        PrayerLocation.storageKey, CalculationSettings.storageKey, RamadanLog.storageKey,
+        RamadanNotificationSettings.storageKey, NotificationSettings.storageKey, KazaLog.storageKey,
+        ZikirState.storageKey, ThemeChoice.storageKey, "kilit.onboarded", EmergencyRequest.storageKey,
+        "kilit.emergencyUnlockedActivity", IftarTableSettings.storageKey, FamilyMembership.storageKey,
+        ChildLockPlan.appliedKey, "kilit.selection", "kilit.prayerTimes", PrayerTimeUpdater.locationKey,
+        PrayerTimeUpdater.settingsKey,
+    ]
+
+    /// Bu depodaki bütün uygulama verilerini siler.
+    public func eraseAll() {
+        for key in Self.allKeys { store.set(nil, forKey: key) }
     }
 
     public var hasCompletedOnboarding: Bool {
