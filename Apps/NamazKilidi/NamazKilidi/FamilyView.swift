@@ -68,7 +68,7 @@ struct FamilyView: View {
                 Label("Aileye davet et", systemImage: "person.crop.circle.badge.plus")
             }
         } footer: {
-            Text("Davet bağlantısını Mesajlar ya da Mail ile gönderin. Katılmak için Namaz Kilidi'nin yüklü olması ve iCloud'a giriş yapılmış olması yeterli.")
+            Text("Davet bağlantısını Mesajlar ya da Mail ile gönderin. Katılmak için Vakit Geldi'nin yüklü olması ve iCloud'a giriş yapılmış olması yeterli.")
         }
 
         Section("Aile üyeleri") {

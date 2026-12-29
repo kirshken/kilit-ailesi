@@ -4,7 +4,7 @@ App Store Connect > Uygulama > Sürüm > "App Review Information" > Notes alanı
 
 ---
 
-Namaz Kilidi shows Islamic prayer times and, if the user chooses, blocks apps they pick during each prayer time so they can pray.
+Vakit Geldi shows Islamic prayer times and, if the user chooses, blocks apps they pick during each prayer time so they can pray.
 
 **Screen Time / Family Controls**
 - The app uses the Family Controls, Managed Settings and Device Activity frameworks only to shield apps the user selects with FamilyActivityPicker during prayer-time windows. The app never sees which apps were selected (opaque tokens) and no Screen Time data leaves the device.

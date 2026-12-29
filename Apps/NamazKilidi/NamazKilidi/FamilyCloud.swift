@@ -77,7 +77,7 @@ final class FamilyCloud {
 
         let membership = FamilyMembership(role: .organizer, displayName: myName, zoneOwner: CKCurrentUserDefaultName)
         let share = CKShare(recordZoneID: zone.zoneID)
-        share[CKShare.SystemFieldKey.title] = "\(name) · Namaz Kilidi" as CKRecordValue
+        share[CKShare.SystemFieldKey.title] = "\(name) · Vakit Geldi" as CKRecordValue
         share.publicPermission = .none
 
         let me = FamilyMember(memberID: membership.memberID, name: myName, role: .organizer)
