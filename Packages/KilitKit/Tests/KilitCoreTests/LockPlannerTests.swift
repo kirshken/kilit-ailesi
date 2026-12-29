@@ -5,11 +5,11 @@ final class LockPlannerTests: XCTestCase {
     func testSavedLongLocksAreShortened() {
         let state = KilitState(store: InMemoryStore())
         var long = LockSettings()
-        long.delayMinutes = -150
-        long.maxLockMinutes = 300
+        long.delayMinutes = -120
+        long.maxLockMinutes = 180
         state.settings = long
-        XCTAssertEqual([state.settings.minutesBefore, state.settings.minutesAfter], [120, 60])
-        XCTAssertLessThanOrEqual(state.settings.maxLockMinutes, 180)
+        XCTAssertEqual([state.settings.minutesBefore, state.settings.minutesAfter], [30, 60])
+        XCTAssertLessThanOrEqual(state.settings.maxLockMinutes, 90)
 
         long.delayMinutes = 10
         long.maxLockMinutes = 30
@@ -30,7 +30,7 @@ final class LockPlannerTests: XCTestCase {
 
         // Sınırların dışındaki değerler en yakın geçerli değere çekilir.
         settings.setRange(before: 500, after: 0)
-        XCTAssertEqual([settings.minutesBefore, settings.minutesAfter], [120, 15])
+        XCTAssertEqual([settings.minutesBefore, settings.minutesAfter], [30, 15])
         for before in LockSettings.beforeChoices {
             for after in LockSettings.afterChoices {
                 settings.setRange(before: before, after: after)
@@ -169,9 +169,8 @@ final class LockPlannerTests: XCTestCase {
         XCTAssertNil(LockWindow.parse(activityName: "baska.bir.sey"))
     }
 
-    func testStartsAtMostTwoHoursBefore() {
+    func testStartsAtMostHalfAnHourBefore() {
         XCTAssertEqual(LockSettings(delayMinutes: -30).delayMinutes, -30)
-        XCTAssertEqual(LockSettings(delayMinutes: -120).delayMinutes, -120)
-        XCTAssertEqual(LockSettings(delayMinutes: -150).delayMinutes, -120)
+        XCTAssertEqual(LockSettings(delayMinutes: -120).delayMinutes, -30)
     }
 }

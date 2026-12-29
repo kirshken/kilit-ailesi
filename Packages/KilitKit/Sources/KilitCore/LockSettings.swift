@@ -28,7 +28,7 @@ public struct LockSettings: Codable, Hashable, Sendable {
     }
 
     /// Başlangıcın vakte göre alabileceği değerler (dakika).
-    public static let delayRange = -120...60
+    public static let delayRange = -30...60
     /// Bitişin vakte göre en geç değeri (dakika). Vakit daha erken çıkarsa kilit vakitle biter.
     public static let latestEndMinutes = 60
 
@@ -50,8 +50,8 @@ public struct LockSettings: Codable, Hashable, Sendable {
             : "Kilit vakitten \(minutesBefore) dk önce başlar, vakitten \(minutesAfter) dk sonra biter."
     }
 
-    /// Ekranda seçilebilen aralık değerleri. Kilit vakitten en fazla 2 saat önce başlar.
-    public static let beforeChoices = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120]
+    /// Ekranda seçilebilen aralık değerleri. Kilit toplamda en fazla 1,5 saat sürer.
+    public static let beforeChoices = [0, 5, 10, 15, 20, 30]
     public static let afterChoices = [15, 20, 30, 45, 60]
 
     /// Kilidi "vakitten `before` dk önce, `after` dk sonra" aralığına ayarlar.
