@@ -30,8 +30,8 @@ struct LockExplainerView: View {
                                 title: "Sadece seçtiğiniz uygulamalar",
                                 message: "Sosyal medya, oyun ya da istediğiniz uygulamalar. Telefon ve Mesajlar açık kalır.")
                         InfoRow(systemImage: "clock.fill",
-                                title: "Yalnızca vakit girince",
-                                message: "Kilit vakitle başlar, en fazla \(maxLockMinutes) dakika sürer. Gerisi serbest.")
+                                title: "Yalnızca namaz vaktinde",
+                                message: "Kilit vakitle başlar, en fazla \(maxLockMinutes) dakika sürer. Zamanını Ayarlar'dan değiştirebilirsiniz.")
                         InfoRow(systemImage: "checkmark.circle.fill",
                                 title: "\"Kıldım\" deyince açılır",
                                 message: "Acil bir durumda kilit ekranındaki düğmeyle de açabilirsiniz.")

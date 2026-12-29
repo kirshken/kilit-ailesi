@@ -86,13 +86,13 @@ struct SkyCard: View {
             ZStack(alignment: .bottom) {
                 if let arc {
                     arcLayer(arc)
-                        .padding(.horizontal, 30)
+                        .padding(.horizontal, 14)
                         .padding(.top, 26)
                 }
                 VStack(spacing: 6) {
                     Text("\(next.title.uppercased(with: Locale(identifier: "tr_TR"))) VAKTİNE")
                         .font(.caption.weight(.semibold))
-                        .tracking(3)
+                        .tracking(2)
                         .foregroundStyle(theme.accent)
                     Text(timerInterval: now...max(now, nextDate), countsDown: true)
                         .font(.system(size: 54, weight: .light, design: .rounded))

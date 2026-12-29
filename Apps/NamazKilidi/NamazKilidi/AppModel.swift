@@ -3,6 +3,7 @@ import SwiftUI
 import FamilyControls
 import KilitCore
 import KilitBlocking
+import KilitDesign
 
 /// Uygulamanın tek durum modeli: vakitleri hesaplar, kilitleri planlar, ilerlemeyi gösterir.
 @MainActor
@@ -33,6 +34,15 @@ final class AppModel: ObservableObject {
         didSet { state.zikir = zikir }
     }
 
+    @Published var themeChoice: ThemeChoice {
+        didSet {
+            guard themeChoice != oldValue else { return }
+            state.theme = themeChoice
+            theme = KilitTheme(themeChoice)
+        }
+    }
+    @Published private(set) var theme: KilitTheme
+
     private let state = AppConfig.makeState()
     private let selectionStore: SelectionStore
     private let scheduler = LockScheduler()
@@ -50,6 +60,9 @@ final class AppModel: ObservableObject {
         notificationSettings = state.notifications
         kaza = state.kaza
         zikir = state.zikir
+        let choice = state.theme
+        themeChoice = choice
+        theme = KilitTheme(choice)
         refresh()
     }
 

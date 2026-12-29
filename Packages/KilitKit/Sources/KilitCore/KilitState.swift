@@ -66,9 +66,22 @@ public final class KilitState {
         set { store.encode(newValue, forKey: ZikirState.storageKey) }
     }
 
+    /// Renk seçimi. Kilit ekranı eklentisi de okur.
+    public var theme: ThemeChoice {
+        get { store.decode(ThemeChoice.self, forKey: ThemeChoice.storageKey) ?? ThemeChoice() }
+        set { store.encode(newValue, forKey: ThemeChoice.storageKey) }
+    }
+
     public var hasCompletedOnboarding: Bool {
         get { store.decode(Bool.self, forKey: "kilit.onboarded") ?? false }
         set { store.encode(newValue, forKey: "kilit.onboarded") }
+    }
+
+    /// Kilidin ait olduğu vakit girdi mi. Kilit vakitten önce başlamışsa bir süre `false` olur.
+    /// Vakit bilinmiyorsa girmiş sayılır ki kullanıcı kilitte kalmasın.
+    public func hasPrayerStarted(_ lock: ActiveLock, now: Date) -> Bool {
+        guard let times = PrayerTimeCache(store: store).all().first(where: { $0.day == lock.day }) else { return true }
+        return now >= times.start(of: lock.prayer)
     }
 
     public func markCompleted(_ prayer: Prayer, on day: DayKey) {

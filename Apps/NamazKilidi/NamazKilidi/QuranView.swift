@@ -22,7 +22,7 @@ struct QuranView: View {
         NavigationStack {
             List {
                 if quran.state != .ready {
-                    Section { downloadCard }
+                    Section { downloadCard.listRowBackground(theme.card) }
                 }
                 Section {
                     ForEach(filtered, id: \.self) { n in
@@ -41,11 +41,14 @@ struct QuranView: View {
                             }
                         }
                         .disabled(quran.state != .ready)
+                        .listRowBackground(theme.card)
                     }
                 } footer: {
                     Text("Arapça metin: Tanzil Projesi. Meal: Diyanet İşleri Başkanlığı.")
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(theme.background.ignoresSafeArea())
             .searchable(text: $query, prompt: "Sure ara")
             .navigationTitle("Kur'an-ı Kerîm")
             .navigationDestination(for: Int.self) { SurahView(surah: $0) }
@@ -67,6 +70,7 @@ struct QuranView: View {
             default:
                 Button("İndir") { Task { await quran.download() } }
                     .buttonStyle(.borderedProminent)
+                    .foregroundStyle(theme.card)
             }
         }
         .padding(.vertical, Spacing.xs)
@@ -115,9 +119,12 @@ struct SurahView: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityHint("Meali göstermek için dokunun")
+                .listRowBackground(Color.clear)
             }
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(theme.background.ignoresSafeArea())
         .navigationTitle(Surahs.names[surah - 1])
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

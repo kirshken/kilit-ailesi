@@ -71,6 +71,7 @@ final class LocationFinder: NSObject, ObservableObject, CLLocationManagerDelegat
 
 /// 81 il listesi ve "Konumumu kullan" satırı.
 struct LocationPickerView: View {
+    @Environment(\.kilitTheme) private var theme
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @StateObject private var finder = LocationFinder()
@@ -120,6 +121,8 @@ struct LocationPickerView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(theme.background.ignoresSafeArea())
             .searchable(text: $query, prompt: "İl ara")
             .navigationTitle("Şehir seçin")
             .navigationBarTitleDisplayMode(.inline)

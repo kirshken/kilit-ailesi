@@ -4,6 +4,7 @@ import KilitCore
 import KilitDesign
 
 struct SettingsView: View {
+    @Environment(\.kilitTheme) private var theme
     @EnvironmentObject private var model: AppModel
     @State private var showPicker = false
     @State private var showLocations = false
@@ -32,6 +33,7 @@ struct SettingsView: View {
                     ForEach(Appearance.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.segmented)
+                PalettePicker(choice: $model.themeChoice)
             }
 
             Section {
@@ -84,7 +86,7 @@ struct SettingsView: View {
         }
         .navigationTitle("Ayarlar")
         .scrollContentBackground(.hidden)
-        .background(KilitTheme.sandBackground.ignoresSafeArea())
+        .background(theme.background.ignoresSafeArea())
         .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
         .sheet(isPresented: $showLocations) { LocationPickerView() }
         .sheet(isPresented: $showLockSetup) { LockSetupView() }
@@ -98,29 +100,61 @@ struct LockTimingPicker: View {
     @Binding var maxLockMinutes: Int
     @Environment(\.kilitTheme) private var theme
 
-    private let delayOptions = Array(stride(from: 0, through: 30, by: 5))
-    private let durationOptions = Array(stride(from: 15, through: 120, by: 5))
+    @State private var showManualEntry = false
+
+    /// Elle girilen ara değerler (ör. 7 dk) de tekerlekte görünsün diye listeye eklenir.
+    private var delayOptions: [Int] {
+        Set(stride(from: -30, through: 30, by: 5)).union([delayMinutes]).sorted()
+    }
+
+    private var durationOptions: [Int] {
+        let shortest = LockSettings.minimumDuration(delay: delayMinutes)
+        return Set(stride(from: 15, through: 120, by: 5)).filter { $0 >= shortest }.union([maxLockMinutes]).sorted()
+    }
+
+    /// Başlangıç öne alınınca süre, kilit vakit girdikten sonra da sürecek kadar uzatılır.
+    private var delaySelection: Binding<Int> {
+        Binding(get: { delayMinutes }, set: { newValue in
+            let shortest = LockSettings.minimumDuration(delay: newValue)
+            if maxLockMinutes < shortest { maxLockMinutes = shortest }
+            delayMinutes = newValue
+        })
+    }
 
     var body: some View {
         VStack(spacing: Spacing.m) {
             timeline
 
             HStack(spacing: 0) {
-                wheel(title: "Başlangıç", selection: $delayMinutes, options: delayOptions) { m in
-                    m == 0 ? "Hemen" : "\(m) dk sonra"
+                wheel(title: "Başlangıç", selection: delaySelection, options: delayOptions) { m in
+                    m == 0 ? "Vakitle" : m < 0 ? "\(-m) dk önce" : "\(m) dk sonra"
                 }
                 Divider().frame(height: 120)
                 wheel(title: "Süre", selection: $maxLockMinutes, options: durationOptions) { m in
                     "\(m) dk"
                 }
             }
+
+            Button {
+                showManualEntry = true
+            } label: {
+                Label("Süreyi elle gir", systemImage: "keyboard")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.borderless)
         }
         .padding(.vertical, Spacing.xs)
+        .sheet(isPresented: $showManualEntry) {
+            ManualTimingView(delayMinutes: $delayMinutes, maxLockMinutes: $maxLockMinutes)
+        }
     }
 
     private var timeline: some View {
-        let total = Double(delayMinutes + maxLockMinutes)
-        let delayRatio = total == 0 ? 0 : Double(delayMinutes) / total
+        // Çizgi, vakit ile kilit başlangıcından hangisi önceyse oradan başlar.
+        let origin = min(0, delayMinutes)
+        let total = Double(max(1, delayMinutes + maxLockMinutes - origin))
+        let delayRatio = Double(delayMinutes - origin) / total
+        let vakitRatio = Double(-origin) / total
         return VStack(alignment: .leading, spacing: 6) {
             GeometryReader { geo in
                 let w = geo.size.width
@@ -132,13 +166,19 @@ struct LockTimingPicker: View {
                         .offset(x: w * delayRatio)
                     Image(systemName: "lock.fill")
                         .font(.caption2.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(theme.card)
                         .offset(x: w * delayRatio + 8)
+                    if delayMinutes < 0 {
+                        Rectangle()
+                            .fill(theme.card)
+                            .frame(width: 2)
+                            .offset(x: w * vakitRatio)
+                    }
                 }
             }
             .frame(height: 22)
             HStack {
-                Text("Vakit girer")
+                Text(delayMinutes < 0 ? "Vakitten \(-delayMinutes) dk önce" : "Vakit girer")
                 Spacer()
                 Text("Kilit \(maxLockMinutes) dk sürer")
             }
@@ -150,7 +190,7 @@ struct LockTimingPicker: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(delayMinutes == 0
             ? "Kilit vakit girince başlar, \(maxLockMinutes) dakika sürer"
-            : "Kilit vakitten \(delayMinutes) dakika sonra başlar, \(maxLockMinutes) dakika sürer")
+            : "Kilit vakitten \(abs(delayMinutes)) dakika \(delayMinutes < 0 ? "önce" : "sonra") başlar, \(maxLockMinutes) dakika sürer")
     }
 
     private func wheel(title: String, selection: Binding<Int>, options: [Int], label: @escaping (Int) -> String) -> some View {
@@ -164,5 +204,181 @@ struct LockTimingPicker: View {
             .clipped()
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Başlangıç ve bitişin dakika olarak elle girildiği pencere. İkisi de vakte göredir;
+/// değerler ancak geçerliyken "Kaydet" ile uygulanır.
+struct ManualTimingView: View {
+    @Binding var delayMinutes: Int
+    @Binding var maxLockMinutes: Int
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var startsBefore: Bool
+    @State private var startText: String
+    @State private var endText: String
+
+    init(delayMinutes: Binding<Int>, maxLockMinutes: Binding<Int>) {
+        _delayMinutes = delayMinutes
+        _maxLockMinutes = maxLockMinutes
+        let delay = delayMinutes.wrappedValue
+        _startsBefore = State(initialValue: delay < 0)
+        _startText = State(initialValue: delay == 0 ? "" : String(abs(delay)))
+        _endText = State(initialValue: String(delay + maxLockMinutes.wrappedValue))
+    }
+
+    /// Boş başlangıç alanı 0 sayılır: kilit vakitle başlar.
+    private var delay: Int? { (startText.isEmpty ? 0 : Int(startText)).map { startsBefore ? -$0 : $0 } }
+    private var end: Int? { Int(endText) }
+
+    private var problem: String? {
+        guard let delay, let end else { return "Bitiş için dakika girin." }
+        guard LockSettings.delayRange.contains(delay) else {
+            return "Başlangıç vakitten en fazla \(LockSettings.delayRange.upperBound) dk önce ya da sonra olabilir."
+        }
+        guard end <= LockSettings.latestEndMinutes else {
+            return "Bitiş vakitten en fazla \(LockSettings.latestEndMinutes) dk sonra olabilir."
+        }
+        let earliestEnd = delay + LockSettings.minimumDuration(delay: delay)
+        guard end >= earliestEnd else { return "Bu başlangıç için bitiş en az \(earliestEnd) dk olmalı." }
+        return nil
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Başlangıç") {
+                    Picker("Başlangıç", selection: $startsBefore) {
+                        Text("Vakitten önce").tag(true)
+                        Text("Vakitten sonra").tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                    minuteField("Kaç dakika", text: $startText)
+                }
+                Section {
+                    minuteField("Vakitten sonra", text: $endText)
+                } header: {
+                    Text("Bitiş")
+                } footer: {
+                    if let problem {
+                        Text(problem).foregroundStyle(.red)
+                    } else if let delay, let end {
+                        Text("Kilit toplam \(end - delay) dk sürer. Vakit daha erken çıkarsa ya da sonraki kilit başlarsa o anda biter.")
+                    }
+                }
+            }
+            .navigationTitle("Kilit zamanı")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Vazgeç") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Kaydet") {
+                        guard problem == nil, let delay, let end else { return }
+                        maxLockMinutes = end - delay
+                        delayMinutes = delay
+                        dismiss()
+                    }
+                    .disabled(problem != nil)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func minuteField(_ title: String, text: Binding<String>) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            TextField("0", text: text)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+                .frame(width: 80)
+                .accessibilityLabel("\(title), dakika")
+            Text("dk").foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Beş hazır palet ve kişinin kendi paleti. Seçim anında bütün uygulamaya uygulanır.
+struct PalettePicker: View {
+    @Binding var choice: ThemeChoice
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.kilitTheme) private var theme
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.s), count: 3)
+
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: Spacing.m) {
+            ForEach(ThemeChoice.Preset.allCases, id: \.self) { preset in
+                swatch(title: preset.title, palette: preset.palette, selected: choice.preset == preset) {
+                    choice.preset = preset
+                }
+            }
+            swatch(title: "Kendi rengim", palette: choice.custom, selected: choice.preset == nil, symbol: "paintbrush.fill") {
+                choice.preset = nil
+            }
+        }
+        .padding(.vertical, Spacing.s)
+
+        if choice.preset == nil {
+            ColorPicker("Vurgu rengi", selection: color(\.accent), supportsOpacity: false)
+            ColorPicker("Zemin tonu", selection: color(\.tint), supportsOpacity: false)
+            ColorPicker("Güneş rengi", selection: color(\.sun), supportsOpacity: false)
+            Text("Yazılar okunaklı kalsın diye renkler açık ve koyu temaya göre biraz ayarlanır.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func swatch(title: String, palette: ThemePalette, selected: Bool, symbol: String? = nil,
+                        action: @escaping () -> Void) -> some View {
+        let shades = palette.shades(dark: scheme == .dark)
+        return Button(action: action) {
+            VStack(spacing: 6) {
+                ZStack {
+                    Circle().fill(Color(shades.background))
+                    Circle().fill(Color(shades.accent)).padding(9)
+                    if let icon = selected ? "checkmark" : symbol {
+                        Image(systemName: icon)
+                            .font(.footnote.weight(.bold))
+                            .foregroundStyle(Color(shades.card))
+                    }
+                }
+                .frame(width: 52, height: 52)
+                .overlay(Circle().stroke(selected ? theme.accent : theme.track, lineWidth: selected ? 2.5 : 1))
+                .overlay(alignment: .bottomTrailing) {
+                    Circle().fill(Color(shades.sun)).frame(width: 13, height: 13)
+                }
+                Text(title)
+                    .font(.caption.weight(selected ? .semibold : .regular))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(title) paleti")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func color(_ key: WritableKeyPath<ThemePalette, RGB>) -> Binding<Color> {
+        Binding(get: { Color(choice.custom[keyPath: key]) },
+                set: { choice.custom[keyPath: key] = RGB($0) })
+    }
+}
+
+private extension Color {
+    init(_ rgb: RGB) { self.init(red: rgb.red, green: rgb.green, blue: rgb.blue) }
+}
+
+private extension RGB {
+    init(_ color: Color) {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+        self.init(Double(r), Double(g), Double(b))
     }
 }

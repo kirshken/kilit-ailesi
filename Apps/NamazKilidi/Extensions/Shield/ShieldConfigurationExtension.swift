@@ -24,14 +24,19 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private func makeConfiguration() -> ShieldConfiguration {
         let state = AppConfig.makeState()
         let prayerName = state.activeLock?.prayer.displayName ?? "Namaz"
-        let accent = UIColor(red: 0.13, green: 0.52, blue: 0.40, alpha: 1)
+        let isEarly = state.activeLock.map { !state.hasPrayerStarted($0, now: Date()) } ?? false
+        let palette = state.theme.palette
+        let accent = UIColor { traits in
+            let c = palette.shades(dark: traits.userInterfaceStyle == .dark).accent
+            return UIColor(red: c.red, green: c.green, blue: c.blue, alpha: 1)
+        }
         return ShieldConfiguration(
             backgroundBlurStyle: .systemMaterial,
             backgroundColor: .systemBackground,
             icon: UIImage(systemName: "moon.stars.fill"),
-            title: ShieldConfiguration.Label(text: "\(prayerName) vakti", color: .label),
+            title: ShieldConfiguration.Label(text: isEarly ? "\(prayerName) vakti yaklaşıyor" : "\(prayerName) vakti", color: .label),
             subtitle: ShieldConfiguration.Label(text: "Namazdan sonra uygulamalarınız açılacak.", color: .secondaryLabel),
-            primaryButtonLabel: ShieldConfiguration.Label(text: "Kıldım", color: .white),
+            primaryButtonLabel: ShieldConfiguration.Label(text: isEarly ? "Tamam" : "Kıldım", color: .systemBackground),
             primaryButtonBackgroundColor: accent,
             secondaryButtonLabel: ShieldConfiguration.Label(text: "Acil durum", color: accent)
         )

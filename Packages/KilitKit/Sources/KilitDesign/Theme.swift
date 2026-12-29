@@ -2,6 +2,7 @@
 // Açık temada sıcak kum tonları, koyu temada kömür grisi; vurgu rengi uygulamaya özel.
 #if canImport(SwiftUI)
 import SwiftUI
+import KilitCore
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -33,6 +34,18 @@ public struct KilitTheme: Sendable {
         accent: dynamic(light: (0.15, 0.47, 0.40), dark: (0.42, 0.78, 0.68)),
         accentSoft: dynamic(light: (0.15, 0.47, 0.40), dark: (0.42, 0.78, 0.68), alpha: 0.14)
     )
+    /// Kullanıcının seçtiği palet. Zümrüt, uygulamanın özgün renkleridir.
+    public init(_ choice: ThemeChoice) {
+        guard choice.preset != .yesil else { self = .namaz; return }
+        let light = choice.palette.shades(dark: false), dark = choice.palette.shades(dark: true)
+        func color(_ key: KeyPath<ThemePalette.Shades, RGB>, alpha: Double = 1) -> Color {
+            let l = light[keyPath: key], d = dark[keyPath: key]
+            return Self.dynamic(light: (l.red, l.green, l.blue), dark: (d.red, d.green, d.blue), alpha: alpha)
+        }
+        self.init(accent: color(\.accent), accentSoft: color(\.accent, alpha: 0.14), background: color(\.background),
+                  card: color(\.card), sun: color(\.sun), track: color(\.track))
+    }
+
     /// Odak (bağımlılık) uygulaması: sakin mavi.
     public static let odak = KilitTheme(
         accent: dynamic(light: (0.20, 0.42, 0.78), dark: (0.48, 0.66, 0.96)),

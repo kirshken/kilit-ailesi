@@ -6,6 +6,7 @@ import KilitDesign
 /// Kural: her ekranda tek ana düğme. Kilit kurulumu atlanırsa Ayarlar'dan sonra yapılır.
 struct OnboardingView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.kilitTheme) private var theme
     @State private var step = Step.welcome
     @State private var showPicker = false
     @State private var showLocations = false
@@ -75,7 +76,7 @@ struct OnboardingView: View {
             Spacer()
             Image(systemName: "mappin.and.ellipse")
                 .font(.system(size: 56))
-                .foregroundStyle(KilitTheme.namaz.accent)
+                .foregroundStyle(theme.accent)
             Text("Hangi şehirdesiniz?")
                 .font(.title.bold())
             Text("Vakitler şehre göre değişir. Konumunuz yalnızca hesap için kullanılır ve telefonda kalır.")
@@ -85,7 +86,7 @@ struct OnboardingView: View {
             if model.hasChosenLocation {
                 Label(model.location.name, systemImage: "checkmark.circle.fill")
                     .font(.headline)
-                    .foregroundStyle(KilitTheme.namaz.accent)
+                    .foregroundStyle(theme.accent)
             }
             if let message = finder.message {
                 Text(message).font(.footnote).foregroundStyle(.secondary)

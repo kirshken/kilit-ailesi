@@ -14,8 +14,8 @@ struct NamazKilidiApp: App {
                 .environmentObject(model)
                 .environmentObject(quran)
                 .environmentObject(weather)
-                .environment(\.kilitTheme, .namaz)
-                .tint(KilitTheme.namaz.accent)
+                .environment(\.kilitTheme, model.theme)
+                .tint(model.theme.accent)
                 .preferredColorScheme(Appearance(rawValue: appearance)?.colorScheme)
         }
     }

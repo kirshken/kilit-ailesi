@@ -23,11 +23,19 @@ final class MonitorExtension: DeviceActivityMonitor {
         guard activity.rawValue.hasPrefix("kilit.") else { return }
 
         let state = AppConfig.makeState()
-        if state.activeLock?.activityName == activity.rawValue {
+        // Sonraki vaktin kilidi bu bittiği anda başlamış olabilir; onu açma.
+        if !isAnotherLockRunning(besides: activity.rawValue, state: state) {
             state.activeLock = nil
+            ShieldController().clear()
         }
-        ShieldController().clear()
         planAhead(state: state)
+    }
+
+    private func isAnotherLockRunning(besides name: String, state: KilitState) -> Bool {
+        guard let active = state.activeLock, active.activityName != name else { return false }
+        let times = PrayerTimeCache(store: state.store).all()
+        let current = LockPlanner().activeWindow(from: times, settings: state.settings, now: Date())
+        return current?.activityName == active.activityName
     }
 
     /// Uygulama uzun süre açılmasa da kilitler sürsün: vakitleri tazeler ve

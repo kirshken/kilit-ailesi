@@ -5,6 +5,7 @@ import KilitBlocking
 
 /// Kilit ekranındaki düğmeler.
 /// "Kıldım": vakti kılındı olarak işaretler ve kilidi açar.
+/// Vakit henüz girmediyse yalnızca uygulamayı kapatır; kılındı saymaz, kilit sürer.
 /// "Acil durum": günlük hak varsa kilidi açar, yoksa kilit ekranında kalır.
 final class ShieldActionExtension: ShieldActionDelegate {
     override func handle(action: ShieldAction, for application: ApplicationToken,
@@ -27,6 +28,7 @@ final class ShieldActionExtension: ShieldActionDelegate {
         switch action {
         case .primaryButtonPressed:
             if let lock = state.activeLock {
+                guard state.hasPrayerStarted(lock, now: Date()) else { return .close }
                 state.markCompleted(lock.prayer, on: lock.day)
             }
             state.activeLock = nil
