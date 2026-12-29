@@ -1,10 +1,11 @@
 import SwiftUI
+import KilitCore
 import KilitDesign
 
 /// Apple'ın Ekran Süresi penceresinden önce gösterilen sade anlatım.
 /// Amaç: kullanıcı neye izin verdiğini, ne kilitleneceğini ve nasıl açılacağını bilsin.
 struct LockExplainerView: View {
-    let maxLockMinutes: Int
+    let settings: LockSettings
     let primaryTitle: String
     let primaryAction: () -> Void
     var secondaryTitle: String? = nil
@@ -31,7 +32,7 @@ struct LockExplainerView: View {
                                 message: "Sosyal medya, oyun ya da istediğiniz uygulamalar. Telefon ve Mesajlar açık kalır.")
                         InfoRow(systemImage: "clock.fill",
                                 title: "Yalnızca namaz vaktinde",
-                                message: "Kilit vakitle başlar, en fazla \(maxLockMinutes) dakika sürer. Zamanını Ayarlar'dan değiştirebilirsiniz.")
+                                message: "\(settings.rangeText) Ayarlar'dan değiştirebilirsiniz.")
                         InfoRow(systemImage: "checkmark.circle.fill",
                                 title: "\"Kıldım\" deyince açılır",
                                 message: "Acil bir durumda kilit ekranındaki düğmeyle, kısa bir beklemeden sonra da açabilirsiniz.")
@@ -121,7 +122,7 @@ struct LockSetupView: View {
             Group {
                 if !model.isAuthorized {
                     LockExplainerView(
-                        maxLockMinutes: model.settings.maxLockMinutes,
+                        settings: model.settings,
                         primaryTitle: "Devam et",
                         primaryAction: {
                             Task { await model.requestAuthorization() }

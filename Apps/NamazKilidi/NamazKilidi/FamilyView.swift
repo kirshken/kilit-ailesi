@@ -234,23 +234,13 @@ struct PlanSummary: View {
         let prayers = Prayer.allCases.filter { settings.enabledPrayers.contains($0) }.map(\.displayName)
         VStack(alignment: .leading, spacing: 4) {
             Text(prayers.isEmpty ? "Kilitli vakit yok" : prayers.joined(separator: ", "))
-            Text(timing).font(.footnote).foregroundStyle(.secondary)
+            Text(settings.withinLimits.rangeText).font(.footnote).foregroundStyle(.secondary)
             if settings.strictMode { Text("Katı mod açık").font(.footnote).foregroundStyle(.secondary) }
             if let until = settings.pausedUntil, until > Date() {
                 Text("Duraklatıldı: \(until.formatted(date: .abbreviated, time: .shortened)) tarihine kadar")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
-    }
-
-    private var timing: String {
-        let start: String
-        switch settings.delayMinutes {
-        case 0: start = "vakit girince"
-        case ..<0: start = "vakitten \(-settings.delayMinutes) dk önce"
-        default: start = "vakitten \(settings.delayMinutes) dk sonra"
-        }
-        return "Kilit \(start) başlar, en fazla \(settings.maxLockMinutes) dk sürer."
     }
 }
 
@@ -309,6 +299,8 @@ struct ChildPlanEditor: View {
     @State private var confirmRemove = false
 
     init(plan: ChildLockPlan) {
+        var plan = plan
+        plan.settings = plan.settings.withinLimits
         _plan = State(initialValue: plan)
     }
 
@@ -325,9 +317,14 @@ struct ChildPlanEditor: View {
                     ))
                 }
             }
-            Section("Kilit zamanı") {
-                LockTimingPicker(delayMinutes: $plan.settings.delayMinutes, maxLockMinutes: $plan.settings.maxLockMinutes)
-                Toggle("Katı mod (günde 1 acil açma, 30 sn bekleme)", isOn: $plan.settings.strictMode)
+            Section("Kilit aralığı") {
+                // Çocuk başka şehirde olabilir; burada saat gösterilmez.
+                LockRangePicker(settings: $plan.settings, next: nil)
+            }
+            Section {
+                Toggle("Katı mod", isOn: $plan.settings.strictMode)
+            } footer: {
+                Text("Günde 1 acil açma, 30 saniye bekleme.")
             }
             Section {
                 if let until = plan.settings.pausedUntil, until > Date() {

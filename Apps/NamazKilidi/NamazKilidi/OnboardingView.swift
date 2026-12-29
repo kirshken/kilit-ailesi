@@ -30,7 +30,7 @@ struct OnboardingView: View {
                 cityStep
             case .lock:
                 LockExplainerView(
-                    maxLockMinutes: model.settings.maxLockMinutes,
+                    settings: model.settings,
                     primaryTitle: "Kilidi kur",
                     primaryAction: {
                         Task {

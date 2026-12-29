@@ -256,11 +256,21 @@ final class AppModel: ObservableObject {
             scheduler.stopAll()
             return
         }
+        endLockOutsidePlan()
         do {
             try scheduler.schedule(upcomingLocks(limit: LockPlanner.defaultLimit), calendar: calendar)
         } catch {
             errorMessage = "Kilitler planlanamadı: \(error.localizedDescription)"
         }
+    }
+
+    /// Süre kısaltılınca o anda süren kilit artık planda olmayabilir; beklemeden kaldır.
+    private func endLockOutsidePlan() {
+        guard !times.isEmpty, let lock = state.activeLock,
+              state.activeWindow(times: times, now: Date())?.activityName != lock.activityName else { return }
+        ShieldController().clear()
+        state.activeLock = nil
+        activeLock = nil
     }
 
     func upcomingLocks(limit: Int = 1) -> [LockWindow] {

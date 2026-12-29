@@ -43,6 +43,13 @@ public struct LockSettings: Codable, Hashable, Sendable {
     /// Kilit vakitten kaç dakika sonra biter.
     public var minutesAfter: Int { delayMinutes + maxLockMinutes }
 
+    /// "Kilit vakitten 10 dk önce başlar, 30 dk sonra biter."
+    public var rangeText: String {
+        minutesBefore == 0
+            ? "Kilit vakitle başlar, \(minutesAfter) dk sonra biter."
+            : "Kilit vakitten \(minutesBefore) dk önce başlar, vakitten \(minutesAfter) dk sonra biter."
+    }
+
     /// Ekranda seçilebilen aralık değerleri. Kilit toplamda en fazla 1,5 saat sürer.
     public static let beforeChoices = [0, 5, 10, 15, 20, 30]
     public static let afterChoices = [15, 20, 30, 45, 60]
