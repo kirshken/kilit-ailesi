@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(\.kilitTheme) private var theme
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var family: FamilyStore
+    @EnvironmentObject private var quran: QuranStore
     @State private var showPicker = false
     @State private var confirmErase = false
     @State private var isErasing = false
@@ -147,6 +148,7 @@ struct SettingsView: View {
             }
         }
         .navigationTitle(L("Ayarlar"))
+        .task { await quran.refreshCatalog() }
         .scrollContentBackground(.hidden)
         .background(theme.background.ignoresSafeArea())
         .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)

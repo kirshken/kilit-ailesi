@@ -210,7 +210,7 @@ public struct Zikir: Codable, Hashable, Sendable, Identifiable {
 public struct ZikirState: Codable, Hashable, Sendable {
     public var selectedID: String
     public private(set) var counts: [String: Int]
-    /// Toplam tur (hedef tamamlama) sayısı.
+    /// Tamamlanan tesbih (hedefe ulaşma) sayısı.
     public private(set) var rounds: [String: Int]
 
     public init(selectedID: String = Zikir.presets[0].id, counts: [String: Int] = [:], rounds: [String: Int] = [:]) {
@@ -223,7 +223,7 @@ public struct ZikirState: Codable, Hashable, Sendable {
 
     public func count(_ id: String) -> Int { counts[id] ?? 0 }
 
-    /// Bir sayar. Hedef tamamlanırsa `true` döner ve sayaç tura eklenip sıfırlanır.
+    /// Bir sayar. Hedef tamamlanırsa `true` döner ve tamamlanan tesbih bir artıp sayaç sıfırlanır.
     @discardableResult
     public mutating func increment() -> Bool {
         let z = selected
@@ -240,6 +240,17 @@ public struct ZikirState: Codable, Hashable, Sendable {
     public mutating func reset() {
         counts[selectedID] = 0
         rounds[selectedID] = 0
+    }
+
+    /// Elle girilebilen en büyük sayı.
+    public static let maximumEntry = 9_999
+
+    /// Seçili zikrin sayılarını elle ayarlar (ör. yanlışlıkla sıfırlanınca). Sayaç hedefin altında kalır.
+    public mutating func set(count: Int, rounds: Int) {
+        let z = selected
+        let limit = z.target > 0 ? z.target - 1 : Self.maximumEntry
+        counts[z.id] = min(max(0, count), limit)
+        self.rounds[z.id] = z.target > 0 ? min(max(0, rounds), Self.maximumEntry) : 0
     }
 
     public static let storageKey = "kilit.zikir"

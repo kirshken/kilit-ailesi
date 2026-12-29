@@ -21,7 +21,7 @@ struct CalculationSettingsSection: View {
             )) {
                 // Türkiye'de Diyanet ikindiyi bu yöntemle (asr-ı evvel) hesaplar.
                 Text(model.calculation.effectiveMethod(for: loc) == .diyanet
-                     ? L("Standart (Şafii, Mâlikî, Hanbelî) · Diyanet standardı")
+                     ? L("Diyanet standardı")
                      : L("Standart (Şafii, Mâlikî, Hanbelî)")).tag(AsrMethod.standard)
                 Text(L("Hanefi")).tag(AsrMethod.hanafi)
             }

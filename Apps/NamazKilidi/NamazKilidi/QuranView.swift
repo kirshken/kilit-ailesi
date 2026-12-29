@@ -121,7 +121,7 @@ struct SurahView: View {
                     if open.contains(ayah.number) { open.remove(ayah.number) } else { open.insert(ayah.number) }
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityHint(L("Meali göstermek için dokunun"))
+                .accessibilityHint(ayah.meal == nil ? "" : L("Meali göstermek için dokunun"))
                 .listRowBackground(Color.clear)
             }
         }
@@ -133,7 +133,9 @@ struct SurahView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
-                    Toggle(L("Tüm mealleri göster"), isOn: $showAllMeal)
+                    if quran.ayahs(of: surah).contains(where: { $0.meal != nil }) {
+                        Toggle(L("Tüm mealleri göster"), isOn: $showAllMeal)
+                    }
                     Button(L("Yazıyı büyüt")) { fontSize = min(44, fontSize + 2) }
                     Button(L("Yazıyı küçült")) { fontSize = max(18, fontSize - 2) }
                 } label: {

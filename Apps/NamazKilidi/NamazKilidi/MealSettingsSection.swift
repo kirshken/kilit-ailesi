@@ -2,10 +2,15 @@ import KilitCore
 import SwiftUI
 
 /// Ayarlar: meal seçimi. Uygulama yalnızca Arapça metinle gelir; mealler istenince iner.
+/// İndirilebilir meal yoksa bölüm hiç gösterilmez (liste Ayarlar açılınca yenilenir).
 struct MealSettingsSection: View {
     @EnvironmentObject private var quran: QuranStore
 
     var body: some View {
+        if !quran.catalog.isEmpty { section }
+    }
+
+    private var section: some View {
         Section {
             row(title: L("Yalnızca Arapça"), id: nil, installed: true)
             ForEach(quran.catalog) { pack in
@@ -14,14 +19,8 @@ struct MealSettingsSection: View {
         } header: {
             Text(L("Meal"))
         } footer: {
-            VStack(alignment: .leading, spacing: 4) {
-                if quran.catalog.isEmpty {
-                    Text(L("Şu an indirilebilir meal yok. Telifi serbest mealler hazırlandıkça burada görünecek."))
-                }
-                if let error = quran.mealError { Text(error).foregroundStyle(.red) }
-            }
+            if let error = quran.mealError { Text(error).foregroundStyle(.red) }
         }
-        .task { await quran.refreshCatalog() }
     }
 
     private func row(title: String, id: String?, installed: Bool, pack: QuranStore.MealPack? = nil) -> some View {

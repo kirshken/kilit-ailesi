@@ -82,6 +82,20 @@ final class ExtrasTests: XCTestCase {
         XCTAssertEqual(z.rounds[z.selectedID], 1)
     }
 
+    func testZikirManualEntry() {
+        var z = ZikirState()
+        z.set(count: 12, rounds: 40)
+        XCTAssertEqual(z.count(z.selectedID), 12)
+        XCTAssertEqual(z.rounds[z.selectedID], 40)
+        z.set(count: 33, rounds: -1)
+        XCTAssertEqual(z.count(z.selectedID), 32)
+        XCTAssertEqual(z.rounds[z.selectedID], 0)
+        z.selectedID = "serbest"
+        z.set(count: 250, rounds: 3)
+        XCTAssertEqual(z.count("serbest"), 250)
+        XCTAssertEqual(z.rounds["serbest"], 0)
+    }
+
     func testSurahTable() {
         XCTAssertEqual(Surahs.names.count, 114)
         XCTAssertEqual(Surahs.ayahCounts.count, 114)

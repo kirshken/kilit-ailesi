@@ -107,7 +107,7 @@ struct NotificationSettingsSection: View {
                                 }
                             }
                         }
-                        if slot != .gunes {
+                        if slot != .gunes, NotificationScheduler.hasEzanSound {
                             Toggle(L("Vaktinde ezan sesi"), isOn: Binding(
                                 get: { model.notificationSettings[slot].ezan },
                                 set: { model.notificationSettings[slot].ezan = $0 }
@@ -121,15 +121,15 @@ struct NotificationSettingsSection: View {
         } header: {
             Text(L("Vakit bildirimleri"))
         } footer: {
-            Text(NotificationScheduler.hasEzanSound
-                 ? L("Ezan sesi yalnızca vaktinde gelen bildirimde çalar.")
-                 : L("Ezan sesi dosyası henüz eklenmedi; şimdilik bildirimlerde telefonun kendi sesi çalar."))
+            if NotificationScheduler.hasEzanSound {
+                Text(L("Ezan sesi yalnızca vaktinde gelen bildirimde çalar."))
+            }
         }
     }
 
     private func subtitle(_ pref: KilitCoreNotificationPreference) -> String {
         var text = NotificationPreferenceChoices.label(pref.minutesBefore)
-        if pref.ezan && pref.minutesBefore == 0 { text += L(" · Ezan açık") }
+        if pref.ezan && pref.minutesBefore == 0 && NotificationScheduler.hasEzanSound { text += L(" · Ezan açık") }
         return text
     }
 }

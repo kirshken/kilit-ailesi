@@ -1794,65 +1794,6 @@
         }
       }
     },
-    "%@ tur tamamlandı": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الدورات المكتملة: %@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abgeschlossene Runden: %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rounds completed: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rondas completadas: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Séries terminées : %@"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ putaran selesai"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ tur tamamlandı"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مکمل دور: %@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已完成 %@ 轮"
-          }
-        }
-      }
-    },
     "%@ vakitten %@ kılındı": {
       "extractionState": "manual",
       "localizations": {
@@ -4921,7 +4862,7 @@
         }
       }
     },
-    "Ailenin adı (ör. Sağlam ailesi)": {
+    "Ailenin adı (ör. Tekin ailesi)": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -4963,7 +4904,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ailenin adı (ör. Sağlam ailesi)"
+            "value": "Ailenin adı (ör. Tekin ailesi)"
           }
         },
         "ur": {
@@ -9169,6 +9110,65 @@
         }
       }
     },
+    "Diyanet standardı": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معيار ديانت"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diyanet-Standard"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diyanet standard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estándar de Diyanet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard Diyanet"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standar Diyanet"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diyanet standardı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دیانت کا معیار"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diyanet 标准"
+          }
+        }
+      }
+    },
     "Diyanet İşleri Başkanlığı (Türkiye)": {
       "extractionState": "manual",
       "localizations": {
@@ -10463,65 +10463,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "求安拉饶恕"
-          }
-        }
-      }
-    },
-    "Ezan sesi dosyası henüz eklenmedi; şimdilik bildirimlerde telefonun kendi sesi çalar.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم يُضف صوت الأذان بعد، وتستخدم الإشعارات حاليًا صوت الهاتف."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Adhan-Ton ist noch nicht enthalten; vorerst nutzen Mitteilungen den Ton des Telefons."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The adhan sound has not been added yet; for now notifications use the phone's own sound."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El sonido del adhan aún no está incluido; por ahora las notificaciones usan el sonido del teléfono."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le son de l'adhan n'est pas encore ajouté ; pour l'instant, les notifications utilisent le son du téléphone."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suara azan belum ditambahkan; untuk sementara notifikasi memakai suara ponsel."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ezan sesi dosyası henüz eklenmedi; şimdilik bildirimlerde telefonun kendi sesi çalar."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اذان کی آواز ابھی شامل نہیں، فی الحال اطلاعات فون کی اپنی آواز استعمال کرتی ہیں۔"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "宣礼声尚未加入，目前通知使用手机自带的声音。"
           }
         }
       }
@@ -13059,65 +13000,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "尚未加入"
-          }
-        }
-      }
-    },
-    "Henüz tur yok": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا توجد دورات بعد"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Runde"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No rounds yet"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún sin rondas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune série terminée"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Belum ada putaran"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Henüz tur yok"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ابھی کوئی دور نہیں"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "还没有完成一轮"
           }
         }
       }
@@ -21736,6 +21618,65 @@
         }
       }
     },
+    "Sayaç": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العداد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zähler"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compteur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penghitung"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayaç"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شمار"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计数"
+          }
+        }
+      }
+    },
     "Saymak için dokunun": {
       "extractionState": "manual",
       "localizations": {
@@ -21791,6 +21732,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "点按计数"
+          }
+        }
+      }
+    },
+    "Sayıyı düzenle": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعديل العدد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahl bearbeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit count"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar número"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le nombre"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubah hitungan"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayıyı düzenle"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گنتی تبدیل کریں"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修改计数"
           }
         }
       }
@@ -22499,65 +22499,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "标准（沙斐仪、马立克、罕百里）"
-          }
-        }
-      }
-    },
-    "Standart (Şafii, Mâlikî, Hanbelî) · Diyanet standardı": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الجمهور (شافعي، مالكي، حنبلي) · ديانت"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standard (schafiitisch, malikitisch, hanbalitisch) · Diyanet"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standard (Shafi'i, Maliki, Hanbali) · Diyanet default"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estándar (shafií, malikí, hanbalí) · Diyanet"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standard (chaféite, malikite, hanbalite) · Diyanet"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standar (Syafii, Maliki, Hambali) · Diyanet"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standart (Şafii, Mâlikî, Hanbelî) · Diyanet standardı"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "معیاری (شافعی، مالکی، حنبلی) · دیانت"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "标准（沙斐仪、马立克、罕百里）· Diyanet"
           }
         }
       }
@@ -23325,6 +23266,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "好"
+          }
+        }
+      }
+    },
+    "Tamamlanan tesbih": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التسبيحات المكتملة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgeschlossene Tasbih"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasbih sets completed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasbihs completados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasbihs terminés"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasbih selesai"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamamlanan tesbih"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مکمل تسبیحات"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成赞念组数"
+          }
+        }
+      }
+    },
+    "Tamamlanan tesbih: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التسبيحات المكتملة: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgeschlossene Tasbih: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasbih sets completed: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasbihs completados: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasbihs terminés : %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasbih selesai: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamamlanan tesbih: %@"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مکمل تسبیحات: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成赞念：%@ 组"
           }
         }
       }
@@ -30818,65 +30877,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂时跳过"
-          }
-        }
-      }
-    },
-    "Şu an indirilebilir meal yok. Telifi serbest mealler hazırlandıkça burada görünecek.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا توجد ترجمات للتنزيل بعد. ستظهر هنا الترجمات المتاحة للاستخدام الحر عند تجهيزها."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Übersetzungen zum Laden. Frei nutzbare Übersetzungen erscheinen hier, sobald sie fertig sind."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No translations to download yet. Free-to-use translations will appear here as they are prepared."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún no hay traducciones para descargar. Las de uso libre aparecerán aquí a medida que estén listas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune traduction à télécharger pour l'instant. Les traductions libres de droits apparaîtront ici dès qu'elles seront prêtes."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Belum ada terjemahan untuk diunduh. Terjemahan bebas hak cipta akan muncul di sini setelah siap."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şu an indirilebilir meal yok. Telifi serbest mealler hazırlandıkça burada görünecek."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ڈاؤن لوڈ کے لیے ابھی کوئی ترجمہ نہیں۔ آزادانہ استعمال کے ترجمے تیار ہوتے ہی یہاں نظر آئیں گے۔"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目前没有可下载的译文。可自由使用的译文准备好后会显示在这里。"
           }
         }
       }

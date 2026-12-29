@@ -3,12 +3,13 @@ import UIKit
 import KilitCore
 import KilitDesign
 
-/// Zikirmatik: büyük dokunma alanı, hedef halkası, tur sayısı, titreşim.
+/// Zikirmatik: büyük dokunma alanı, hedef halkası, tamamlanan tesbih sayısı, titreşim.
 struct ZikirView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.kilitTheme) private var theme
     @State private var pulse = false
     @State private var confirmReset = false
+    @State private var showEdit = false
 
     var body: some View {
         let z = model.zikir.selected
@@ -67,9 +68,17 @@ struct ZikirView: View {
                 .accessibilityLabel("\(z.name), \(count)")
                 .accessibilityHint(L("Saymak için dokunun"))
 
-                Text(rounds == 0 ? L("Henüz tur yok") : L("\(rounds) tur tamamlandı"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                Button { showEdit = true } label: {
+                    Label(z.target > 0 ? L("Tamamlanan tesbih: \(rounds)") : L("Sayıyı düzenle"), systemImage: "pencil")
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .padding(.horizontal, Spacing.m)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .accessibilityHint(L("Sayıyı kaydırarak değiştirmek için dokunun"))
 
                 Spacer(minLength: 0)
             }
@@ -84,6 +93,9 @@ struct ZikirView: View {
                     Image(systemName: "arrow.counterclockwise")
                 }
                 .accessibilityLabel(L("Sıfırla"))
+            }
+            .sheet(isPresented: $showEdit) {
+                ZikirCountSheet(zikir: z, count: count, rounds: rounds) { model.zikir.set(count: $0, rounds: $1) }
             }
             .confirmationDialog(L("\(z.name) sayacı sıfırlansın mı?"), isPresented: $confirmReset, titleVisibility: .visible) {
                 Button(L("Sıfırla"), role: .destructive) { model.zikir.reset() }
@@ -102,5 +114,55 @@ struct ZikirView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
             withAnimation(.easeOut(duration: 0.12)) { pulse = false }
         }
+    }
+}
+
+/// Tamamlanan tesbih sayısını ve sayacı elle ayarlar; yanlışlıkla sıfırlanan sayı geri girilebilir.
+private struct ZikirCountSheet: View {
+    let zikir: Zikir
+    let onSave: (Int, Int) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var roundDigits: [Int]
+    @State private var countDigits: [Int]
+    @State private var count: Int
+
+    init(zikir: Zikir, count: Int, rounds: Int, onSave: @escaping (Int, Int) -> Void) {
+        self.zikir = zikir
+        self.onSave = onSave
+        _count = State(initialValue: count)
+        _roundDigits = State(initialValue: DigitWheels.digits(rounds, maximum: ZikirState.maximumEntry))
+        _countDigits = State(initialValue: DigitWheels.digits(count, maximum: ZikirState.maximumEntry))
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: Spacing.m) {
+                if zikir.target > 0 {
+                    Text(L("Tamamlanan tesbih")).font(.headline)
+                    DigitWheels(digits: $roundDigits).frame(height: 130)
+                    Text(L("Sayaç")).font(.headline)
+                    Picker(L("Sayaç"), selection: $count) {
+                        ForEach(0..<zikir.target, id: \.self) { Text("\($0)").tag($0) }
+                    }
+                    .pickerStyle(.wheel)
+                    .frame(height: 130)
+                    .clipped()
+                } else {
+                    Text(L("Sayaç")).font(.headline)
+                    DigitWheels(digits: $countDigits).frame(height: 170)
+                }
+                PrimaryButton(L("Kaydet")) {
+                    onSave(zikir.target > 0 ? count : DigitWheels.value(countDigits), DigitWheels.value(roundDigits))
+                    dismiss()
+                }
+            }
+            .padding(Spacing.l)
+            .navigationTitle(zikir.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { dismiss() } }
+            }
+        }
+        .presentationDetents(zikir.target > 0 ? [.height(540), .large] : [.height(380)])
     }
 }

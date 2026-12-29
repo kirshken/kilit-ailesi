@@ -154,18 +154,13 @@ struct KazaCountSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var digits: [Int]
 
-    private static let places = String(KazaLog.maximumEntry).count
-
     init(kind: KazaLog.Kind, value: Int, onSave: @escaping (Int) -> Void) {
         self.kind = kind
         self.onSave = onSave
-        var rest = min(max(0, value), KazaLog.maximumEntry)
-        var result: [Int] = []
-        for _ in 0..<Self.places { result.insert(rest % 10, at: 0); rest /= 10 }
-        _digits = State(initialValue: result)
+        _digits = State(initialValue: DigitWheels.digits(value, maximum: KazaLog.maximumEntry))
     }
 
-    private var value: Int { digits.reduce(0) { $0 * 10 + $1 } }
+    private var value: Int { DigitWheels.value(digits) }
 
     var body: some View {
         NavigationStack {
@@ -173,17 +168,7 @@ struct KazaCountSheet: View {
                 Text(L("\(value) kaza"))
                     .font(.system(size: 34, weight: .light, design: .rounded))
                     .monospacedDigit()
-                HStack(spacing: 0) {
-                    ForEach(digits.indices, id: \.self) { i in
-                        Picker(L("Basamak"), selection: $digits[i]) {
-                            ForEach(0..<10, id: \.self) { Text("\($0)").font(.title2).tag($0) }
-                        }
-                        .pickerStyle(.wheel)
-                        .frame(maxWidth: .infinity)
-                        .clipped()
-                        .accessibilityLabel(L("\(Int(pow(10, Double(digits.count - 1 - i)))) basamağı"))
-                    }
-                }
+                DigitWheels(digits: $digits)
                 .frame(height: 170)
                 HStack {
                     SecondaryButton(L("Sıfırla")) { withAnimation { digits = digits.map { _ in 0 } } }
@@ -201,5 +186,33 @@ struct KazaCountSheet: View {
             }
         }
         .presentationDetents([.medium])
+    }
+}
+
+/// Her basamağı ayrı kaydırılan sayı girişi (kaza ve zikir).
+struct DigitWheels: View {
+    @Binding var digits: [Int]
+
+    static func digits(_ value: Int, maximum: Int) -> [Int] {
+        var rest = min(max(0, value), maximum)
+        var result: [Int] = []
+        for _ in 0..<String(maximum).count { result.insert(rest % 10, at: 0); rest /= 10 }
+        return result
+    }
+
+    static func value(_ digits: [Int]) -> Int { digits.reduce(0) { $0 * 10 + $1 } }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(digits.indices, id: \.self) { i in
+                Picker(L("Basamak"), selection: $digits[i]) {
+                    ForEach(0..<10, id: \.self) { Text("\($0)").font(.title2).tag($0) }
+                }
+                .pickerStyle(.wheel)
+                .frame(maxWidth: .infinity)
+                .clipped()
+                .accessibilityLabel(L("\(Int(pow(10, Double(digits.count - 1 - i)))) basamağı"))
+            }
+        }
     }
 }

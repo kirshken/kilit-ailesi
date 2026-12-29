@@ -115,7 +115,7 @@ private struct FamilyIntroSections: View {
                     message: L("Aile bilgisi Apple'ın iCloud paylaşımıyla yalnız aile üyeleri arasında taşınır. Biz göremeyiz."))
         }
         Section {
-            TextField(L("Ailenin adı (ör. Sağlam ailesi)"), text: $familyName)
+            TextField(L("Ailenin adı (ör. Tekin ailesi)"), text: $familyName)
             TextField(L("Ailedeki adınız (ör. Babam)"), text: $myName)
             Button(L("Aileyi kur")) {
                 Task { await family.createFamily(name: familyName, myName: myName) }
