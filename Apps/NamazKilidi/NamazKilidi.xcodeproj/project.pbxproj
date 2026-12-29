@@ -21,6 +21,7 @@
 		1CBA72970FD5FD30C97647FA /* KilitMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4F940CE7E7AD962A9D002CF0 /* KilitMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1E31A8F93762D6DC25AF557E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C35B1A9CFB9416675FCD8248 /* Assets.xcassets */; };
 		261AE750E4B61A6480855983 /* KilitBlocking in Frameworks */ = {isa = PBXBuildFile; productRef = 5F731AD0DD7D9D63F2BFA4DA /* KilitBlocking */; };
+		3D2E62D04D989305A6A77DB8 /* CalculationSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9F1DAAAD270689C1CD89536 /* CalculationSettingsSection.swift */; };
 		3EB4C8F2890607BDCE9EA4A5 /* TrackingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D5857F0BD597FE55CDCF1F /* TrackingView.swift */; };
 		4130C0576A630CB452ACCF43 /* KilitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3DF1867375B15BA9122253CE /* KilitCore */; };
 		41903AD84BCE7BE5A92E22BE /* ReligiousDaysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA139BC0220D68DB1B2B75C3 /* ReligiousDaysView.swift */; };
@@ -59,6 +60,7 @@
 		CF6E0B3DBA27460F8150DCB6 /* PrayerSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4AF81EE93676EDC478F2D19 /* PrayerSchedule.swift */; };
 		D1A76225C206387059D39DBC /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1936ED71208825D6F906655 /* AppConfig.swift */; };
 		D1E3816BDE4CB894CD626944 /* KilitCore in Frameworks */ = {isa = PBXBuildFile; productRef = D10E7468CC1A45692666D8B9 /* KilitCore */; };
+		D6890BA954E3FF5BAC3509AA /* CalculationSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9F1DAAAD270689C1CD89536 /* CalculationSettingsSection.swift */; };
 		DAF0CB41CEDF579123768712 /* ZikirView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22A32EDBDCAE78EEEB2FDF8 /* ZikirView.swift */; };
 		DB7AAA469A32A6C70FABF3AB /* TrackingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D5857F0BD597FE55CDCF1F /* TrackingView.swift */; };
 		DF0D99D6AD1A391B7BD8E57B /* LocationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91AD011CE448951AC97794FD /* LocationViews.swift */; };
@@ -158,6 +160,7 @@
 		F43A7679CF96D9847B4DDBA8 /* NamazKilidiLite.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NamazKilidiLite.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F6BEAEF93694AEAB2E60C8FD /* QiblaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QiblaView.swift; sourceTree = "<group>"; };
 		F6D5857F0BD597FE55CDCF1F /* TrackingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingView.swift; sourceTree = "<group>"; };
+		F9F1DAAAD270689C1CD89536 /* CalculationSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculationSettingsSection.swift; sourceTree = "<group>"; };
 		FC05EFD14EBF12220E65D4A9 /* ShieldConfigurationExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldConfigurationExtension.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -246,6 +249,7 @@
 				6F0FC10E453F03159A3CE818 /* AgeGateView.swift */,
 				0FF19F0BED10F5872367F7E7 /* AppModel.swift */,
 				C35B1A9CFB9416675FCD8248 /* Assets.xcassets */,
+				F9F1DAAAD270689C1CD89536 /* CalculationSettingsSection.swift */,
 				3D3C1D498712C177D59EFEF5 /* HomeView.swift */,
 				3854B1414A54CCE8C9118A9F /* Info.plist */,
 				8B8F547FCF483CC942FBF076 /* KazaView.swift */,
@@ -581,6 +585,7 @@
 				C8BCECB6BE26BA0B306E4143 /* AgeGateView.swift in Sources */,
 				0B547DF908E612F2FDDE6BC9 /* AppConfig.swift in Sources */,
 				1A1266C65FC9709402DE870B /* AppModel.swift in Sources */,
+				D6890BA954E3FF5BAC3509AA /* CalculationSettingsSection.swift in Sources */,
 				F89911385AA3D2817979A2B1 /* HomeView.swift in Sources */,
 				68A52E4EEC96FBD8FC9F6C57 /* KazaView.swift in Sources */,
 				47322FA27CA29276FEE03E56 /* LocationViews.swift in Sources */,
@@ -626,6 +631,7 @@
 				6ECFEEDBFDB2772C5EA2E062 /* AgeGateView.swift in Sources */,
 				D1A76225C206387059D39DBC /* AppConfig.swift in Sources */,
 				FEFF9E5BB5B487CC3E2765E3 /* AppModel.swift in Sources */,
+				3D2E62D04D989305A6A77DB8 /* CalculationSettingsSection.swift in Sources */,
 				9F98B2B6A5F9A08C587C83CD /* HomeView.swift in Sources */,
 				BBA09492F6E4C04144E123D4 /* KazaView.swift in Sources */,
 				DF0D99D6AD1A391B7BD8E57B /* LocationViews.swift in Sources */,
