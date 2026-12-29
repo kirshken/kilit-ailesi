@@ -5629,6 +5629,165 @@
         }
       }
     },
+    "Aralarında %@° fark var. Metalden uzaklaşıp yeniden deneyin. Sonuç aynıysa bu oka güvenmeyin, Harita bölümünü kullanın.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They differ by %@°. Move away from metal and try again. If the result is the same, do not rely on this arrow; use the Map section."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفرق بينهما %@°. ابتعد عن المعادن وحاول مجددًا. إذا تكررت النتيجة فلا تعتمد على هذا السهم واستخدم قسم الخريطة."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Difieren en %@°. Aléjate del metal e inténtalo de nuevo. Si el resultado es el mismo, no te fíes de esta flecha y usa la sección Mapa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两者相差 %@°。请远离金属后重试。如果结果相同，请不要依赖此箭头，改用“地图”部分。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie weichen um %@° ab. Geh weg von Metall und versuche es erneut. Bleibt das Ergebnis gleich, verlass dich nicht auf diesen Pfeil und nutze den Bereich Karte."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selisihnya %@°. Menjauhlah dari logam dan coba lagi. Jika hasilnya sama, jangan andalkan panah ini; gunakan bagian Peta."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ان میں %@° کا فرق ہے۔ دھات سے دور ہو کر دوبارہ کوشش کریں۔ نتیجہ وہی رہے تو اس تیر پر بھروسا نہ کریں، نقشہ والا حصہ استعمال کریں۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ils diffèrent de %@°. Éloignez-vous du métal et réessayez. Si le résultat est le même, ne vous fiez pas à cette flèche et utilisez la section Carte."
+          }
+        }
+      }
+    },
+    "Aralarında %@° fark var. Pusula şaşmış ya da harita ters eşleşmiş olabilir. Güneş'le kontrol edin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They differ by %@°. The compass may be off, or the map may have been matched the wrong way round. Check with the Sun."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفرق بينهما %@°. ربما انحرفت البوصلة أو طُوبقت الخريطة بشكل معكوس. تحقّق بالشمس."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Difieren en %@°. Puede que la brújula falle o que el mapa se haya alineado al revés. Compruébalo con el Sol."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两者相差 %@°。可能是指南针有偏差，或地图方向对反了。请用太阳核对。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie weichen um %@° ab. Der Kompass kann falsch liegen oder die Karte wurde verkehrt herum ausgerichtet. Prüfe mit der Sonne."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selisihnya %@°. Kompas mungkin meleset atau peta dicocokkan terbalik. Periksa dengan Matahari."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ان میں %@° کا فرق ہے۔ ممکن ہے قطب نما غلط ہو یا نقشہ الٹا ملایا گیا ہو۔ سورج سے جانچیں۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ils diffèrent de %@°. La boussole est peut-être faussée ou la carte alignée à l'envers. Vérifiez avec le Soleil."
+          }
+        }
+      }
+    },
+    "Aralarında %@° fark var. Yer değiştirirseniz yeniden kontrol edin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They differ by %@°. Check again if you move."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفرق بينهما %@°. أعد التحقق إذا غيّرت مكانك."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Difieren en %@°. Vuelve a comprobarlo si cambias de lugar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两者相差 %@°。如果移动位置，请重新核对。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie weichen um %@° ab. Nach einem Ortswechsel erneut prüfen."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selisihnya %@°. Periksa lagi jika Anda berpindah tempat."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ان میں %@° کا فرق ہے۔ جگہ بدلیں تو دوبارہ جانچیں۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ils diffèrent de %@°. Vérifiez à nouveau si vous changez de lieu."
+          }
+        }
+      }
+    },
     "Ay": {
       "extractionState": "manual",
       "localizations": {
@@ -11824,6 +11983,377 @@
         }
       }
     },
+    "Güneş şu an yeterince yüksekte değil. Gündüz, gölgeniz belirginken yeniden deneyin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Sun is not high enough right now. Try again in daytime, when your shadow is clear."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشمس ليست مرتفعة بما يكفي الآن. حاول نهارًا عندما يكون ظلك واضحًا."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Sol no está lo bastante alto. Inténtalo de día, cuando tu sombra se vea bien."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "太阳现在高度不够。请在白天影子清晰时再试。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sonne steht gerade nicht hoch genug. Versuche es tagsüber, wenn dein Schatten deutlich ist."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matahari belum cukup tinggi. Coba lagi siang hari saat bayangan Anda jelas."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سورج ابھی کافی اونچا نہیں۔ دن میں، جب آپ کا سایہ واضح ہو، دوبارہ کوشش کریں۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Soleil n'est pas assez haut. Réessayez en journée, quand votre ombre est nette."
+          }
+        }
+      }
+    },
+    "Güneş şu an çok yüksekte, yönü gölgeden seçilemez. Birkaç saat sonra yeniden deneyin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Sun is too high right now for a shadow to show its direction. Try again in a few hours."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشمس مرتفعة جدًا الآن ولا يدل الظل على اتجاهها. حاول بعد بضع ساعات."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Sol está demasiado alto y la sombra no indica su dirección. Inténtalo dentro de unas horas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "太阳现在太高，无法通过影子判断方向。请几小时后再试。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sonne steht gerade zu hoch, um ihre Richtung am Schatten zu erkennen. Versuche es in einigen Stunden erneut."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matahari terlalu tinggi sehingga arahnya tidak terlihat dari bayangan. Coba lagi beberapa jam lagi."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سورج ابھی بہت اونچا ہے، سائے سے سمت معلوم نہیں ہو سکتی۔ چند گھنٹے بعد دوبارہ کوشش کریں۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Soleil est trop haut pour que l'ombre indique sa direction. Réessayez dans quelques heures."
+          }
+        }
+      }
+    },
+    "Güneş'e doğrudan bakmayın, gölgeden yararlanın.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do not look directly at the Sun; use your shadow."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تنظر إلى الشمس مباشرة، واستعن بالظل."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No mires directamente al Sol; guíate por la sombra."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请勿直视太阳，利用影子判断。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht direkt in die Sonne schauen, am Schatten orientieren."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jangan menatap Matahari langsung; gunakan bayangan."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سورج کو براہِ راست نہ دیکھیں، سائے سے مدد لیں۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne regardez pas le Soleil directement, aidez-vous de l'ombre."
+          }
+        }
+      }
+    },
+    "Güneş'e dönüğüm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I am facing the Sun"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنا مواجه للشمس"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estoy de cara al Sol"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我正对太阳"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich stehe zur Sonne"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saya menghadap Matahari"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میرا رخ سورج کی طرف ہے"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je suis face au Soleil"
+          }
+        }
+      }
+    },
+    "Güneş'le doğrulandı": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmed with the Sun"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التأكيد بالشمس"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmado con el Sol"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已通过太阳确认"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit der Sonne bestätigt"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikonfirmasi dengan Matahari"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سورج سے تصدیق ہو گئی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmé avec le Soleil"
+          }
+        }
+      }
+    },
+    "Güneş'le kontrol": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sun check"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التحقق بالشمس"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobación con el Sol"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "太阳核对"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonnenprüfung"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemeriksaan Matahari"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سورج سے جانچ"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification au Soleil"
+          }
+        }
+      }
+    },
+    "Güneş'le kontrol et": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check with the Sun"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحقّق بالشمس"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar con el Sol"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用太阳核对"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit der Sonne prüfen"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periksa dengan Matahari"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سورج سے جانچیں"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier avec le Soleil"
+          }
+        }
+      }
+    },
     "Güneşin doğmasına %@ dakika": {
       "extractionState": "manual",
       "localizations": {
@@ -12355,120 +12885,55 @@
         }
       }
     },
-    "Haritayla doğrula": {
+    "Haritayla karşılaştır": {
       "extractionState": "manual",
       "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Haritayla doğrula"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verify with the map"
+            "value": "Compare with the map"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تحقق بالخريطة"
+            "value": "قارن بالخريطة"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verificar con el mapa"
+            "value": "Comparar con el mapa"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用地图核对"
+            "value": "与地图比较"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit der Karte prüfen"
+            "value": "Mit der Karte vergleichen"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verifikasi dengan peta"
+            "value": "Bandingkan dengan peta"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "نقشے سے تصدیق کریں"
+            "value": "نقشے سے موازنہ کریں"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifier avec la carte"
-          }
-        }
-      }
-    },
-    "Haritayla doğrulandı": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Haritayla doğrulandı"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verified with the map"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تم التحقق بالخريطة"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verificado con el mapa"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已用地图核对"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit der Karte geprüft"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terverifikasi dengan peta"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نقشے سے تصدیق ہو گئی"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérifié avec la carte"
+            "value": "Comparer avec la carte"
           }
         }
       }
@@ -18668,6 +19133,59 @@
         }
       }
     },
+    "Manyetik alan bozuk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magnetic field is disturbed"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجال المغناطيسي مضطرب"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campo magnético alterado"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁场受到干扰"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magnetfeld ist gestört"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medan magnet terganggu"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقناطیسی میدان متاثر ہے"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Champ magnétique perturbé"
+          }
+        }
+      }
+    },
     "Mazeretli": {
       "extractionState": "manual",
       "localizations": {
@@ -19671,61 +20189,55 @@
         }
       }
     },
-    "Olası sapma ±%@°. Metal eşya, mıknatıslı kılıf ve araç içi pusulayı saptırır.": {
+    "Olası sapma ±%@°. Manyetik alan burada beklenen değerde. Kesin sonuç için Güneş'le kontrol edin.": {
       "extractionState": "manual",
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الخطأ المحتمل ±%@°. المعادن والأغطية المغناطيسية وداخل السيارة تؤثر في البوصلة."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mögliche Abweichung ±%@°. Metall, Magnethüllen und Autos stören den Kompass."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Possible error ±%@°. Metal objects, magnetic cases and being in a car can throw off the compass."
+            "value": "Possible error ±%@°. The magnetic field is as expected here. To be certain, check with the Sun."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطأ المحتمل ±%@°. المجال المغناطيسي هنا كما هو متوقع. للتأكد، تحقّق بالشمس."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Error posible ±%@°. El metal, las fundas magnéticas y el coche alteran la brújula."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erreur possible ±%@°. Le métal, les coques aimantées et la voiture faussent la boussole."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kemungkinan selisih ±%@°. Benda logam, casing magnet, dan mobil dapat mengganggu kompas."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Olası sapma ±%@°. Metal eşya, mıknatıslı kılıf ve araç içi pusulayı saptırır."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ممکنہ فرق ±%@°۔ دھات، مقناطیسی کور اور گاڑی قطب نما کو متاثر کرتے ہیں۔"
+            "value": "Error posible ±%@°. El campo magnético es el esperado aquí. Para estar seguro, compruébalo con el Sol."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "可能误差 ±%@°。金属物品、磁吸保护壳和车内环境会影响指南针。"
+            "value": "可能误差 ±%@°。此处磁场符合预期。如需确定，请用太阳核对。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mögliche Abweichung ±%@°. Das Magnetfeld ist hier wie erwartet. Für Gewissheit mit der Sonne prüfen."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kemungkinan selisih ±%@°. Medan magnet di sini sesuai perkiraan. Untuk memastikan, periksa dengan Matahari."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ممکنہ فرق ±%@°۔ یہاں مقناطیسی میدان توقع کے مطابق ہے۔ یقین کے لیے سورج سے جانچیں۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écart possible ±%@°. Le champ magnétique est normal ici. Pour être sûr, vérifiez avec le Soleil."
           }
         }
       }
@@ -20261,6 +20773,218 @@
         }
       }
     },
+    "Pusula Güneş'le uyuşmuyor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compass does not match the Sun"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البوصلة لا تطابق الشمس"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La brújula no coincide con el Sol"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指南针与太阳不一致"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompass stimmt nicht mit der Sonne überein"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompas tidak cocok dengan Matahari"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قطب نما سورج سے مطابقت نہیں رکھتا"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La boussole ne concorde pas avec le Soleil"
+          }
+        }
+      }
+    },
+    "Pusula burada güvenilir değil": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compass is unreliable here"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البوصلة غير موثوقة هنا"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La brújula no es fiable aquí"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指南针在此处不可靠"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompass ist hier unzuverlässig"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompas tidak andal di sini"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہاں قطب نما قابلِ اعتماد نہیں"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boussole peu fiable ici"
+          }
+        }
+      }
+    },
+    "Pusula haritayla uyuşmuyor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compass does not match the map"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البوصلة لا تطابق الخريطة"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La brújula no coincide con el mapa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指南针与地图不一致"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompass stimmt nicht mit der Karte überein"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompas tidak cocok dengan peta"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قطب نما نقشے سے مطابقت نہیں رکھتا"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La boussole ne concorde pas avec la carte"
+          }
+        }
+      }
+    },
+    "Pusula haritayla uyuşuyor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compass matches the map"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البوصلة تطابق الخريطة"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La brújula coincide con el mapa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指南针与地图一致"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompass stimmt mit der Karte überein"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompas cocok dengan peta"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قطب نما نقشے سے مطابقت رکھتا ہے"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La boussole concorde avec la carte"
+          }
+        }
+      }
+    },
     "Pusula hazır": {
       "extractionState": "manual",
       "localizations": {
@@ -20320,6 +21044,59 @@
         }
       }
     },
+    "Pusula ile Güneş arasında %@° fark var. Yer değiştirirseniz yeniden kontrol edin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The compass and the Sun differ by %@°. Check again if you move."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفرق بين البوصلة والشمس %@°. أعد التحقق إذا غيّرت مكانك."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La brújula y el Sol difieren en %@°. Vuelve a comprobarlo si cambias de lugar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指南针与太阳相差 %@°。如果移动位置，请重新核对。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompass und Sonne weichen um %@° ab. Nach einem Ortswechsel erneut prüfen."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompas dan Matahari berselisih %@°. Periksa lagi jika Anda berpindah tempat."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قطب نما اور سورج میں %@° کا فرق ہے۔ جگہ بدلیں تو دوبارہ جانچیں۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La boussole et le Soleil diffèrent de %@°. Vérifiez à nouveau si vous changez de lieu."
+          }
+        }
+      }
+    },
     "Pusula yaklaşık gösteriyor": {
       "extractionState": "manual",
       "localizations": {
@@ -20375,65 +21152,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Boussole approximative"
-          }
-        }
-      }
-    },
-    "Pusula yanılabilir. Kesin yön için haritayla doğrulayın.": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pusula yanılabilir. Kesin yön için haritayla doğrulayın."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The compass can be wrong. Verify with the map for a reliable direction."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قد تخطئ البوصلة. تحقق بالخريطة للحصول على اتجاه موثوق."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La brújula puede equivocarse. Verifica con el mapa para tener una dirección fiable."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "指南针可能有误。请用地图核对以获得可靠方向。"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Kompass kann falsch liegen. Prüfe die Richtung mit der Karte."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kompas bisa keliru. Verifikasi dengan peta untuk arah yang andal."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قطب نما غلط ہو سکتا ہے۔ قابلِ اعتماد سمت کے لیے نقشے سے تصدیق کریں۔"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La boussole peut se tromper. Vérifiez avec la carte pour une direction fiable."
           }
         }
       }
@@ -24391,6 +25109,59 @@
         }
       }
     },
+    "Telefonu yere paralel tutun ve üst kenarını Güneş'in olduğu yöne çevirin. Kendi gölgeniz tam arkanıza düşmeli.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the phone flat and point its top edge towards the Sun. Your own shadow should fall directly behind you."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أمسك الهاتف أفقيًا ووجّه حافته العليا نحو الشمس. يجب أن يقع ظلك خلفك تمامًا."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén el teléfono en horizontal y dirige el borde superior hacia el Sol. Tu sombra debe caer justo detrás de ti."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将手机放平，使其顶边朝向太阳。你自己的影子应正好落在身后。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte das Telefon flach und richte die Oberkante zur Sonne. Dein Schatten sollte genau hinter dir liegen."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegang ponsel mendatar dan arahkan tepi atasnya ke Matahari. Bayangan Anda harus jatuh tepat di belakang."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فون کو زمین کے متوازی رکھیں اور اوپری کنارہ سورج کی طرف کریں۔ آپ کا سایہ بالکل پیچھے پڑنا چاہیے۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenez le téléphone à plat, bord supérieur vers le Soleil. Votre ombre doit tomber juste derrière vous."
+          }
+        }
+      }
+    },
     "Telefonu yere paralel tutun. Haritadaki sokak ve binalar çevrenizdekilerle aynı yöne bakana kadar dönün ya da haritayı iki parmakla çevirin.": {
       "extractionState": "manual",
       "localizations": {
@@ -27223,6 +27994,59 @@
         }
       }
     },
+    "Yanlış yön göstermemek için ok gizlendi. Kılıfı çıkarın, metal eşyadan, bilgisayardan ve araçtan birkaç metre uzaklaşın, telefonu havada 8 çizerek döndürün. Yönü Harita bölümünden de bulabilirsiniz.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The arrow is hidden so it does not show a wrong direction. Remove the case, move a few metres away from metal, computers and vehicles, and move the phone in a figure 8. You can also find the direction in the Map section."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُخفي السهم كي لا يعرض اتجاهًا خاطئًا. انزع الغطاء وابتعد بضعة أمتار عن المعادن والحواسيب والسيارات، وحرّك الهاتف في الهواء على شكل 8. يمكنك أيضًا معرفة الاتجاه من قسم الخريطة."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La flecha se oculta para no mostrar una dirección equivocada. Quita la funda, aléjate unos metros de metales, ordenadores y vehículos, y mueve el teléfono dibujando un 8. También puedes hallar la dirección en la sección Mapa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为避免显示错误方向，箭头已隐藏。请取下手机壳，远离金属、电脑和车辆几米，并拿着手机在空中画“8”字。你也可以在“地图”部分查看方向。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Pfeil ist ausgeblendet, damit er keine falsche Richtung zeigt. Nimm die Hülle ab, geh einige Meter weg von Metall, Computern und Fahrzeugen und bewege das Telefon in Form einer 8. Die Richtung findest du auch im Bereich Karte."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panah disembunyikan agar tidak menunjukkan arah yang salah. Lepas casing, menjauh beberapa meter dari logam, komputer, dan kendaraan, lalu gerakkan ponsel membentuk angka 8. Arah juga dapat dilihat di bagian Peta."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غلط سمت نہ دکھانے کے لیے تیر چھپا دیا گیا ہے۔ کور اتاریں، دھات، کمپیوٹر اور گاڑی سے چند میٹر دور ہوں، اور فون کو ہوا میں 8 کی شکل میں گھمائیں۔ آپ نقشہ والے حصے سے بھی سمت معلوم کر سکتے ہیں۔"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La flèche est masquée pour ne pas indiquer une mauvaise direction. Retirez la coque, éloignez-vous de quelques mètres des métaux, ordinateurs et véhicules, puis déplacez le téléphone en formant un 8. La section Carte permet aussi de trouver la direction."
+          }
+        }
+      }
+    },
     "Yarın": {
       "extractionState": "manual",
       "localizations": {
@@ -27636,65 +28460,6 @@
         }
       }
     },
-    "Yeniden doğrula": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yeniden doğrula"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verify again"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تحقق مرة أخرى"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verificar de nuevo"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重新核对"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erneut prüfen"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verifikasi ulang"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "دوبارہ تصدیق کریں"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérifier à nouveau"
-          }
-        }
-      }
-    },
     "Yetişkin": {
       "extractionState": "manual",
       "localizations": {
@@ -27872,65 +28637,6 @@
         }
       }
     },
-    "Yön artık pusuladan değil, eşleştirdiğiniz haritadan hesaplanıyor. Bu ekrandan çıkana kadar, en çok 10 dakika geçerli.": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yön artık pusuladan değil, eşleştirdiğiniz haritadan hesaplanıyor. Bu ekrandan çıkana kadar, en çok 10 dakika geçerli."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The direction now comes from the map you matched, not the compass. Valid until you leave this screen, for up to 10 minutes."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُحسب الاتجاه الآن من الخريطة التي طابقتها لا من البوصلة. يسري حتى تغادر هذه الشاشة، ولمدة 10 دقائق كحد أقصى."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La dirección ahora se calcula con el mapa que ajustaste, no con la brújula. Vale hasta que salgas de esta pantalla, 10 minutos como máximo."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "方向现在根据你对齐的地图计算，而不是指南针。离开此页面前有效，最长 10 分钟。"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Richtung kommt jetzt von der ausgerichteten Karte, nicht vom Kompass. Gültig, bis du diese Ansicht verlässt, höchstens 10 Minuten."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arah kini dihitung dari peta yang Anda cocokkan, bukan kompas. Berlaku sampai Anda keluar dari layar ini, paling lama 10 menit."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سمت اب قطب نما سے نہیں بلکہ آپ کے ملائے ہوئے نقشے سے نکالی جا رہی ہے۔ اس اسکرین سے نکلنے تک، زیادہ سے زیادہ 10 منٹ مؤثر۔"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La direction vient maintenant de la carte que vous avez alignée, pas de la boussole. Valable jusqu’à ce que vous quittiez cet écran, 10 minutes au maximum."
-          }
-        }
-      }
-    },
     "Yön bekleniyor": {
       "extractionState": "manual",
       "localizations": {
@@ -27986,6 +28692,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "等待方向"
+          }
+        }
+      }
+    },
+    "Yön doğrulanamadı": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direction not confirmed"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتأكد الاتجاه"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección sin confirmar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向未能确认"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richtung nicht bestätigt"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arah belum terkonfirmasi"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سمت کی تصدیق نہیں ہوئی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direction non confirmée"
           }
         }
       }

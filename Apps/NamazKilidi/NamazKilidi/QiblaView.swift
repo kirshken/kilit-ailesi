@@ -10,7 +10,17 @@ import KilitDesign
 /// Türkiye'de birkaç derece sapar, o yüzden gerçek kuzey bilinmiyorsa yön hiç gösterilmez.
 @MainActor
 final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate {
-    enum Status: Equatable { case waiting, noSensor, denied, needsCalibration, approximate, ready, verified }
+    enum Status: Equatable { case waiting, noSensor, denied, needsCalibration, disturbed, approximate, ready }
+
+    /// Pusuladan bağımsız bir kaynakla karşılaştırma. Pusulanın yerine geçmez; uyuşup uyuşmadığını söyler.
+    struct Check: Equatable {
+        enum Source { case sun, map }
+        let source: Source
+        /// Kaynağın yönü ile pusula arasındaki fark (derece, işaretsiz).
+        let difference: Double
+        let date: Date
+        var agrees: Bool { difference <= CompassHealth.agreement }
+    }
 
     @Published private(set) var status: Status = .waiting
     /// Gerçek kuzeye göre yön (0...360).
@@ -28,12 +38,21 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
     /// Son pusula ölçümü: gerçek kuzeye göre yön ve olası sapma.
     private var measured: (north: Double, error: Double)?
 
-    /// Jiroskop kendi başına yavaşça kayar; haritayla eşleştirme bu süre geçerli.
-    private static let referenceLifetime: TimeInterval = 600
-    /// Jiroskopun rastgele başlangıcına göre telefonun yönü.
+    /// Son kontrolün sonucu; ortam değişebileceği için bir süre sonra düşer.
+    @Published private(set) var check: Check?
+    private static let checkLifetime: TimeInterval = 600
+
+    /// Jiroskopun rastgele başlangıcına göre telefonun yönü ve yukarının telefon eksenlerindeki yeri.
     private var yaw: Double?
-    /// Haritayla eşleştirmeden: gerçek kuzeye göre yön = yaw + offset. Pusula kullanılmaz.
-    private var reference: (offset: Double, date: Date)?
+    private var up: [Double]?
+    private var rotation: [[Double]]?
+    private var solver = MagneticNorthSolver()
+    /// Pusula ile jiroskop arasındaki farkın son 20 saniyesi.
+    private var offsets: [(date: Date, value: Double)] = []
+    private var isDisturbed = false
+    /// Denetimin sonucu değişmeye başladığı an; anlık sıçrama ekranı değiştirmesin.
+    private var changingSince: Date?
+    private var hasJudged = false
 
     private let manager = CLLocationManager()
     private let motion = CMMotionManager()
@@ -43,7 +62,8 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
         manager.distanceFilter = 10
-        manager.headingFilter = 1
+        // Denetim telefon dururken de sürsün diye her ölçüm alınır.
+        manager.headingFilter = kCLHeadingFilterNone
         manager.headingOrientation = .portrait
     }
 
@@ -54,7 +74,8 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
         if let test = environment["KIBLE_YON"].flatMap(Double.init) {
             let place = (environment["KIBLE_KONUM"] ?? "").split(separator: ",").compactMap { Double($0) }
             if place.count == 2 { coordinate = CLLocationCoordinate2D(latitude: place[0], longitude: place[1]) }
-            yaw = test
+            isDisturbed = environment["KIBLE_BOZUK"] != nil
+            check = environment["KIBLE_FARK"].flatMap(Double.init).map { Check(source: environment["KIBLE_HARITA"] == nil ? .sun : .map, difference: $0, date: Date()) }
             measured = (test, environment["KIBLE_SAPMA"].flatMap(Double.init) ?? 5)
             isTilted = environment["KIBLE_EGIM"].flatMap(Double.init).map { Qibla.isTooTilted($0, wasTilted: false) } ?? false
             update()
@@ -83,39 +104,81 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
     /// Yön yalnızca güncel konum ve geçerli pusula ölçümü birlikte varsa gösterilir;
     /// kayıtlı şehre göre hesaplanan açı canlı pusulayla karıştırılmaz.
     private func update() {
-        if let reference, let yaw, coordinate != nil {
-            if Date().timeIntervalSince(reference.date) <= Self.referenceLifetime {
-                accuracy = nil
-                if status != .verified { status = .verified }
-                let north = Qibla.normalized(yaw + reference.offset)
-                if heading.map({ abs(Qibla.turn(heading: $0, bearing: north)) >= 0.5 }) ?? true { heading = north }
-                return
-            }
-            self.reference = nil
-        }
+        if let check, Date().timeIntervalSince(check.date) > Self.checkLifetime { self.check = nil }
         #if DEBUG
         let hasCompass = CLLocationManager.headingAvailable() || measured != nil
         #else
         let hasCompass = CLLocationManager.headingAvailable()
         #endif
-        guard hasCompass else { heading = nil; accuracy = nil; status = .noSensor; return }
-        guard coordinate != nil, let measured else { heading = nil; accuracy = nil; status = .waiting; return }
-        accuracy = measured.error >= 0 ? measured.error : nil
-        status = Self.status(error: measured.error)
-        heading = status == .needsCalibration ? nil : measured.north
+        guard hasCompass else { return show(.noSensor) }
+        guard coordinate != nil, let measured else { return show(.waiting) }
+        let error = measured.error >= 0 ? measured.error : nil
+        switch Qibla.quality(error: measured.error) {
+        case .unusable: show(.needsCalibration, error: error)
+        case _ where isDisturbed: show(.disturbed, error: error)
+        case .approximate: show(.approximate, heading: measured.north, error: error)
+        case .precise: show(.ready, heading: measured.north, error: error)
+        }
     }
 
-    /// Haritayla eşleştirme için konum ve jiroskop gerekir.
-    var canVerify: Bool { coordinate != nil && yaw != nil }
+    /// Yalnızca değişeni yayımlar; pusula saniyede onlarca ölçüm verir.
+    private func show(_ new: Status, heading north: Double? = nil, error: Double? = nil) {
+        if status != new { status = new }
+        if accuracy != error { accuracy = error }
+        if let north, let heading, abs(Qibla.turn(heading: heading, bearing: north)) < 0.5 { return }
+        if heading != north { heading = north }
+    }
 
-    /// Eşleştirme ekranının başlangıç yönü; güvenilmez de olsa pusulanın son değeri.
-    var roughHeading: Double { heading ?? measured?.north ?? 0 }
+    /// iOS'un bildirdiği sapma tek başına yetmiyor: alan buraya uyuyor mu, kuzey yerinde duruyor mu?
+    private func judge(field: [Double], north: Double) {
+        guard let coordinate, let up, let yaw, !isTilted else { return }
+        let now = Date()
+        if offsets.last.map({ now.timeIntervalSince($0.date) >= 0.5 }) ?? true {
+            offsets.append((now, Qibla.normalized(north - yaw)))
+            offsets.removeAll { now.timeIntervalSince($0.date) > 20 }
+            let expected = MagneticModel.field(latitude: coordinate.latitude, longitude: coordinate.longitude, date: now)
+            let solution = solver.solve().flatMap { CompassHealth.isUsable($0) ? $0 : nil }
+            let solved = solution.map { (Qibla.normalized(yaw - $0.northYaw + expected.declination), $0.horizontal) }
+            var problem = CompassHealth.problem(heading: north, field: field, up: up, expected: expected,
+                                                solved: solved, wasBad: isDisturbed)
+            if problem == nil, !CompassHealth.isSteady(offsets: offsets.map(\.value)) { problem = .unsteady }
+            #if DEBUG
+            CompassLog.write(north: north, error: measured?.error, yaw: yaw, field: field, up: up, expected: expected,
+                             solution: solution, solved: solved?.0, problem: problem, shown: isDisturbed)
+            #endif
+            #if DEBUG
+            if let raw = motion.magnetometerData?.magneticField {
+                CompassLog.put("VEK " + (field + [raw.x, raw.y, raw.z] + up).map { String(format: "%.2f", $0) }.joined(separator: " "))
+            }
+            #endif
+            if (problem != nil) == isDisturbed {
+                changingSince = nil
+            } else if !hasJudged || now.timeIntervalSince(changingSince ?? now) >= 1.5 {
+                isDisturbed.toggle()
+                changingSince = nil
+                // Bozuk alanda yapılan ya da öncesinden kalan kontrol artık geçerli değil.
+                if isDisturbed { check = nil }
+            } else if changingSince == nil {
+                changingSince = now
+            }
+            hasJudged = true
+        }
+    }
 
-    /// Kullanıcı haritayı çevresiyle eşleştirdi: telefon şu an `trueHeading` yönüne bakıyor.
-    func verify(trueHeading: Double) {
-        guard let yaw else { return }
-        reference = (Qibla.normalized(trueHeading - yaw), Date())
-        update()
+    /// Karşılaştırma için canlı pusula ve yere paralel telefon gerekir.
+    var canCheck: Bool { coordinate != nil && heading != nil && !isTilted }
+
+    /// Telefon şu an başka kaynağa göre `trueHeading` yönüne bakıyor.
+    func compare(_ source: Check.Source, trueHeading: Double) {
+        guard let heading else { return }
+        check = Check(source: source, difference: abs(Qibla.turn(heading: heading, bearing: trueHeading)), date: Date())
+        #if DEBUG
+        CompassLog.put("KONTROL \(source) kaynak=\(Int(trueHeading.rounded())) pusula=\(Int(heading.rounded())) fark=\(Int(check!.difference.rounded()))")
+        #endif
+    }
+
+    var sun: (azimuth: Double, altitude: Double)? {
+        coordinate.map { SunPosition.at(Date(), latitude: $0.latitude, longitude: $0.longitude) }
     }
 
     private func startMotion() {
@@ -124,35 +187,47 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
         // Manyetik alanı hiç kullanmayan başlangıç çerçevesi.
         motion.startDeviceMotionUpdates(using: .xArbitraryZVertical, to: .main) { [weak self] data, _ in
             guard let data else { return }
-            let z = data.gravity.z, m = data.attitude.rotationMatrix
+            let g = data.gravity, z = g.z, m = data.attitude.rotationMatrix
+            let rows = [[m.m11, m.m12, m.m13], [m.m21, m.m22, m.m23], [m.m31, m.m32, m.m33]]
             let yaw = Qibla.yaw(m21: m.m21, m22: m.m22)
             MainActor.assumeIsolated {
                 guard let self else { return }
                 let tilted = Qibla.isTooTilted(Qibla.tilt(gravityZ: z), wasTilted: self.isTilted)
                 if tilted != self.isTilted { self.isTilted = tilted }
                 self.yaw = yaw
-                if self.reference != nil { self.update() }
+                self.up = [-g.x, -g.y, -g.z]
+                self.rotation = rows
             }
         }
-    }
-
-    private static func status(error: Double) -> Status {
-        switch Qibla.quality(error: error) {
-        case .precise: return .ready
-        case .approximate: return .approximate
-        case .unusable: return .needsCalibration
+        // iOS'un pusula ayarından bağımsız ikinci hesap için ham ölçüm.
+        guard motion.isMagnetometerAvailable else { return }
+        motion.magnetometerUpdateInterval = 0.1
+        motion.startMagnetometerUpdates(to: .main) { [weak self] data, _ in
+            guard let b = data?.magneticField else { return }
+            MainActor.assumeIsolated {
+                guard let self, let rotation = self.rotation else { return }
+                self.solver.add(rotation: rotation, field: [b.x, b.y, b.z])
+            }
         }
     }
 
     func stop() {
         motion.stopDeviceMotionUpdates()
+        motion.stopMagnetometerUpdates()
         isTilted = false
         manager.stopUpdatingHeading()
         manager.stopUpdatingLocation()
         // Geri dönünce eski yön bir an bile görünmesin.
         measured = nil
         yaw = nil
-        reference = nil
+        up = nil
+        rotation = nil
+        solver.reset()
+        offsets = []
+        isDisturbed = false
+        changingSince = nil
+        hasJudged = false
+        check = nil
         heading = nil
         if status != .noSensor && status != .denied { status = .waiting }
     }
@@ -175,9 +250,11 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
         let north = newHeading.trueHeading, error = newHeading.headingAccuracy
+        let field = [newHeading.x, newHeading.y, newHeading.z]
         Task { @MainActor in
             // trueHeading eksi ise gerçek kuzey henüz bilinmiyor.
             self.measured = north >= 0 ? (north, error) : nil
+            if north >= 0, error >= 0 { self.judge(field: field, north: north) }
             self.update()
         }
     }
@@ -195,7 +272,7 @@ struct QiblaView: View {
     @StateObject private var compass = CompassModel()
     @State private var mode = Mode.compass
     @State private var isAligned = false
-    @State private var isVerifying = false
+    @State private var comparing: CompassModel.Check.Source?
     /// Kadranın dönüşü; 359° → 0° geçişinde geri sarmasın diye sınırsız birikir.
     @State private var dialRotation = 0.0
 
@@ -229,7 +306,9 @@ struct QiblaView: View {
             .navigationTitle(L("Kıble"))
             .navigationBarTitleDisplayMode(.inline)
         }
-        .sheet(isPresented: $isVerifying) { QiblaVerifyView(compass: compass, bearing: bearing) }
+        .sheet(isPresented: Binding(get: { comparing != nil }, set: { if !$0 { comparing = nil } })) {
+            if comparing == .map { QiblaVerifyView(compass: compass) } else { SunCheckView(compass: compass) }
+        }
         .onAppear { compass.start(); follow(compass.heading) }
         .onDisappear { compass.stop() }
         .onChange(of: scenePhase) { if $0 == .active { compass.start() } else if $0 == .background { compass.stop() } }
@@ -237,17 +316,24 @@ struct QiblaView: View {
         .onChange(of: bearing) { _ in follow(compass.heading) }
         .onChange(of: compass.status) { _ in follow(compass.heading) }
         .onChange(of: compass.isTilted) { _ in follow(compass.heading) }
+        .onChange(of: compass.check) { _ in follow(compass.heading) }
     }
 
     private var errorText: String { String(Int((compass.accuracy ?? 0).rounded(.up))) }
     private var pointsAtQibla: Bool { turn.map { abs($0) <= Self.tolerance } == true }
-    private var isTrusted: Bool { !compass.isTilted && [.verified, .ready, .approximate].contains(compass.status) }
+    private var isTrusted: Bool { !compass.isTilted && compass.check?.agrees != false && [.ready, .approximate].contains(compass.status) }
+
+    /// Güneş uygunsa ve yön daha doğrulanmadıysa kontrol öne çıkar.
+    private var offersSun: Bool {
+        compass.heading != nil && compass.check?.agrees != true
+            && compass.sun.map { SunPosition.isUsable(altitude: $0.altitude) } == true
+    }
 
     private func follow(_ heading: Double?) {
         withAnimation(.easeOut(duration: 0.2)) {
             dialRotation += Qibla.turn(heading: dialRotation, bearing: -(heading ?? 0))
         }
-        let aligned = compass.status == .verified && !compass.isTilted && pointsAtQibla
+        let aligned = compass.check?.agrees == true && isTrusted && pointsAtQibla
         if aligned && !isAligned { UINotificationFeedbackGenerator().notificationOccurred(.success) }
         isAligned = aligned
     }
@@ -258,15 +344,11 @@ struct QiblaView: View {
         ScrollView {
             VStack(spacing: Spacing.l) {
                 instruction
-                if compass.canVerify && compass.status != .verified {
-                    VStack(spacing: Spacing.s) {
-                        Text(L("Pusula yanılabilir. Kesin yön için haritayla doğrulayın."))
-                            .font(.footnote).multilineTextAlignment(.center)
-                        PrimaryButton(L("Haritayla doğrula")) { isVerifying = true }
-                    }
+                if offersSun {
+                    PrimaryButton(L("Güneş'le kontrol et")) { comparing = .sun }
                 }
-                if compass.status == .needsCalibration {
-                    CalibrationGuide(error: compass.accuracy)
+                if compass.status == .needsCalibration || compass.status == .disturbed {
+                    CalibrationGuide(error: compass.status == .disturbed ? nil : compass.accuracy)
                         .frame(maxWidth: 320)
                 } else {
                     CompassDial(rotation: dialRotation, bearing: bearing, isLive: compass.heading != nil,
@@ -291,12 +373,16 @@ struct QiblaView: View {
                 }
             } else if compass.status == .needsCalibration {
                 Label(L("Pusulayı ayarlayın"), systemImage: "exclamationmark.triangle.fill").font(.title2.bold())
+            } else if compass.status == .disturbed {
+                Label(L("Pusula burada güvenilir değil"), systemImage: "exclamationmark.triangle.fill").font(.title2.bold())
             } else if compass.status == .denied {
                 Label(L("Konum izni kapalı"), systemImage: "location.slash.fill").font(.title2.bold())
             } else if let turn {
                 if compass.isTilted {
                     Label(L("Telefonu yatırın"), systemImage: "iphone.gen3.landscape")
                         .font(.title2.bold())
+                } else if compass.check?.agrees == false {
+                    Label(L("Yön doğrulanamadı"), systemImage: "exclamationmark.triangle.fill").font(.title2.bold())
                 } else if isAligned {
                     Label(L("Kıbleye dönüksünüz"), systemImage: "checkmark.circle.fill")
                         .font(.title2.bold()).foregroundStyle(theme.accent)
@@ -308,8 +394,10 @@ struct QiblaView: View {
                           systemImage: turn > 0 ? "arrow.turn.up.right" : "arrow.turn.up.left")
                         .font(.title2.bold()).monospacedDigit()
                 }
-                Text(L("Telefonu yere paralel tutun. Ok tam yukarıyı gösterince karşınız kıbledir."))
-                    .font(.footnote).foregroundStyle(.secondary)
+                if compass.check?.agrees != false {
+                    Text(L("Telefonu yere paralel tutun. Ok tam yukarıyı gösterince karşınız kıbledir."))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             } else {
                 Text(L("Kıble, kuzeyden \(Int(bearing.rounded()))°")).font(.title2.bold())
                 Text(L("Telefonunuzun yönü bilinmediği için kadranın üstü kuzey kabul edildi."))
@@ -321,18 +409,38 @@ struct QiblaView: View {
         .accessibilityElement(children: .combine)
     }
 
+    @ViewBuilder private func checkResult(_ check: CompassModel.Check) -> some View {
+        let degrees = Int(check.difference.rounded())
+        switch (check.source, check.agrees) {
+        case (.sun, true):
+            InfoRow(systemImage: "sun.max.fill", title: L("Güneş'le doğrulandı"),
+                    message: L("Pusula ile Güneş arasında \(degrees)° fark var. Yer değiştirirseniz yeniden kontrol edin."))
+        case (.map, true):
+            InfoRow(systemImage: "map.fill", title: L("Pusula haritayla uyuşuyor"),
+                    message: L("Aralarında \(degrees)° fark var. Yer değiştirirseniz yeniden kontrol edin."))
+        case (.sun, false):
+            InfoRow(systemImage: "exclamationmark.triangle.fill", title: L("Pusula Güneş'le uyuşmuyor"),
+                    message: L("Aralarında \(degrees)° fark var. Metalden uzaklaşıp yeniden deneyin. Sonuç aynıysa bu oka güvenmeyin, Harita bölümünü kullanın."))
+        case (.map, false):
+            InfoRow(systemImage: "exclamationmark.triangle.fill", title: L("Pusula haritayla uyuşmuyor"),
+                    message: L("Aralarında \(degrees)° fark var. Pusula şaşmış ya da harita ters eşleşmiş olabilir. Güneş'le kontrol edin."))
+        }
+    }
+
     private var details: some View {
         Card {
             switch compass.status {
-            case .verified:
-                InfoRow(systemImage: "checkmark.seal.fill", title: L("Haritayla doğrulandı"),
-                        message: L("Yön artık pusuladan değil, eşleştirdiğiniz haritadan hesaplanıyor. Bu ekrandan çıkana kadar, en çok 10 dakika geçerli."))
-            case .ready:
-                InfoRow(systemImage: "safari", title: L("Pusula hazır"),
-                        message: L("Olası sapma ±\(errorText)°. Metal eşya, mıknatıslı kılıf ve araç içi pusulayı saptırır."))
-            case .approximate:
-                InfoRow(systemImage: "scope", title: L("Pusula yaklaşık gösteriyor"),
-                        message: L("Olası sapma ±\(errorText)°. Daha kesin sonuç için telefonu havada birkaç kez 8 çizerek döndürün."))
+            case .ready, .approximate:
+                if let check = compass.check { checkResult(check) } else if compass.status == .ready {
+                    InfoRow(systemImage: "safari", title: L("Pusula hazır"),
+                            message: L("Olası sapma ±\(errorText)°. Manyetik alan burada beklenen değerde. Kesin sonuç için Güneş'le kontrol edin."))
+                } else {
+                    InfoRow(systemImage: "scope", title: L("Pusula yaklaşık gösteriyor"),
+                            message: L("Olası sapma ±\(errorText)°. Daha kesin sonuç için telefonu havada birkaç kez 8 çizerek döndürün."))
+                }
+            case .disturbed:
+                InfoRow(systemImage: "exclamationmark.triangle.fill", title: L("Manyetik alan bozuk"),
+                        message: L("Yanlış yön göstermemek için ok gizlendi. Kılıfı çıkarın, metal eşyadan, bilgisayardan ve araçtan birkaç metre uzaklaşın, telefonu havada 8 çizerek döndürün. Yönü Harita bölümünden de bulabilirsiniz."))
             case .needsCalibration:
                 InfoRow(systemImage: "exclamationmark.triangle.fill", title: L("Pusulayı ayarlayın"),
                         message: L("Ölçüm şu an güvenilir değil. Mıknatıslı kılıfı çıkarın, metalden uzaklaşın ve telefonu havada birkaç kez 8 çizerek döndürün."))
@@ -349,8 +457,11 @@ struct QiblaView: View {
                 InfoRow(systemImage: "iphone.slash", title: L("Bu cihazda pusula yok"),
                         message: L("Kadranın üstünü kuzeye çevirirseniz ok kıbleyi gösterir."))
             }
-            if compass.canVerify && compass.status == .verified {
-                SecondaryButton(L("Yeniden doğrula")) { isVerifying = true }
+            if compass.heading != nil {
+                if !offersSun {
+                    SecondaryButton(L("Güneş'le kontrol et")) { comparing = .sun }
+                }
+                SecondaryButton(L("Haritayla karşılaştır")) { comparing = .map }
             }
             Divider()
             HStack {
@@ -451,11 +562,75 @@ struct CompassDial: View {
     }
 }
 
-/// Pusulasız doğrulama: kullanıcı uydu haritasını çevresindeki sokak ve binalarla eşleştirir.
-/// O andaki harita yönü telefonun gerçek yönüdür; sonrasını jiroskop takip eder.
+/// Güneş'in yönü saat ve konumdan bilinir, mıknatıstan etkilenmez. Telefon ona çevrilince pusula sınanır.
+struct SunCheckView: View {
+    @ObservedObject var compass: CompassModel
+    @Environment(\.kilitTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            TimelineView(.periodic(from: .now, by: 30)) { _ in
+                let sun = compass.sun
+                let isUsable = sun.map { SunPosition.isUsable(altitude: $0.altitude) } == true
+                ScrollView {
+                    VStack(spacing: Spacing.l) {
+                        if isUsable {
+                            SunGuide().frame(height: 250)
+                            Text(L("Telefonu yere paralel tutun ve üst kenarını Güneş'in olduğu yöne çevirin. Kendi gölgeniz tam arkanıza düşmeli."))
+                                .multilineTextAlignment(.center)
+                            Label(L("Güneş'e doğrudan bakmayın, gölgeden yararlanın."), systemImage: "eye.slash.fill")
+                                .font(.footnote).foregroundStyle(.secondary)
+                            if compass.isTilted {
+                                Label(L("Telefonu yatırın"), systemImage: "iphone.gen3.landscape").font(.headline)
+                            }
+                            PrimaryButton(L("Güneş'e dönüğüm")) {
+                                if let now = compass.sun { compass.compare(.sun, trueHeading: now.azimuth) }
+                                dismiss()
+                            }
+                            .disabled(!compass.canCheck)
+                        } else {
+                            Image(systemName: "sun.horizon.fill").font(.system(size: 64)).foregroundStyle(.secondary)
+                                .padding(.top, Spacing.l)
+                            Text((sun?.altitude ?? 0) > 60
+                                 ? L("Güneş şu an çok yüksekte, yönü gölgeden seçilemez. Birkaç saat sonra yeniden deneyin.")
+                                 : L("Güneş şu an yeterince yüksekte değil. Gündüz, gölgeniz belirginken yeniden deneyin."))
+                                .multilineTextAlignment(.center)
+                        }
+                    }
+                    .padding(Spacing.m)
+                }
+            }
+            .background(theme.background.ignoresSafeArea())
+            .navigationTitle(L("Güneş'le kontrol"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { dismiss() } } }
+        }
+    }
+}
+
+/// Üstte Güneş, ortada telefon, altta gölge.
+struct SunGuide: View {
+    @Environment(\.kilitTheme) private var theme
+
+    var body: some View {
+        VStack(spacing: Spacing.s) {
+            Image(systemName: "sun.max.fill").font(.system(size: 54)).foregroundStyle(KilitTheme.gold)
+            Image(systemName: "arrow.up").font(.title.bold()).foregroundStyle(theme.accent)
+            Image(systemName: "iphone").font(.system(size: 72)).foregroundStyle(theme.accent)
+            Capsule()
+                .fill(LinearGradient(colors: [.primary.opacity(0.35), .primary.opacity(0)], startPoint: .top, endPoint: .bottom))
+                .frame(width: 26, height: 60)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Kullanıcı uydu haritasını çevresindeki sokak ve binalarla eşleştirir; sonuç pusulayla karşılaştırılır.
+/// Harita pusula yönüyle değil kuzeyle açılır, yoksa pusulanın hatası eşleştirmeye taşınır.
 struct QiblaVerifyView: View {
     @ObservedObject var compass: CompassModel
-    let bearing: Double
     @Environment(\.kilitTheme) private var theme
     @Environment(\.dismiss) private var dismiss
     @State private var mapHeading = 0.0
@@ -466,21 +641,21 @@ struct QiblaVerifyView: View {
                 Text(L("Telefonu yere paralel tutun. Haritadaki sokak ve binalar çevrenizdekilerle aynı yöne bakana kadar dönün ya da haritayı iki parmakla çevirin."))
                     .font(.subheadline).multilineTextAlignment(.center)
                 if let here = compass.coordinate {
-                    VerifyMap(center: here, startHeading: compass.roughHeading, heading: $mapHeading)
+                    VerifyMap(center: here, startHeading: 0, heading: $mapHeading)
                         .clipShape(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
                 }
                 if compass.isTilted {
                     Label(L("Telefonu yatırın"), systemImage: "iphone.gen3.landscape").font(.headline)
                 }
                 PrimaryButton(L("Eşleşti")) {
-                    compass.verify(trueHeading: mapHeading)
+                    compass.compare(.map, trueHeading: mapHeading)
                     dismiss()
                 }
-                .disabled(compass.isTilted || !compass.canVerify)
+                .disabled(!compass.canCheck)
             }
             .padding(Spacing.m)
             .background(theme.background.ignoresSafeArea())
-            .navigationTitle(L("Haritayla doğrula"))
+            .navigationTitle(L("Haritayla karşılaştır"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { dismiss() } } }
         }
@@ -690,3 +865,31 @@ struct QiblaMap: UIViewRepresentable {
         }
     }
 }
+
+#if DEBUG
+/// `KIBLE_GUNLUK=1` ile açılınca pusula denetimini Documents/kible-gunluk.txt dosyasına yazar. Konum yazılmaz.
+@MainActor
+enum CompassLog {
+    private static let file: FileHandle? = {
+        guard ProcessInfo.processInfo.environment["KIBLE_GUNLUK"] != nil else { return nil }
+        let url = URL.documentsDirectory.appendingPathComponent("kible-gunluk.txt")
+        FileManager.default.createFile(atPath: url.path, contents: nil)
+        return try? FileHandle(forWritingTo: url)
+    }()
+
+    static func put(_ line: String) {
+        file?.write(Data((Date().formatted(date: .omitted, time: .standard) + " " + line + "\n").utf8))
+    }
+
+    static func write(north: Double, error: Double?, yaw: Double, field: [Double], up: [Double], expected: MagneticModel.Field,
+                      solution: MagneticNorthSolver.Solution?, solved: Double?, problem: CompassHealth.Problem?, shown: Bool) {
+        guard file != nil else { return }
+        func f(_ x: Double?) -> String { x.map { String(format: "%.1f", $0) } ?? "-" }
+        let m = CompassHealth.measure(field: field, up: up)
+        put(["pusula=\(f(north)) sapma=\(f(error)) jiro=\(f(yaw))",
+             "alandan=\(f(m.map { Qibla.normalized($0.heading + expected.declination) })) alan=\(f(m?.total))/\(f(expected.total)) egim=\(f(m?.inclination))/\(f(expected.inclination))",
+             "ham=\(f(solved)) yatay=\(f(solution?.horizontal))/\(f(expected.horizontal))",
+             "sorun=\(problem.map { "\($0)" } ?? "yok") gizli=\(shown)"].joined(separator: " | "))
+    }
+}
+#endif
