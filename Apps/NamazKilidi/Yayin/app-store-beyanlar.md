@@ -7,7 +7,7 @@
 | Alan | Öneri | Neden |
 |---|---|---|
 | Birincil | **Reference** | Apple bu kategorinin örnekleri arasında "religion"ı açıkça sayıyor. |
-| İkincil | **Lifestyle** | Namaz takibi, oruç takvimi ve odak molası günlük yaşamla ilgili. |
+| İkincil | **Utilities** | Vakit, kıble, zikirmatik ve odak molası araçları. Lifestyle seçilirse Apple uygulamayı Afganistan'da satmıyor. |
 
 ## 2. İçerik hakları (Content Rights)
 
