@@ -44,6 +44,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: XcodeGen
         run: brew install xcodegen && cd Apps/NamazKilidi && xcodegen generate
       - name: Paket (iOS)
@@ -87,5 +89,11 @@ jobs:
             echo "Değişiklik yok"
           else
             git commit -m "Xcode projesini üret (xcodegen)"
-            git push origin HEAD:${GITHUB_REF_NAME}
+            # Aynı dala başka oturumlar da gönderiyor: önce güncelini alıp üstüne koy, birkaç kez dene.
+            for i in 1 2 3 4; do
+              git push origin HEAD:${GITHUB_REF_NAME} && exit 0
+              git pull --rebase -X theirs origin ${GITHUB_REF_NAME} || { git rebase --abort; exit 1; }
+              sleep $((i * 5))
+            done
+            exit 1
           fi
