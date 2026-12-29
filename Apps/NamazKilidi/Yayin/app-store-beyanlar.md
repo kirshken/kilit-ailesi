@@ -1,6 +1,6 @@
-# App Store beyanları: kategori, yaş sınırı, gizlilik (taslak)
+# App Store beyanları: kategori, yaş sınırı, gizlilik 
 
-29 Aralık 2026. **Hiçbiri App Store Connect'e girilmedi, onay bekliyor.** Yanıtlar derleme 4'ün koduna ve Apple'ın tanımlarına göre hazırlandı. ⚠️ işaretliler yoruma açık, kararı siz verin.
+29 Aralık 2026. Fatih Sağlam onayladı. Yanıtlar derleme 4'ün koduna ve Apple'ın tanımlarına göre hazırlandı. ⚠️ işaretliler yoruma açık, kararı siz verin.
 
 ## 1. Kategori
 
@@ -71,7 +71,3 @@ Apple'a göre "toplamak", veriyi geliştiricinin ya da iş ortaklarının isteğ
 
 - **İzleme (Tracking):** Yok.
 - Uygulamadaki gizlilik bildirimi dosyası (PrivacyInfo) de aynı şeyi söylüyor: toplanan veri yok, izleme yok.
-
-## 5. Göndermeden önce düzeltilmesi gereken
-
-- Gizlilik politikası meallerin "Ayarlar'dan" indirildiğini söylüyor; artık Kur'an sekmesinden de indirilebiliyor. Metin 9 dilde güncellenmeli.
