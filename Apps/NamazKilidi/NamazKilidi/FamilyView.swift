@@ -7,44 +7,30 @@ import KilitDesign
 /// Veri Apple'ın iCloud paylaşımıyla taşınır; hesap açılmaz, geliştiricinin sunucusu yoktur.
 struct FamilyView: View {
     @EnvironmentObject private var family: FamilyStore
-    @EnvironmentObject private var model: AppModel
-    @Environment(\.kilitTheme) private var theme
     @State private var confirmLeave = false
 
     var body: some View {
-        Form {
-            if let error = family.errorMessage {
-                Section {
-                    Label(error, systemImage: "exclamationmark.icloud").foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                banner
+                if let error = family.errorMessage {
+                    SkySection { Label(error, systemImage: "exclamationmark.icloud") }
                 }
-            }
-            switch (family.membership, family.role) {
-            case (.none, _):
-                FamilyIntroSections()
-            case (.some(_), .none):
-                JoinFamilySections()
-            case (.some(_), .organizer?):
-                organizerSections
-            case (.some(_), .member?):
-                memberSections
-            case (.some(_), .child?):
-                ChildSections()
-            }
-            if family.membership != nil, !family.needsJoinSetup {
-                Section {
-                    Button(role: .destructive) { confirmLeave = true } label: {
-                        Text(family.role == .organizer ? L("Aileyi kapat") : L("Aileden ayrıl"))
-                    }
-                } footer: {
-                    Text(family.role == .organizer
-                         ? L("Aile kapatılınca davet, çocuk planları ve hatimler iCloud'dan silinir. Çocukların telefonundaki kilit ayarları son hâliyle kalır.")
-                         : L("Ayrılınca adınız aile listesinden çıkar, okumadığınız cüzler boşa düşer."))
+                switch (family.membership, family.role) {
+                case (.none, _): FamilyIntroSections()
+                case (.some(_), .none): JoinFamilySections()
+                case (.some(_), .organizer?): organizerSections
+                case (.some(_), .member?):
+                    HatimLinkSection()
+                    IftarMemberSection()
+                case (.some(_), .child?): ChildSections()
                 }
+                if family.membership != nil, !family.needsJoinSetup { leaveSection }
             }
+            .padding(.bottom, Spacing.l)
         }
-        .navigationTitle("Aile")
-        .scrollContentBackground(.hidden)
-        .background(theme.background.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively)
+        .skyPage(L("Aile modu"), color: Sky.dawn)
         .disabled(family.isBusy)
         .overlay { if family.isBusy { ProgressView() } }
         .refreshable { await family.refresh() }
@@ -57,44 +43,87 @@ struct FamilyView: View {
         }
     }
 
+    private var banner: some View {
+        SkyBanner(color: Sky.dawn) {
+            switch (family.membership, family.role) {
+            case (.none, _):
+                name(L("Birlikte"))
+                Text(L("Ailenizle hatim okuyun, Ramazan'da iftar sofrasında telefonlar kilitlensin."))
+            case (.some(_), .none):
+                name(family.familyName)
+                Text(L("Bu aileye davet edildiniz."))
+            case (.some(_), .organizer?):
+                name(family.familyName)
+            case (.some(_), .member?):
+                name(family.familyName)
+                Text(L("\(family.myName) olarak katıldınız."))
+            case (.some(_), .child?):
+                name(family.familyName)
+                Text(L("\(family.myName) olarak katıldınız. Kilit zamanlarını ebeveyniniz belirler."))
+            }
+        }
+    }
+
+    private func name(_ text: String) -> some View {
+        Text(text)
+            .font(.sky(40, .heavy, relativeTo: .largeTitle))
+            .tracking(-1)
+            .lineLimit(2)
+            .minimumScaleFactor(0.6)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     // MARK: Kurucu
 
     @ViewBuilder private var organizerSections: some View {
-        Section {
-            Text(family.familyName).font(.headline)
-            Button {
-                Task { await family.presentInvite() }
-            } label: {
-                Label(L("Aileye davet et"), systemImage: "person.crop.circle.badge.plus")
-            }
-        } footer: {
-            Text(L("Davet bağlantısını Mesajlar ya da Mail ile gönderin. Katılmak için Vakit Geldi'nin yüklü olması ve iCloud'a giriş yapılmış olması yeterli."))
-        }
-
-        Section(L("Aile üyeleri")) {
+        SkySection(title: L("Aile üyeleri"),
+                   note: L("Davet bağlantısını Mesajlar ya da Mail ile gönderin. Katılmak için Vakit Geldi'nin yüklü olması ve iCloud'a giriş yapılmış olması yeterli.")) {
             ForEach(family.snapshot.members) { member in
-                HStack {
-                    Text(member.name)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(member.name).font(.sky(19, .bold, relativeTo: .title3))
                     Spacer()
                     Text(member.role.displayName).foregroundStyle(.secondary)
                 }
+                .accessibilityElement(children: .combine)
             }
+            IntroButton(L("Aileye davet et"), .gunes) { Task { await family.presentInvite() } }
         }
-
+        HatimLinkSection()
         ChildrenSection()
         IftarFamilySection()
-        HatimLinkSection()
     }
 
-    // MARK: Yetişkin üye
-
-    @ViewBuilder private var memberSections: some View {
-        Section {
-            Text(family.familyName).font(.headline)
-            Text(L("\(family.myName) olarak katıldınız.")).foregroundStyle(.secondary)
+    private var leaveSection: some View {
+        SkySection(note: family.role == .organizer
+                   ? L("Aile kapatılınca davet, çocuk planları ve hatimler iCloud'dan silinir. Çocukların telefonundaki kilit ayarları son hâliyle kalır.")
+                   : L("Ayrılınca adınız aile listesinden çıkar, okumadığınız cüzler boşa düşer.")) {
+            Button(role: .destructive) { confirmLeave = true } label: {
+                Text(family.role == .organizer ? L("Aileyi kapat") : L("Aileden ayrıl"))
+                    .font(.sky(17, .bold))
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
         }
-        IftarMemberSection()
-        HatimLinkSection()
+    }
+}
+
+/// Köşeli, düz yazı alanı.
+struct SkyField: View {
+    let title: String
+    @Binding var text: String
+
+    init(_ title: String, text: Binding<String>) {
+        self.title = title
+        _text = text
+    }
+
+    var body: some View {
+        TextField(title, text: $text)
+            .font(.sky(18, .semibold))
+            .padding(.horizontal, 14)
+            .frame(minHeight: 52)
+            .background(Color.secondary.opacity(0.1))
+            .overlay(alignment: .bottom) { Rectangle().fill(Color.primary).frame(height: 2) }
     }
 }
 
@@ -106,25 +135,18 @@ private struct FamilyIntroSections: View {
     @State private var myName = ""
 
     var body: some View {
-        Section {
-            InfoRow(systemImage: "person.2.fill", title: L("Birlikte"),
-                    message: L("Ailenizle hatim okuyun, Ramazan'da iftar sofrasında telefonlar kilitlensin."))
-            InfoRow(systemImage: "lock.shield", title: L("13-17 yaş çocuklar için"),
-                    message: L("Çocuğunuzun namaz kilidini kendi telefonunuzdan ayarlayın. Apple Aile Paylaşımı'nda çocuk hesabı gerekir."))
-            InfoRow(systemImage: "icloud", title: L("Hesap yok, sunucu yok"),
-                    message: L("Aile bilgisi Apple'ın iCloud paylaşımıyla yalnız aile üyeleri arasında taşınır. Biz göremeyiz."))
-        }
-        Section {
-            TextField(L("Ailenin adı (ör. Tekin ailesi)"), text: $familyName)
-            TextField(L("Ailedeki adınız (ör. Babam)"), text: $myName)
-            Button(L("Aileyi kur")) {
+        IntroPoint(title: L("13-17 yaş çocuklar için"),
+                   text: L("Çocuğunuzun namaz kilidini kendi telefonunuzdan ayarlayın. Apple Aile Paylaşımı'nda çocuk hesabı gerekir."))
+        IntroPoint(title: L("Hesap yok, sunucu yok"),
+                   text: L("Aile bilgisi Apple'ın iCloud paylaşımıyla yalnız aile üyeleri arasında taşınır. Biz göremeyiz."))
+        SkySection(title: L("Aile kur"),
+                   note: L("Davet aldıysanız aileyi kurmayın; davet bağlantısına dokunmanız yeterli.")) {
+            SkyField(L("Ailenin adı (ör. Tekin ailesi)"), text: $familyName)
+            SkyField(L("Ailedeki adınız (ör. Babam)"), text: $myName)
+            IntroButton(L("Aileyi kur"), .gunes) {
                 Task { await family.createFamily(name: familyName, myName: myName) }
             }
             .disabled(familyName.trimmingCharacters(in: .whitespaces).isEmpty || myName.trimmingCharacters(in: .whitespaces).isEmpty)
-        } header: {
-            Text(L("Aile kur"))
-        } footer: {
-            Text(L("Davet aldıysanız aileyi kurmayın; davet bağlantısına dokunmanız yeterli."))
         }
     }
 }
@@ -138,34 +160,33 @@ private struct JoinFamilySections: View {
     @State private var isChild = false
 
     var body: some View {
-        Section {
-            Text(L("\(family.familyName) ailesine davet edildiniz.")).font(.headline)
-            TextField(L("Ailedeki adınız"), text: $name)
-        }
-        Section {
-            Picker(L("Bu telefon kimin?"), selection: $isChild) {
-                Text(L("Yetişkin")).tag(false)
-                Text(L("Çocuk (13-17)")).tag(true)
+        SkySection(title: L("Bu telefon kimin?"),
+                   note: isChild
+                   ? L("Çocuk telefonunda kilit zamanlarını ebeveyn belirler. Kurulumda ebeveynin bu telefonda kendi Apple hesabıyla onay vermesi gerekir.")
+                   : L("Yetişkinler hatme ve isterlerse iftar sofrası kilidine katılır. Kendi kilit ayarlarınız sizde kalır.")) {
+            HStack(spacing: Spacing.s) {
+                SkyButton(L("Yetişkin"), on: !isChild) { isChild = false }
+                SkyButton(L("Çocuk (13-17)"), on: isChild) { isChild = true }
             }
-            .pickerStyle(.segmented)
             if isChild {
                 if family.openChildSlots.isEmpty {
                     Text(L("Ebeveyniniz henüz çocuk eklemedi. Ebeveyninizden Aile ekranında \u{201C}Çocuk ekle\u{201D}ye dokunmasını isteyin, sonra bu ekranı aşağı çekerek yenileyin."))
-                        .font(.footnote).foregroundStyle(.secondary)
                 } else {
-                    Picker(L("Ben"), selection: $childSlot) {
-                        Text(L("Seçin")).tag(ChildLockPlan?.none)
-                        ForEach(family.openChildSlots) { Text($0.name).tag(ChildLockPlan?.some($0)) }
+                    HStack {
+                        Text(L("Ben"))
+                        Spacer()
+                        Picker(L("Ben"), selection: $childSlot) {
+                            Text(L("Seçin")).tag(ChildLockPlan?.none)
+                            ForEach(family.openChildSlots) { Text($0.name).tag(ChildLockPlan?.some($0)) }
+                        }
+                        .tint(.primary)
                     }
                 }
             }
-        } footer: {
-            Text(isChild
-                 ? L("Çocuk telefonunda kilit zamanlarını ebeveyn belirler. Kurulumda ebeveynin bu telefonda kendi Apple hesabıyla onay vermesi gerekir.")
-                 : L("Yetişkinler hatme ve isterlerse iftar sofrası kilidine katılır. Kendi kilit ayarlarınız sizde kalır."))
         }
-        Section {
-            Button(L("Katıl")) {
+        SkySection {
+            SkyField(L("Ailedeki adınız"), text: $name)
+            IntroButton(L("Katıl"), .gunes) {
                 Task { await family.completeJoin(name: name.isEmpty ? (childSlot?.name ?? "") : name,
                                                  childSlot: isChild ? childSlot : nil) }
             }
@@ -186,44 +207,34 @@ private struct ChildSections: View {
 
     var body: some View {
         let approved = family.membership?.childAuthorizationApproved == true && model.isAuthorized
-        Section {
-            Text(family.familyName).font(.headline)
-            Text(L("\(family.myName) olarak katıldınız. Kilit zamanlarını ebeveyniniz belirler."))
-                .foregroundStyle(.secondary)
-        }
-        Section {
+        SkySection(title: L("Kilit kurulumu"),
+                   note: L("Onayı ebeveyniniz bu telefonda kendi Apple hesabıyla verir. Onaydan sonra kilit izni ve uygulama ebeveyn onayı olmadan kaldırılamaz. Hangi uygulamaları seçtiğiniz bu telefondan çıkmaz; ebeveyniniz yalnızca kilidin kurulduğunu görür.")) {
             if approved {
-                Label(L("Ebeveyn onayı verildi"), systemImage: "checkmark.shield.fill")
-            } else {
-                Button {
-                    Task { await family.approveChildLock() }
-                } label: {
-                    Label(L("Ebeveyn onayını iste"), systemImage: "person.badge.shield.checkmark")
-                }
-            }
-            if approved {
+                Label(L("Ebeveyn onayı verildi"), systemImage: "checkmark")
                 if model.hasSelection {
-                    Label(L("Kilitlenecek uygulamalar seçildi"), systemImage: "checkmark.circle.fill")
+                    Label(L("Kilitlenecek uygulamalar seçildi"), systemImage: "checkmark")
                 }
                 if family.canChangeSelection {
-                    Button(model.hasSelection ? L("Kilitlenecek uygulamaları değiştir") : L("Kilitlenecek uygulamaları seç")) {
-                        showPicker = true
+                    if model.hasSelection {
+                        SkyButton(L("Kilitlenecek uygulamaları değiştir")) { showPicker = true }
+                    } else {
+                        IntroButton(L("Kilitlenecek uygulamaları seç"), .gunes) { showPicker = true }
                     }
                 }
+            } else {
+                IntroButton(L("Ebeveyn onayını iste"), .gunes) { Task { await family.approveChildLock() } }
             }
-        } header: {
-            Text(L("Kilit kurulumu"))
-        } footer: {
-            Text(L("Onayı ebeveyniniz bu telefonda kendi Apple hesabıyla verir. Onaydan sonra kilit izni ve uygulama ebeveyn onayı olmadan kaldırılamaz. Hangi uygulamaları seçtiğiniz bu telefondan çıkmaz; ebeveyniniz yalnızca kilidin kurulduğunu görür."))
         }
+        .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
         if let plan = AppConfig.makeState().appliedChildPlan {
-            Section(L("Ebeveyninizin belirlediği kilit")) {
-                PlanSummary(settings: plan.settings)
+            SkySection(title: L("Ebeveyninizin belirlediği kilit")) { PlanSummary(settings: plan.settings) }
+        }
+        HatimLinkSection()
+        if model.iftarTable.isEnabled {
+            SkySection(title: L("Ramazan: iftar sofrası")) {
+                Text(L("Ramazan'da iftardan \(model.iftarTable.minutesBefore) dk önce başlar, \(model.iftarTable.minutesAfter) dk sonra biter."))
             }
         }
-        IftarChildSection()
-        HatimLinkSection()
-            .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
     }
 }
 
@@ -234,11 +245,11 @@ struct PlanSummary: View {
         let prayers = Prayer.allCases.filter { settings.enabledPrayers.contains($0) }.map(\.displayName)
         VStack(alignment: .leading, spacing: 4) {
             Text(prayers.isEmpty ? L("Kilitli vakit yok") : prayers.joined(separator: ", "))
-            Text(settings.withinLimits.rangeText).font(.footnote).foregroundStyle(.secondary)
-            if settings.strictMode { Text(L("Katı mod açık")).font(.footnote).foregroundStyle(.secondary) }
+            Text(settings.withinLimits.rangeText).font(.sky(15, relativeTo: .subheadline)).foregroundStyle(.secondary)
+            if settings.strictMode { Text(L("Katı mod açık")).font(.sky(15, relativeTo: .subheadline)).foregroundStyle(.secondary) }
             if let until = settings.pausedUntil, until > Date() {
                 Text(L("Duraklatıldı: \(until.formatted(date: .abbreviated, time: .shortened)) tarihine kadar"))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.sky(15, relativeTo: .subheadline)).foregroundStyle(.secondary)
             }
         }
     }
@@ -252,26 +263,22 @@ private struct ChildrenSection: View {
     @State private var showAdd = false
 
     var body: some View {
-        Section {
+        VStack(spacing: 0) {
+            SectionLabel(L("Çocuklar (13-17 yaş)"))
+                .padding(.horizontal, 22)
+                .padding(.top, 20)
+                .padding(.bottom, family.snapshot.childPlans.isEmpty ? 0 : 2)
             ForEach(family.snapshot.childPlans) { plan in
                 NavigationLink {
                     ChildPlanEditor(plan: plan)
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(plan.name)
-                        Text(status(for: plan)).font(.footnote).foregroundStyle(.secondary)
-                    }
+                    SkyRow(title: plan.name) { Text(status(for: plan)) }
                 }
+                .buttonStyle(.plain)
             }
-            Button {
-                showAdd = true
-            } label: {
-                Label(L("Çocuk ekle"), systemImage: "plus")
+            SkySection(note: L("Çocuğu ekleyin, sonra daveti onun telefonuna gönderin. Çocuk davete katılırken adını seçer; ilk kurulumda onun telefonunda kendi Apple hesabınızla onay verirsiniz.")) {
+                SkyButton(L("Çocuk ekle")) { showAdd = true }
             }
-        } header: {
-            Text(L("Çocuklar (13-17 yaş)"))
-        } footer: {
-            Text(L("Çocuğu ekleyin, sonra daveti onun telefonuna gönderin. Çocuk davete katılırken adını seçer; ilk kurulumda onun telefonunda kendi Apple hesabınızla onay verirsiniz."))
         }
         .alert(L("Çocuk ekle"), isPresented: $showAdd) {
             TextField(L("Adı"), text: $newChildName)
@@ -294,7 +301,6 @@ private struct ChildrenSection: View {
 struct ChildPlanEditor: View {
     @EnvironmentObject private var family: FamilyStore
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.kilitTheme) private var theme
     @State private var plan: ChildLockPlan
     @State private var confirmRemove = false
 
@@ -305,7 +311,7 @@ struct ChildPlanEditor: View {
     }
 
     var body: some View {
-        Form {
+        SettingsPage(title: plan.name) {
             Section(L("Kilitlenecek vakitler")) {
                 ForEach(Prayer.allCases, id: \.self) { prayer in
                     Toggle(prayer.displayName, isOn: Binding(
@@ -345,7 +351,7 @@ struct ChildPlanEditor: View {
                 Text(L("Uygulamalar çocuğun telefonunda seçilir ve oradan çıkmaz. Seçimi birlikte yaptıktan sonra bunu kapatabilirsiniz."))
             }
             Section {
-                Button(L("Kaydet ve gönder")) {
+                IntroButton(L("Kaydet ve gönder"), .gunes) {
                     Task {
                         await family.saveChildPlan(plan)
                         if family.errorMessage == nil { dismiss() }
@@ -358,9 +364,7 @@ struct ChildPlanEditor: View {
                 Button(L("Çocuğu aileden çıkar"), role: .destructive) { confirmRemove = true }
             }
         }
-        .navigationTitle(plan.name)
-        .scrollContentBackground(.hidden)
-        .background(theme.background.ignoresSafeArea())
+        .tint(Sky.dawn)
         .disabled(family.isBusy)
         .confirmationDialog(L("\(plan.name) aileden çıkarılsın mı?"), isPresented: $confirmRemove, titleVisibility: .visible) {
             Button(L("Çıkar"), role: .destructive) {
@@ -382,29 +386,37 @@ private struct IftarFamilySection: View {
 
     var body: some View {
         let current = family.snapshot.info?.iftarTable ?? IftarTableSettings()
-        Section {
+        SkySection(title: L("Ramazan: iftar sofrası"),
+                   note: L("Ramazan'da iftar vakti seçtiğiniz uygulamalar kilitlenir, aile sofrada birlikte olur. Sizin telefonunuzda ve çocuklarınkinde açılır; yetişkin üyeler kendi telefonlarında katılmayı seçer.")) {
             Toggle(L("İftar sofrası kilidi"), isOn: Binding(
                 get: { current.isEnabled },
-                set: { on in Task { await family.saveFamilyIftar(IftarTableSettings(isEnabled: on, minutesBefore: current.minutesBefore, minutesAfter: current.minutesAfter)) } }
+                set: { save(IftarTableSettings(isEnabled: $0, minutesBefore: current.minutesBefore, minutesAfter: current.minutesAfter)) }
             ))
+            .tint(Sky.dawn)
             if current.isEnabled {
-                Picker(L("İftardan önce"), selection: Binding(
-                    get: { current.minutesBefore },
-                    set: { v in Task { await family.saveFamilyIftar(IftarTableSettings(isEnabled: true, minutesBefore: v, minutesAfter: current.minutesAfter)) } }
-                )) {
-                    ForEach(IftarTableSettings.beforeOptions, id: \.self) { Text($0 == 0 ? L("İftarda") : L("\($0) dk önce")).tag($0) }
+                choice(L("İftardan önce"), value: current.minutesBefore, options: IftarTableSettings.beforeOptions,
+                       text: { $0 == 0 ? L("İftarda") : L("\($0) dk önce") }) {
+                    save(IftarTableSettings(isEnabled: true, minutesBefore: $0, minutesAfter: current.minutesAfter))
                 }
-                Picker(L("İftardan sonra"), selection: Binding(
-                    get: { current.minutesAfter },
-                    set: { v in Task { await family.saveFamilyIftar(IftarTableSettings(isEnabled: true, minutesBefore: current.minutesBefore, minutesAfter: v)) } }
-                )) {
-                    ForEach(IftarTableSettings.afterOptions, id: \.self) { Text(L("\($0) dk")).tag($0) }
+                choice(L("İftardan sonra"), value: current.minutesAfter, options: IftarTableSettings.afterOptions,
+                       text: { L("\($0) dk") }) {
+                    save(IftarTableSettings(isEnabled: true, minutesBefore: current.minutesBefore, minutesAfter: $0))
                 }
             }
-        } header: {
-            Text(L("Ramazan: iftar sofrası"))
-        } footer: {
-            Text(L("Ramazan'da iftar vakti seçtiğiniz uygulamalar kilitlenir, aile sofrada birlikte olur. Sizin telefonunuzda ve çocuklarınkinde açılır; yetişkin üyeler kendi telefonlarında katılmayı seçer."))
+        }
+    }
+
+    private func save(_ settings: IftarTableSettings) { Task { await family.saveFamilyIftar(settings) } }
+
+    private func choice(_ title: String, value: Int, options: [Int], text: @escaping (Int) -> String,
+                        set: @escaping (Int) -> Void) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Picker(title, selection: Binding(get: { value }, set: set)) {
+                ForEach(options, id: \.self) { Text(text($0)).tag($0) }
+            }
+            .tint(.primary)
         }
     }
 }
@@ -415,35 +427,19 @@ private struct IftarMemberSection: View {
 
     var body: some View {
         let familyIftar = family.snapshot.info?.iftarTable ?? IftarTableSettings()
-        Section {
+        SkySection(title: L("Ramazan: iftar sofrası"),
+                   note: model.isLockReady ? nil
+                   : L("Katılmak için önce Ayarlar'dan kendi kilidinizi kurun; kilitlenecek uygulamaları siz seçersiniz.")) {
             if familyIftar.isEnabled {
                 Toggle(L("Ben de katılıyorum"), isOn: Binding(
                     get: { model.iftarTable.isEnabled },
                     set: { family.setIftarOptIn($0) }
                 ))
+                .tint(Sky.dawn)
                 Text(L("İftardan \(familyIftar.minutesBefore) dk önce başlar, \(familyIftar.minutesAfter) dk sonra biter."))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .foregroundStyle(.secondary)
             } else {
                 Text(L("Aile iftar sofrası kilidini açmadı.")).foregroundStyle(.secondary)
-            }
-        } header: {
-            Text(L("Ramazan: iftar sofrası"))
-        } footer: {
-            if !model.isLockReady {
-                Text(L("Katılmak için önce Ayarlar'dan kendi kilidinizi kurun; kilitlenecek uygulamaları siz seçersiniz."))
-            }
-        }
-    }
-}
-
-private struct IftarChildSection: View {
-    @EnvironmentObject private var model: AppModel
-
-    var body: some View {
-        if model.iftarTable.isEnabled {
-            Section(L("Ramazan: iftar sofrası")) {
-                Text(L("Ramazan'da iftardan \(model.iftarTable.minutesBefore) dk önce başlar, \(model.iftarTable.minutesAfter) dk sonra biter."))
-                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -453,18 +449,19 @@ private struct HatimLinkSection: View {
     @EnvironmentObject private var family: FamilyStore
 
     var body: some View {
-        Section {
-            NavigationLink {
-                HatimListView()
-            } label: {
-                HStack {
-                    Label(L("Aile hatmi"), systemImage: "book.closed")
-                    Spacer()
-                    if let active = family.snapshot.hatims.first(where: { !$0.isComplete }) {
-                        Text("\(active.doneCount)/\(Hatim.cuzCount)").foregroundStyle(.secondary).monospacedDigit()
-                    }
+        let active = family.snapshot.hatims.first { !$0.isComplete }
+        NavigationLink {
+            HatimListView()
+        } label: {
+            SkyRow(title: L("Aile hatmi")) {
+                if let active {
+                    Text(active.title)
+                    HatimStrip(hatim: active).padding(.top, 4)
+                } else {
+                    Text(L("Henüz hatim yok. Yeni bir hatim başlatın; cüzleri ailenize dağıtın."))
                 }
             }
         }
+        .buttonStyle(.plain)
     }
 }

@@ -24,28 +24,19 @@ struct RamadanView: View {
             }
             .padding(.bottom, Spacing.l)
         }
-        .background(Sky.paper.ignoresSafeArea())
-        .navigationTitle(L("Ramazan \(days.first.flatMap { HijriDate($0)?.year }.map(String.init) ?? "")"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(barColor(days: days, times: times), for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(countdown(days: days, times: times, now: Date()) == .eid ? .light : .dark, for: .navigationBar)
-        .statusBarText(countdown(days: days, times: times, now: Date()) == .eid ? .dark : .light)
+        .skyPage(L("Ramazan \(days.first.flatMap { HijriDate($0)?.year }.map(String.init) ?? "")"),
+                 color: countdown(days: days, times: times, now: Date()).color)
     }
 
     private func countdown(days: [DayKey], times: [DailyPrayerTimes], now: Date) -> RamadanCountdown {
         RamadanCountdown.at(now, today: model.today, ramadanDays: days, times: times, calendar: model.calendar)
     }
 
-    private func barColor(days: [DayKey], times: [DailyPrayerTimes]) -> Color {
-        countdown(days: days, times: times, now: Date()).color
-    }
-
     // MARK: Sayaç
 
     private func banner(days: [DayKey], times: [DailyPrayerTimes], now: Date) -> some View {
         let state = countdown(days: days, times: times, now: now)
-        return VStack(alignment: .leading, spacing: 2) {
+        return SkyBanner(color: state.color) {
             switch state {
             case .before(let left, let first):
                 big(Text(L("\(left) gün")))
@@ -63,15 +54,6 @@ struct RamadanView: View {
                 Text(L("Bayramınız mübarek")).font(.sky(38, .heavy, relativeTo: .largeTitle))
                 Text(L("Ramazan bitti")).font(.sky(20, .semibold, relativeTo: .title3))
             }
-        }
-        .padding(.horizontal, 22)
-        .padding(.top, 8)
-        .padding(.bottom, 20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundStyle(state.onColor)
-        .background(alignment: .bottom) {
-            // Aşağı çekince üstte zemin rengi görünmesin.
-            state.color.padding(.top, -800)
         }
     }
 
@@ -114,14 +96,13 @@ struct RamadanView: View {
     private var todayRow: some View {
         let state = model.ramadan.fasts[model.today]
         let teravih = model.ramadan.teravih.contains(model.today)
-        return section {
-            SectionLabel(L("Bugünkü oruç"))
+        return SkySection(title: L("Bugünkü oruç")) {
             HStack(spacing: Spacing.s) {
-                choice(L("Tuttum"), on: state == .kept) { set(.kept, state) }
-                choice(L("Tutamadım"), on: state == .missed) { set(.missed, state) }
-                choice(L("Mazeretliyim"), on: state == .excused) { set(.excused, state) }
+                SkyButton(L("Tuttum"), on: state == .kept) { set(.kept, state) }
+                SkyButton(L("Tutamadım"), on: state == .missed) { set(.missed, state) }
+                SkyButton(L("Mazeretliyim"), on: state == .excused) { set(.excused, state) }
             }
-            choice(teravih ? L("Teravih kılındı") : L("Teravih kıldım"), on: teravih) { model.ramadan.toggleTeravih(model.today) }
+            SkyButton(teravih ? L("Teravih kılındı") : L("Teravih kıldım"), on: teravih) { model.ramadan.toggleTeravih(model.today) }
         }
     }
 
@@ -129,37 +110,11 @@ struct RamadanView: View {
         model.ramadan.setFast(new == old ? nil : new, on: model.today)
     }
 
-    private func choice(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.sky(16, .bold, relativeTo: .callout))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, 6)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .foregroundStyle(on ? Sky.ink : Color.primary)
-                .background(on ? Sky.amber : Color.secondary.opacity(0.14))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    /// Kartsız bölüm: içerik zeminde, altında ince çizgi.
-    private func section<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 12) { content() }
-            .font(.sky(17))
-            .padding(.horizontal, 22)
-            .padding(.vertical, 20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .bottom) { Rectangle().fill(Sky.line).frame(height: 1) }
-    }
-
     // MARK: Hatırlatmalar
 
     private var reminders: some View {
-        section {
-            SectionLabel(L("Hatırlatmalar"))
+        SkySection(title: L("Hatırlatmalar"),
+                   note: L("Uyandırma, sesli bir bildirimdir. Telefonunuz sessizdeyse ses çıkmayabilir.")) {
             Toggle(L("Sahur için uyandır"), isOn: Binding(
                 get: { model.ramadanNotifications.sahurMinutesBefore != nil },
                 set: { model.ramadanNotifications.sahurMinutesBefore = $0 ? 45 : nil }
@@ -178,8 +133,6 @@ struct RamadanView: View {
                 }
             }
             Toggle(L("Kadir Gecesi hatırlatması"), isOn: $model.ramadanNotifications.kadirReminder)
-            Text(L("Uyandırma, sesli bir bildirimdir. Telefonunuz sessizdeyse ses çıkmayabilir."))
-                .font(.sky(14, relativeTo: .footnote)).foregroundStyle(.secondary)
         }
         .tint(Sky.day)
     }
@@ -202,13 +155,13 @@ struct RamadanView: View {
 
     private func kaza(days: [DayKey]) -> some View {
         let pending = model.ramadan.pendingKaza(in: days).count
-        return section {
+        return SkySection {
             HStack(alignment: .firstTextBaseline) {
                 SectionLabel(L("Kaza orucu"))
                 Text(L("\(model.kaza[.oruc]) gün")).font(.sky(22, .heavy, relativeTo: .title2))
             }
             if pending > 0 {
-                choice(L("Tutamadığım \(pending) günü kazaya ekle"), on: true) {
+                SkyButton(L("Tutamadığım \(pending) günü kazaya ekle"), on: true) {
                     let n = model.moveMissedFastsToKaza()
                     movedMessage = L("\(n) gün kaza orucuna eklendi.")
                 }

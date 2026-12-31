@@ -89,6 +89,93 @@ struct SkyRow<Content: View>: View {
     }
 }
 
+/// Kartsız bölüm: içerik zeminde, altında açıklaması ve ince çizgi.
+struct SkySection<Content: View>: View {
+    var title: String?
+    var note: String?
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let title { SectionLabel(title).accessibilityAddTraits(.isHeader) }
+            content
+            if let note {
+                Text(note)
+                    .font(.sky(14, relativeTo: .footnote))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .font(.sky(17))
+        .padding(.horizontal, 22)
+        .padding(.vertical, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(Sky.line).frame(height: 1) }
+    }
+}
+
+/// Köşeli düz düğme; `on` seçili olanı sarı gösterir.
+struct SkyButton: View {
+    let title: String
+    var on = false
+    let action: () -> Void
+
+    init(_ title: String, on: Bool = false, action: @escaping () -> Void) {
+        self.title = title
+        self.on = on
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.sky(16, .bold, relativeTo: .callout))
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .foregroundStyle(on ? Sky.ink : Color.primary)
+                .background(on ? Sky.amber : Color.secondary.opacity(0.14))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Sayfanın başındaki tam genişlik renkli bölüm.
+struct SkyBanner<Content: View>: View {
+    let color: Color
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) { content }
+            .font(.sky(17, .semibold))
+            .padding(.horizontal, 22)
+            .padding(.top, 8)
+            .padding(.bottom, 22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(color == Sky.amber ? Sky.ink : .white)
+            // Aşağı çekince üstte zemin rengi görünmesin.
+            .background(alignment: .bottom) { color.padding(.top, -800) }
+    }
+}
+
+extension View {
+    /// Renkli başlıklı sayfa: gezinme çubuğu başlıkla aynı renkte, zemin düz.
+    func skyPage(_ title: String, color: Color) -> some View {
+        let light = color == Sky.amber
+        return background(Sky.paper.ignoresSafeArea())
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(color, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(light ? .light : .dark, for: .navigationBar)
+            .statusBarText(light ? .dark : .light)
+    }
+}
+
 extension View {
     /// Ekranın üstü renkliyken saat ve pil yazısının rengi. SwiftUI bunu gezinme çubuğundan
     /// almıyor; sistemin kendi seçimi de sayfa geçişlerinde yanılabiliyor.

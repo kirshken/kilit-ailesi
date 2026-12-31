@@ -2,52 +2,56 @@ import SwiftUI
 import KilitCore
 import KilitDesign
 
+/// Hatmin 30 cüzü ince bir şeritte: dolu olanlar okundu.
+struct HatimStrip: View {
+    let hatim: Hatim
+    var filled = Sky.amber
+    var empty = Color.secondary.opacity(0.25)
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(hatim.cuzler) { cuz in
+                Rectangle().fill(cuz.isDone ? filled : empty)
+            }
+        }
+        .frame(height: 18)
+        .accessibilityElement()
+        .accessibilityLabel(L("\(hatim.doneCount) / \(Hatim.cuzCount) cüz okundu"))
+    }
+}
+
 /// Aile hatimleri. Her hatimde 30 cüz aile üyelerine dağıtılır; okunanlar işaretlenir.
 struct HatimListView: View {
     @EnvironmentObject private var family: FamilyStore
-    @Environment(\.kilitTheme) private var theme
     @State private var showNew = false
     @State private var title = ""
     @State private var hasTarget = false
     @State private var target = Date().addingTimeInterval(30 * 24 * 3600)
 
     var body: some View {
-        Form {
-            if family.snapshot.hatims.isEmpty {
-                Section {
-                    Text(L("Henüz hatim yok. Yeni bir hatim başlatın; cüzleri ailenize dağıtın."))
-                        .foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if family.snapshot.hatims.isEmpty {
+                    SkySection {
+                        Text(L("Henüz hatim yok. Yeni bir hatim başlatın; cüzleri ailenize dağıtın."))
+                            .foregroundStyle(.secondary)
+                    }
                 }
-            }
-            Section {
                 ForEach(family.snapshot.hatims) { hatim in
                     NavigationLink {
                         HatimDetailView(hatimID: hatim.id)
                     } label: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Text(hatim.title).font(.headline)
-                                Spacer()
-                                Text(hatim.isComplete ? L("Tamamlandı") : "\(hatim.doneCount)/\(Hatim.cuzCount)")
-                                    .foregroundStyle(.secondary).monospacedDigit()
-                            }
-                            ProgressView(value: Double(hatim.doneCount), total: Double(Hatim.cuzCount))
-                                .tint(theme.accent)
+                        SkyRow(title: hatim.title) {
+                            Text(hatim.isComplete ? L("Tamamlandı") : L("\(hatim.doneCount) / \(Hatim.cuzCount) cüz okundu"))
+                            HatimStrip(hatim: hatim).padding(.top, 4).accessibilityHidden(true)
                         }
                     }
+                    .buttonStyle(.plain)
                 }
-            }
-            Section {
-                Button {
-                    showNew = true
-                } label: {
-                    Label(L("Yeni hatim başlat"), systemImage: "plus")
-                }
+                IntroButton(L("Yeni hatim başlat"), .ikindi) { showNew = true }.padding(22)
             }
         }
-        .navigationTitle(L("Aile hatmi"))
-        .scrollContentBackground(.hidden)
-        .background(theme.background.ignoresSafeArea())
+        .skyPage(L("Aile hatmi"), color: Sky.amber)
         .refreshable { await family.refresh() }
         .sheet(isPresented: $showNew) { newHatimSheet }
     }
@@ -83,34 +87,33 @@ struct HatimListView: View {
 struct HatimDetailView: View {
     let hatimID: String
     @EnvironmentObject private var family: FamilyStore
-    @Environment(\.kilitTheme) private var theme
     @Environment(\.dismiss) private var dismiss
     @State private var selected: HatimCuz?
     @State private var confirmDelete = false
 
     private var hatim: Hatim? { family.snapshot.hatims.first { $0.id == hatimID } }
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 5)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 5)
 
     var body: some View {
         ScrollView {
             if let hatim {
-                VStack(alignment: .leading, spacing: Spacing.m) {
+                VStack(alignment: .leading, spacing: 0) {
                     header(hatim)
-                    LazyVGrid(columns: columns, spacing: 8) {
+                    LazyVGrid(columns: columns, spacing: 4) {
                         ForEach(hatim.cuzler) { cuz in
                             Button { selected = cuz } label: { cell(cuz) }
                                 .buttonStyle(.plain)
                         }
                     }
-                    actions(hatim)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 20)
+                    VStack(spacing: Spacing.s) { actions(hatim) }
+                        .padding(.horizontal, 22)
                 }
-                .padding(.horizontal, Spacing.m)
                 .padding(.bottom, Spacing.l)
             }
         }
-        .background(theme.background.ignoresSafeArea())
-        .navigationTitle(hatim?.title ?? "Hatim")
-        .navigationBarTitleDisplayMode(.inline)
+        .skyPage(hatim?.title ?? L("Aile hatmi"), color: Sky.amber)
         .refreshable { await family.refresh() }
         .confirmationDialog(selected.map { L("\($0.number). cüz") } ?? "", isPresented: Binding(
             get: { selected != nil }, set: { if !$0 { selected = nil } }
@@ -129,40 +132,41 @@ struct HatimDetailView: View {
     }
 
     private func header(_ hatim: Hatim) -> some View {
-        Card {
-            SectionLabel(L("İlerleme"))
-            Text(hatim.isComplete ? L("Hatim tamamlandı. Allah kabul etsin.") : L("\(hatim.doneCount) / \(Hatim.cuzCount) cüz okundu"))
-                .font(.title3.bold())
-            ProgressView(value: Double(hatim.doneCount), total: Double(Hatim.cuzCount)).tint(theme.accent)
-            if let target = hatim.targetDate {
-                Text(L("Hedef: \(target.formatted(date: .long, time: .omitted))")).font(.footnote).foregroundStyle(.secondary)
+        SkyBanner(color: Sky.amber) {
+            Text(verbatim: "\(hatim.doneCount)/\(Hatim.cuzCount)")
+                .font(.custom("Schibsted Grotesk", fixedSize: 76).weight(.heavy))
+                .tracking(-1)
+                .environment(\.layoutDirection, .leftToRight)
+            Text(hatim.isComplete ? L("Hatim tamamlandı. Allah kabul etsin.") : L("cüz okundu"))
+                .font(.sky(20, .bold, relativeTo: .title3))
+            Group {
+                if let target = hatim.targetDate {
+                    Text(L("Hedef: \(target.formatted(date: .long, time: .omitted))"))
+                }
+                let mine = hatim.assigned(to: family.myName)
+                if !mine.isEmpty {
+                    Text(L("Sizin cüzleriniz: \(mine.map { String($0.number) }.joined(separator: ", "))"))
+                }
             }
-            let mine = hatim.assigned(to: family.myName)
-            if !mine.isEmpty {
-                Text(L("Sizin cüzleriniz: \(mine.map { String($0.number) }.joined(separator: ", "))"))
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
+            .font(.sky(16, relativeTo: .callout))
         }
-        .padding(.top, Spacing.s)
     }
 
+    /// Lacivert okundu, sarı sizin, çerçeve başkasının ya da boş.
     private func cell(_ cuz: HatimCuz) -> some View {
         let isMine = cuz.assignee == family.myName && !family.myName.isEmpty
+        let text: Color = cuz.isDone ? .white : isMine ? Sky.ink : .primary
         return VStack(spacing: 2) {
-            Text("\(cuz.number)").font(.headline).monospacedDigit()
-            Text(cuz.assignee ?? L("boş")).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
-                .foregroundStyle(cuz.assignee == nil ? Color.secondary : Color.primary)
+            Text("\(cuz.number)").font(.sky(20, .heavy, relativeTo: .title3))
+            Text(cuz.assignee ?? L("boş")).font(.sky(12, relativeTo: .caption2)).lineLimit(1).minimumScaleFactor(0.7)
+                .opacity(cuz.assignee == nil && !cuz.isDone ? 0.6 : 1)
         }
-        .frame(maxWidth: .infinity, minHeight: 52)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(cuz.isDone ? theme.accent.opacity(0.85) : (isMine ? theme.accentSoft : theme.card))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(isMine ? theme.accent : theme.track.opacity(0.6), lineWidth: isMine ? 1.5 : 0.5)
-        )
-        .foregroundStyle(cuz.isDone ? Color.white : Color.primary)
+        .padding(.horizontal, 3)
+        .foregroundStyle(text)
+        .frame(maxWidth: .infinity, minHeight: 62)
+        .background(cuz.isDone ? Sky.night : isMine ? Sky.amber : Color.clear)
+        .overlay(Rectangle().strokeBorder(isMine && cuz.isDone ? Sky.amber : Sky.line, lineWidth: isMine && cuz.isDone ? 3 : 1))
+        .contentShape(Rectangle())
         .accessibilityLabel(L("\(cuz.number). cüz, \(cuz.assignee ?? L("boş"))\(cuz.isDone ? L(", okundu") : "")"))
     }
 
@@ -190,12 +194,12 @@ struct HatimDetailView: View {
 
     @ViewBuilder private func actions(_ hatim: Hatim) -> some View {
         if !hatim.unassigned.isEmpty {
-            SecondaryButton(L("Bana bir cüz ver")) {
+            SkyButton(L("Bana bir cüz ver"), on: true) {
                 let me = family.myName
                 change { h in h.takeNext(for: me).map { c in [c] } ?? [] }
             }
             if family.role == .organizer, family.hatimNames.count > 1 {
-                SecondaryButton(L("Boş cüzleri aileye dağıt")) {
+                SkyButton(L("Boş cüzleri aileye dağıt")) {
                     let names = family.hatimNames
                     change { h in h.distribute(among: names) }
                 }
@@ -203,8 +207,8 @@ struct HatimDetailView: View {
         }
         if family.role == .organizer {
             Button(L("Hatmi sil"), role: .destructive) { confirmDelete = true }
-                .frame(maxWidth: .infinity)
-                .padding(.top, Spacing.s)
+                .font(.sky(17, .bold))
+                .frame(maxWidth: .infinity, minHeight: 48)
         }
     }
 

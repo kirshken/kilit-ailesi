@@ -2,89 +2,86 @@ import SwiftUI
 import KilitCore
 import KilitDesign
 
-/// Önümüzdeki bir yılın dini gün ve geceleri, kalan gün sayısıyla.
+/// Önümüzdeki bir yılın dini gün ve geceleri, kalan gün sayısıyla. Sıradaki gün başlıkta durur.
 struct ReligiousDaysView: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.kilitTheme) private var theme
 
     var body: some View {
         let days = model.religiousDays()
+        let next = days.first
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.m) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L("Dini Günler ve Geceler")).font(.title2.bold())
-                    Text(L("Bugün \(model.hijriToday)")).font(.subheadline).foregroundStyle(.secondary)
-                }
-                .padding(.top, Spacing.s)
-
-                VStack(spacing: 0) {
-                    ForEach(days) { item in
-                        row(item)
-                        if item.id != days.last?.id {
-                            Divider().padding(.leading, 56)
-                        }
+            VStack(alignment: .leading, spacing: 0) {
+                SkyBanner(color: next?.kind.color ?? Sky.night) {
+                    if let next {
+                        Text(remaining(next.day))
+                            .font(.custom("Schibsted Grotesk", fixedSize: 76).weight(.heavy))
+                            .tracking(-1)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.4)
+                        Text(next.name).font(.sky(24, .heavy, relativeTo: .title2))
+                        Text(date(next))
                     }
+                    Text(L("Bugün \(model.hijriToday)"))
+                        .font(.sky(16, relativeTo: .callout))
+                        .padding(.top, 14)
                 }
-                .padding(.vertical, Spacing.xs)
-                .background(theme.card, in: RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous).stroke(theme.track.opacity(0.6), lineWidth: 0.5))
-
+                ForEach(days.dropFirst()) { row($0) }
                 Text(L("Tarihler Diyanet'in kullandığı hicri takvime göre hesaplanır. Kandiller, o günün akşamından itibaren idrak edilir."))
-                    .font(.footnote)
+                    .font(.sky(14, relativeTo: .footnote))
                     .foregroundStyle(.secondary)
+                    .padding(22)
             }
-            .padding(.horizontal, Spacing.m)
-            .padding(.bottom, Spacing.l)
         }
-        .background(theme.background.ignoresSafeArea())
+        .skyPage(L("Dini Günler ve Geceler"), color: next?.kind.color ?? Sky.night)
     }
 
     private func row(_ item: ReligiousDay) -> some View {
-        let remaining = daysUntil(item.day)
-        return HStack(spacing: Spacing.m) {
-            Image(systemName: symbol(item.kind))
-                .font(.title3)
-                .foregroundStyle(color(item.kind))
-                .frame(width: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.name).font(.body.weight(.semibold))
-                Text("\(TurkishDate.short(item.day, calendar: model.calendar)) · \(item.hijri.text)")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.name).font(.sky(19, .bold, relativeTo: .title3))
+                Text(date(item)).font(.sky(15, relativeTo: .subheadline)).foregroundStyle(.secondary)
             }
-            Spacer()
-            Text(remaining == 0 ? L("Bugün") : (remaining == 1 ? L("Yarın") : L("\(remaining) gün")))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(remaining <= 1 ? theme.accent : .secondary)
-                .monospacedDigit()
+            Spacer(minLength: 0)
+            Text(remaining(item.day)).font(.sky(17, .heavy)).lineLimit(1)
         }
-        .padding(.horizontal, Spacing.m)
-        .padding(.vertical, Spacing.s + 4)
+        .padding(.leading, 26)
+        .padding(.trailing, 22)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(Sky.line).frame(height: 1) }
+        .overlay(alignment: .leading) { Rectangle().fill(item.kind.markColor).frame(width: 8) }
         .accessibilityElement(children: .combine)
     }
 
-    private func daysUntil(_ day: DayKey) -> Int {
-        guard let a = model.today.startDate(calendar: model.calendar),
-              let b = day.startDate(calendar: model.calendar) else { return 0 }
-        return model.calendar.dateComponents([.day], from: a, to: b).day ?? 0
+    private func date(_ item: ReligiousDay) -> String {
+        "\(TurkishDate.short(item.day, calendar: model.calendar)), \(item.hijri.text)"
     }
 
-    private func symbol(_ kind: ReligiousDay.Kind) -> String {
-        switch kind {
-        case .kandil: return "sparkles"
-        case .ramazan: return "moon.stars.fill"
-        case .bayram: return "gift.fill"
-        case .arefe: return "sunset.fill"
-        case .takvim: return "calendar"
+    private func remaining(_ day: DayKey) -> String {
+        guard let a = model.today.startDate(calendar: model.calendar),
+              let b = day.startDate(calendar: model.calendar) else { return "" }
+        let n = model.calendar.dateComponents([.day], from: a, to: b).day ?? 0
+        return n == 0 ? L("Bugün") : n == 1 ? L("Yarın") : L("\(n) gün")
+    }
+}
+
+private extension ReligiousDay.Kind {
+    var color: Color {
+        switch self {
+        case .kandil: return Sky.night
+        case .ramazan: return Sky.late
+        case .bayram: return Sky.amber
+        case .arefe: return Sky.sunset
+        case .takvim: return Sky.day
         }
     }
 
-    private func color(_ kind: ReligiousDay.Kind) -> Color {
-        switch kind {
-        case .kandil: return theme.sun
-        case .ramazan: return .purple
-        case .bayram: return .orange
-        case .arefe, .takvim: return theme.accent
+    /// Koyu temada gece renkleri zeminde kaybolmasın.
+    var markColor: Color {
+        switch self {
+        case .kandil: return Sky.nightMark
+        case .ramazan: return Sky.dawn
+        default: return color
         }
     }
 }
