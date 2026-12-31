@@ -26,6 +26,6 @@ Vakit Geldi shows Islamic prayer times and, if the user chooses, blocks apps the
 - Privacy policy (9 languages): https://kirshken.github.io/kilit-ailesi/gizlilik/
 
 **Qibla compass**
-- Works best outdoors and needs location permission. Near metal or a computer the app hides the arrow on purpose and shows "Compass is unreliable here". This is expected; move a few meters away to see the arrow. "Check with the Sun" works only in daytime.
+- The Qibla tab opens on a map with a line from the user's location to the Kaaba; the compass is the second option. The compass works best outdoors and needs location permission. Near metal or a computer the app still shows the arrow but warns that the direction is approximate. This is expected; move a few meters away. "Check with the Sun" works only in daytime.
 
 Contact: [ad soyad, telefon, e-posta]

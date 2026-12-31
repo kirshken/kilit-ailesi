@@ -292,6 +292,8 @@ final class QuranStore: ObservableObject {
             ayahs = saved
             state = .ready
             applySelectedMeal()
+        } else {
+            publishWidgetVerses()
         }
     }
 
@@ -304,25 +306,55 @@ final class QuranStore: ObservableObject {
 
     private var verseCache: (day: DayKey, ayah: Ayah?)?
 
+    /// Günün ayeti Kur'an metni ya da meal indirilmeden de anlamıyla görünür.
     func dailyVerse(for day: DayKey) -> Ayah? {
-        guard state == .ready else { return nil }
         if let verseCache, verseCache.day == day { return verseCache.ayah }
-        let ayah = computeDailyVerse(day)
+        let candidates = dailyCandidates
+        let ayah = candidates.isEmpty ? nil : candidates[DailyVerse.index(for: day, total: candidates.count)]
         verseCache = (day, ayah)
         return ayah
     }
 
-    private func computeDailyVerse(_ day: DayKey) -> Ayah? {
-        let candidates = dailyCandidates
-        guard !candidates.isEmpty else { return nil }
-        return candidates[DailyVerse.index(for: day, total: candidates.count)]
+    /// Günün ayetinde kullanılan mealin künyesi (seçili meal ya da uygulamayla gelen).
+    var dailyPack: MealPack? { hasOwnMeal ? selectedPack : Self.bundledVerses?.meal?.pack }
+
+    private var hasOwnMeal: Bool { selectedPack != nil && ayahs.first?.meal != nil }
+
+    /// Uygulamayla gelen seçki: `Araclar/gunun_ayetleri.py` hazırlar.
+    private struct BundledVerses: Decodable {
+        struct Meal: Decodable {
+            let pack: MealPack
+            let lines: [String: String]
+            let noted: Set<String>
+        }
+        let arabic: [String: String]
+        let meals: [Meal]
+        /// Uygulamanın dilindeki meal; Arapçada gerekmez.
+        var meal: Meal? { meals.first { AppLanguage.code.hasPrefix($0.pack.language) } }
     }
+
+    private static let bundledVerses: BundledVerses? = Bundle.main.url(forResource: "gunun-ayetleri", withExtension: "json")
+        .flatMap { try? Data(contentsOf: $0) }
+        .flatMap { try? JSONDecoder().decode(BundledVerses.self, from: $0) }
 
     /// Elle seçilmiş ayetler. Kartta ve widget'ta dipnot gösterilemediği için dipnotsuzlar
     /// yeterliyse yalnızca onlar kullanılır.
     private var dailyCandidates: [Ayah] {
-        let all = DailyVerse.curated.compactMap { v in ayahs(of: v.surah).first { $0.number == v.number } }
-        let plain = all.filter { note(for: $0) == nil }
+        let all: [Ayah], noted: Set<String>
+        if hasOwnMeal {
+            all = DailyVerse.curated.compactMap { v in ayahs(of: v.surah).first { $0.number == v.number } }
+            noted = Set(mealNotes.keys)
+        } else if let bundle = Self.bundledVerses {
+            let meal = bundle.meal
+            all = DailyVerse.curated.compactMap { v in
+                let key = "\(v.surah):\(v.number)"
+                return bundle.arabic[key].map { Ayah(surah: v.surah, number: v.number, arabic: $0, meal: meal?.lines[key]) }
+            }
+            noted = meal?.noted ?? []
+        } else {
+            return []
+        }
+        let plain = all.filter { !noted.contains("\($0.surah):\($0.number)") }
         return plain.count >= 20 ? plain : all
     }
 

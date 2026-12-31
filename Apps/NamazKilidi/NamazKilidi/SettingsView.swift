@@ -3,64 +3,117 @@ import FamilyControls
 import KilitCore
 import KilitDesign
 
+/// Ayarlar: her satır bir konuyu ve şu anki değerini gösterir, dokununca ayrıntısı açılır.
 struct SettingsView: View {
-    @Environment(\.kilitTheme) private var theme
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var family: FamilyStore
     @EnvironmentObject private var quran: QuranStore
-    @State private var showPicker = false
-    @State private var confirmErase = false
-    @State private var isErasing = false
-    @State private var eraseMessage: String?
-    @AppStorage(AgeGate.storageKey) private var ageGate = AgeGate.Result.unknown.rawValue
     @State private var showLocations = false
-    @State private var showLockSetup = false
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
 
     var body: some View {
-        Form {
-            Section(L("Konum")) {
-                Button {
-                    showLocations = true
-                } label: {
-                    HStack {
-                        Label(model.location.name, systemImage: "mappin.circle.fill")
-                            .foregroundStyle(.primary)
-                        Spacer()
-                        Text(L("Değiştir")).foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(L("Ayarlar"))
+                    .font(.sky(44, .heavy, relativeTo: .largeTitle))
+                    .tracking(-1.5)
+                    .foregroundStyle(.white)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.horizontal, 22)
+                    .padding(.bottom, 22)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Sky.night)
+                Button { showLocations = true } label: { row(.gunes, L("Konum"), model.location.name) }
+                link(.gunes, L("Vakit hesabı"), model.calculation.effectiveMethod(for: model.location).title) {
+                    CalculationSettingsSection()
+                }
+                link(.ogle, L("Vakit bildirimleri"), notificationText) { NotificationSettingsSection() }
+                link(.ogle, L("Görünüm"), (Appearance(rawValue: appearance) ?? .system).title) {
+                    Section { AppearancePicker() }
+                    Section(L("Renkler")) { PalettePicker(choice: $model.themeChoice) }
+                }
+                link(.ikindi, L("Meal ve ses"), quran.selectedPack?.name ?? L("Yalnızca Arapça")) {
+                    MealSettingsSection()
+                    RecitationSettingsSection()
+                }
+                if AppConfig.lockFeatureEnabled {
+                    link(.aksam, L("Kilit"), model.isLockReady ? model.settings.rangeText : L("Kilit henüz kurulmadı. Vakitler kilit olmadan da çalışır.")) {
+                        LockSettingsSections()
                     }
                 }
-            }
-
-            CalculationSettingsSection()
-
-            NotificationSettingsSection()
-
-            MealSettingsSection()
-
-            Section(L("Görünüm")) {
-                Picker(L("Tema"), selection: $appearance) {
-                    ForEach(Appearance.allCases) { Text($0.title).tag($0.rawValue) }
-                }
-                .pickerStyle(.segmented)
-                PalettePicker(choice: $model.themeChoice)
-            }
-
-            if AppConfig.familyFeatureEnabled {
-                Section {
-                    NavigationLink {
-                        FamilyView()
-                    } label: {
-                        Label(family.membership == nil ? L("Aile modu") : family.familyName, systemImage: "person.2.fill")
+                if AppConfig.familyFeatureEnabled {
+                    NavigationLink { FamilyView() } label: {
+                        row(.aksam, family.membership == nil ? L("Aile modu") : family.familyName,
+                            L("Aile hatmi, iftar sofrası kilidi ve çocuğunuzun namaz kilidi."))
                     }
-                } header: {
-                    Text("Aile")
-                } footer: {
-                    Text(L("Aile hatmi, Ramazan'da iftar sofrası kilidi ve 13-17 yaş çocuğunuzun namaz kilidini yönetme. Apple'ın iCloud paylaşımıyla çalışır; hesap açılmaz."))
                 }
+                NavigationLink { DataSettingsPage() } label: {
+                    row(.yatsi, L("Verileriniz"), L("Hesap yok; bütün bilgileriniz bu telefonda."))
+                }
+                link(.yatsi, L("Hakkında"), L("Sürüm \(version)")) { AboutSections() }
             }
+            .buttonStyle(.plain)
+        }
+        .overlay(alignment: .top) { Sky.night.ignoresSafeArea(edges: .top).frame(height: 0) }
+        .background(Sky.paper.ignoresSafeArea())
+        .navigationTitle(L("Ayarlar"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
+        .toolbarBackground(Sky.night, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .task { await quran.refreshCatalog() }
+        .sheet(isPresented: $showLocations) { LocationPickerView() }
+    }
 
-            if AppConfig.lockFeatureEnabled {
+    private var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }
+
+    private var notificationText: String {
+        let on = KilitCoreSlots.all.filter { model.notificationSettings[$0].minutesBefore != nil }.map(\.title)
+        return on.isEmpty ? L("Kapalı") : on.joined(separator: ", ")
+    }
+
+    /// Satırın başındaki şerit, konunun gök rengidir.
+    private func row(_ slot: TimeSlot, _ title: String, _ value: String) -> some View {
+        SkyRow(title: title) { Text(value) }
+            .overlay(alignment: .leading) { Rectangle().fill(slot == .yatsi ? Sky.nightMark : slot.color).frame(width: 8) }
+    }
+
+    private func link<Content: View>(_ slot: TimeSlot, _ title: String, _ value: String,
+                                     @ViewBuilder content: @escaping () -> Content) -> some View {
+        NavigationLink { SettingsPage(title: title, content: content) } label: { row(slot, title, value) }
+    }
+}
+
+/// Ayar ayrıntısı: kartsız düz liste.
+struct SettingsPage<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        List {
+            Group { content() }
+                .listRowBackground(Sky.paper)
+                .listRowSeparatorTint(Sky.line)
+        }
+        .listStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(Sky.paper.ignoresSafeArea())
+        .font(.sky(17))
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Kilidin bütün ayarları.
+struct LockSettingsSections: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var family: FamilyStore
+    @State private var showPicker = false
+    @State private var showLockSetup = false
+
+    var body: some View {
+        Group {
             Section {
                 if model.isAuthorized {
                     Label(L("Ekran Süresi izni verildi"), systemImage: "checkmark.shield.fill")
@@ -119,8 +172,40 @@ struct SettingsView: View {
                 Button(L("3 gün duraklat")) { model.pause(hours: 72) }
             }
             }
-            }
+        }
+        .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
+        .sheet(isPresented: $showLockSetup) { LockSetupView() }
+    }
+}
 
+/// Uygulama, kaynaklar ve koşullar.
+private struct AboutSections: View {
+    var body: some View {
+        Section {
+            Link(L("Gizlilik politikası"), destination: LegalLinks.privacy)
+            Link(L("Kullanım koşulları"), destination: LegalLinks.terms)
+        }
+        Section {
+            EmptyView()
+        } footer: {
+            Text(L("Vakitler Diyanet'in hesap yöntemiyle telefonda hesaplanır; internet gerekmez. Diyanet'in yayınladığı vakitlerle en fazla 1 dakika fark olabilir."))
+        }
+    }
+}
+
+/// Verileri silme.
+private struct DataSettingsPage: View {
+    @EnvironmentObject private var recitation: RecitationPlayer
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var family: FamilyStore
+    @State private var confirmErase = false
+    @State private var isErasing = false
+    @State private var eraseMessage: String?
+    @AppStorage(AgeGate.storageKey) private var ageGate = AgeGate.Result.unknown.rawValue
+    @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
+
+    var body: some View {
+        SettingsPage(title: L("Verileriniz")) {
             Section {
                 Button(role: .destructive) {
                     confirmErase = true
@@ -135,25 +220,10 @@ struct SettingsView: View {
                 if let eraseMessage {
                     Text(eraseMessage).font(.footnote).foregroundStyle(.secondary)
                 }
-            } header: {
-                Text(L("Verileriniz"))
             } footer: {
                 Text(L("Hesap yok; bütün bilgileriniz bu telefonda. Silince namaz takibi, kaza ve zikir sayıları, ayarlar, indirilen mealler ve widget bilgisi silinir, kilitler kaldırılır ve Ekran Süresi izni geri alınır. Aile modundaysanız iCloud'daki aile kayıtlarınız da silinir."))
             }
-
-            Section {
-                EmptyView()
-            } footer: {
-                Text(L("Vakitler Diyanet'in hesap yöntemiyle telefonda hesaplanır; internet gerekmez. Diyanet'in yayınladığı vakitlerle en fazla 1 dakika fark olabilir."))
-            }
         }
-        .navigationTitle(L("Ayarlar"))
-        .task { await quran.refreshCatalog() }
-        .scrollContentBackground(.hidden)
-        .background(theme.background.ignoresSafeArea())
-        .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
-        .sheet(isPresented: $showLocations) { LocationPickerView() }
-        .sheet(isPresented: $showLockSetup) { LockSetupView() }
         .confirmationDialog(L("Bütün verileriniz silinsin mi?"), isPresented: $confirmErase, titleVisibility: .visible) {
             Button(L("Verilerimi sil"), role: .destructive) { Task { await eraseAll() } }
         } message: {
@@ -175,6 +245,7 @@ struct SettingsView: View {
         if !revoked {
             notes.append(L("Ekran Süresi izni geri alınamadı. iPhone Ayarlar > Ekran Süresi'nden kaldırabilirsiniz."))
         }
+        recitation.erase()
         appearance = Appearance.system.rawValue
         ageGate = AgeGate.Result.unknown.rawValue
         eraseMessage = notes.isEmpty ? nil : notes.joined(separator: " ")

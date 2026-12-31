@@ -42,8 +42,14 @@
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için. Hesap telefonda yapılır.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>SchibstedGrotesk.ttf</string>
+		<string>AmiriQuran.ttf</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
+		<string>audio</string>
 		<string>fetch</string>
 		<string>remote-notification</string>
 	</array>

@@ -23,34 +23,43 @@ final class CompassHealthTests: XCTestCase {
                 let m = try XCTUnwrap(CompassHealth.measure(field: r.field, up: r.up))
                 XCTAssertEqual(Qibla.turn(heading: m.heading + istanbul.declination, bearing: heading), 0, accuracy: 0.01)
                 XCTAssertEqual(m.inclination, istanbul.inclination, accuracy: 0.01)
-                XCTAssertNil(CompassHealth.problem(heading: heading, field: r.field, up: r.up, expected: istanbul))
+                XCTAssertNil(CompassHealth.problem(field: r.field, up: r.up, expected: istanbul))
             }
         }
     }
 
     /// Alanı güçlendiren ya da zayıflatan mıknatıslar yakalanır.
     func testDisturbedStrengthIsCaught() {
-        for d in [[0.0, 0, 15], [0, 0, -15], [40, 0, 0], [0, 45, 0], [0, -60, 0], [-45, 10, 0]] {
+        for d in [[0.0, 0, 20], [0, 0, -20], [40, 0, 0], [0, 45, 0], [-45, 10, 0]] {
             let r = phone(heading: 0, pitch: 0, disturbance: d)
-            XCTAssertNotNil(CompassHealth.problem(heading: 0, field: r.field, up: r.up, expected: istanbul), "\(d)")
+            XCTAssertNotNil(CompassHealth.problem(field: r.field, up: r.up, expected: istanbul), "\(d)")
         }
+    }
+
+    /// Bina içindeki olağan sapma uyarı sebebi değildir.
+    func testOrdinaryIndoorFieldIsTolerated() {
+        let r = phone(heading: 0, pitch: 0, disturbance: [0, 0, 9])
+        XCTAssertNil(CompassHealth.problem(field: r.field, up: r.up, expected: istanbul))
+        XCTAssertNil(CompassHealth.problem(field: r.field, up: r.up, expected: istanbul, wasBad: true))
     }
 
     /// Bilinen sınır: yalnızca yönü çeviren alan tek ölçümde sağlıklı görünür; Güneş kontrolü bunun için var.
     func testRotatedFieldLooksHealthyWhenStill() throws {
         let r = phone(heading: 60, pitch: 0)
-        XCTAssertNil(CompassHealth.problem(heading: 60, field: r.field, up: r.up, expected: istanbul))
+        XCTAssertNil(CompassHealth.problem(field: r.field, up: r.up, expected: istanbul))
+        // Yatay alanı ters çeviren mıknatıs da böyle; ekran bunu iOS'un yönüyle karşılaştırarak uyarıya çevirir.
+        let flipped = phone(heading: 0, pitch: 0, disturbance: [0, -60, 0])
+        XCTAssertNil(CompassHealth.problem(field: flipped.field, up: flipped.up, expected: istanbul))
         XCTAssertTrue(CompassHealth.isSteady(offsets: [355, 2, 8, 359]))
         XCTAssertFalse(CompassHealth.isSteady(offsets: [350, 2, 15]))
         XCTAssertTrue(CompassHealth.isSteady(offsets: []))
     }
 
-    func testTravelDirectionInsteadOfHeadingIsCaught() {
+    func testRawSolutionIsCompared() {
         let r = phone(heading: 90, pitch: 10)
-        XCTAssertEqual(CompassHealth.problem(heading: 200, field: r.field, up: r.up, expected: istanbul), .disagreement)
-        XCTAssertEqual(CompassHealth.problem(heading: 90, field: r.field, up: r.up, expected: istanbul, solved: (90, 18)), .strength)
-        XCTAssertEqual(CompassHealth.problem(heading: 90, field: r.field, up: r.up, expected: istanbul, solved: (140, 25)), .disagreement)
-        XCTAssertNil(CompassHealth.problem(heading: 90, field: r.field, up: r.up, expected: istanbul, solved: (96, 24.5)))
+        XCTAssertEqual(CompassHealth.problem(field: r.field, up: r.up, expected: istanbul, solved: (90, 18)), .strength)
+        XCTAssertEqual(CompassHealth.problem(field: r.field, up: r.up, expected: istanbul, solved: (140, 25)), .disagreement)
+        XCTAssertNil(CompassHealth.problem(field: r.field, up: r.up, expected: istanbul, solved: (96, 24.5)))
     }
 
     func testSunPosition() {

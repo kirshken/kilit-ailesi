@@ -48,8 +48,9 @@ targets:
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
         UILaunchScreen: {}
+        UIAppFonts: [SchibstedGrotesk.ttf, AmiriQuran.ttf]
         # remote-notification: aile verisi iCloud'da değişince (sessiz bildirim) kilit planı tazelenir.
-        UIBackgroundModes: [fetch, remote-notification]
+        UIBackgroundModes: [audio, fetch, remote-notification]
         BGTaskSchedulerPermittedIdentifiers: [com.saglam.namazkilidi.refresh]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
@@ -108,7 +109,8 @@ targets:
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
         UILaunchScreen: {}
-        UIBackgroundModes: [fetch]
+        UIAppFonts: [SchibstedGrotesk.ttf, AmiriQuran.ttf]
+        UIBackgroundModes: [audio, fetch]
         BGTaskSchedulerPermittedIdentifiers: [com.saglam.namazkilidi.refresh]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true

@@ -6,7 +6,6 @@ import KilitDesign
 /// Kaza takibi: her vakit için borç sayısı; kıldıkça düşer.
 struct KazaView: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.kilitTheme) private var theme
     @State private var showAddDays = false
     @State private var days = 30
     @State private var editing: KazaLog.Kind?
@@ -15,90 +14,87 @@ struct KazaView: View {
     @State private var beforeReset: KazaLog?
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: Spacing.m) {
-                    Card {
-                        SectionLabel(L("Toplam kaza"))
-                        Text("\(model.kaza.total)")
-                            .font(.system(size: 48, weight: .light, design: .rounded))
-                            .monospacedDigit()
-                        Text(L("Kıldığınız her kazada eksiye dokunun. Sayıyı hızlıca değiştirmek için üstüne dokunup kaydırın. Bilgiler yalnızca telefonunuzda."))
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
+        ScrollView {
+            VStack(spacing: Spacing.m) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("\(model.kaza.total)")
+                        .font(.custom("Schibsted Grotesk", size: 80, relativeTo: .largeTitle).weight(.heavy))
+                        .tracking(-2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    Text(L("Toplam kaza")).font(.sky(20, .semibold, relativeTo: .title3))
+                    Text(L("Kıldığınız her kazada eksiye dokunun. Sayıyı hızlıca değiştirmek için üstüne dokunup kaydırın. Bilgiler yalnızca telefonunuzda."))
+                        .font(.sky(16, relativeTo: .callout))
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-                    VStack(spacing: 0) {
-                        ForEach(KazaLog.Kind.allCases, id: \.self) { kind in
-                            row(kind)
-                            if kind != KazaLog.Kind.allCases.last { Divider().padding(.leading, Spacing.m) }
-                        }
-                    }
-                    .padding(.vertical, Spacing.xs)
-                    .background(theme.card, in: RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous).stroke(theme.track.opacity(0.6), lineWidth: 0.5))
-
-                    if let saved = beforeReset {
-                        SecondaryButton(L("Sıfırlamayı geri al (\(saved.total.formatted()) kaza)")) {
-                            model.kaza = saved
-                            beforeReset = nil
-                        }
-                    }
-                    SecondaryButton(L("Gün sayısıyla ekle")) { showAddDays = true }
-                    if model.kaza.total > 0 {
-                        Button(L("Tümünü sıfırla"), role: .destructive) { confirmReset = true }
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .confirmationDialog(L("Bütün kaza sayıları sıfırlansın mı?"), isPresented: $confirmReset, titleVisibility: .visible) {
-                                Button(L("Tümünü sıfırla"), role: .destructive) {
-                                    beforeReset = model.kaza
-                                    model.kaza.reset()
-                                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                                }
-                                Button(L("Vazgeç"), role: .cancel) {}
-                            } message: {
-                                Text(L("Toplam \(model.kaza.total) kaza silinir. Bu ekrandan ayrılmadan geri alabilirsiniz."))
-                            }
+                VStack(spacing: 0) {
+                    ForEach(KazaLog.Kind.allCases, id: \.self) { kind in
+                        row(kind)
+                        Rectangle().fill(Sky.line).frame(height: 1)
                     }
                 }
-                .padding(Spacing.m)
+
+                if let saved = beforeReset {
+                    SecondaryButton(L("Sıfırlamayı geri al (\(saved.total.formatted()) kaza)")) {
+                        model.kaza = saved
+                        beforeReset = nil
+                    }
+                }
+                SecondaryButton(L("Gün sayısıyla ekle")) { showAddDays = true }
+                if model.kaza.total > 0 {
+                    Button(L("Tümünü sıfırla"), role: .destructive) { confirmReset = true }
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .confirmationDialog(L("Bütün kaza sayıları sıfırlansın mı?"), isPresented: $confirmReset, titleVisibility: .visible) {
+                            Button(L("Tümünü sıfırla"), role: .destructive) {
+                                beforeReset = model.kaza
+                                model.kaza.reset()
+                                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                            }
+                            Button(L("Vazgeç"), role: .cancel) {}
+                        } message: {
+                            Text(L("Toplam \(model.kaza.total) kaza silinir. Bu ekrandan ayrılmadan geri alabilirsiniz."))
+                        }
+                }
             }
-            .background(theme.background.ignoresSafeArea())
-            .navigationTitle(L("Kaza"))
-            .sheet(isPresented: $showAddDays) { addDaysSheet }
-            .sheet(item: $editing) { kind in
-                KazaCountSheet(kind: kind, value: model.kaza[kind]) { model.kaza.set(kind, to: $0) }
-            }
-            .onChange(of: model.kaza) { if $0.total > 0 { beforeReset = nil } }
-            .onDisappear { beforeReset = nil }
+            .padding(22)
         }
+        .background(Sky.paper.ignoresSafeArea())
+        .navigationTitle(L("Kaza"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showAddDays) { addDaysSheet }
+        .sheet(item: $editing) { kind in
+            KazaCountSheet(kind: kind, value: model.kaza[kind]) { model.kaza.set(kind, to: $0) }
+        }
+        .onChange(of: model.kaza) { if $0.total > 0 { beforeReset = nil } }
+        .onDisappear { beforeReset = nil }
     }
 
     private func row(_ kind: KazaLog.Kind) -> some View {
-        HStack(spacing: Spacing.m) {
-            Text(kind.title).font(.body.weight(.medium))
+        HStack(spacing: 4) {
+            Text(kind.title).font(.sky(21, .bold, relativeTo: .title3))
             Spacer()
             Button {
                 model.kaza.pray(kind)
+                if kind != .oruc { model.goals.record(.kaza, 1, on: model.today) }
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
             } label: {
-                Image(systemName: "minus").frame(width: 36, height: 36)
-                    .background(theme.accentSoft, in: Circle())
+                Image(systemName: "minus").font(.body.weight(.bold)).frame(width: 48, height: 48).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(theme.accent)
             .disabled(model.kaza[kind] == 0)
             .accessibilityLabel(L("\(kind.title) kazası kıldım"))
             Button {
                 editing = kind
             } label: {
                 Text("\(model.kaza[kind])")
-                    .font(.title3.weight(.semibold))
-                    .monospacedDigit()
+                    .font(.sky(22, .heavy, relativeTo: .title2))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, 6)
-                    .frame(width: 84, height: 36)
-                    .background(theme.track.opacity(0.3), in: RoundedRectangle(cornerRadius: 10))
+                    .frame(width: 84, height: 48)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(L("\(kind.title): \(model.kaza[kind]) kaza"))
@@ -106,14 +102,12 @@ struct KazaView: View {
             Button {
                 model.kaza.add(kind)
             } label: {
-                Image(systemName: "plus").frame(width: 36, height: 36)
-                    .background(theme.track.opacity(0.5), in: Circle())
+                Image(systemName: "plus").font(.body.weight(.bold)).frame(width: 48, height: 48).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(L("\(kind.title) kazası ekle"))
         }
-        .padding(.horizontal, Spacing.m)
-        .padding(.vertical, Spacing.s + 2)
+        .padding(.vertical, 6)
     }
 
     private var addDaysSheet: some View {

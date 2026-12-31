@@ -153,8 +153,6 @@ struct RamadanView: View {
             }
         }
         .padding(.bottom, Spacing.xs)
-        .background(theme.card, in: RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous).stroke(theme.track.opacity(0.6), lineWidth: 0.5))
     }
 
     private func row(index: Int, times t: DailyPrayerTimes) -> some View {

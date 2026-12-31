@@ -91,9 +91,8 @@ public extension EnvironmentValues {
     }
 }
 
-/// Bölüm başlığı: küçük, aralıklı, vurgu renginde büyük harf.
+/// Bölüm başlığı.
 public struct SectionLabel: View {
-    @Environment(\.kilitTheme) private var theme
     private let text: String
     private let trailing: String?
 
@@ -104,10 +103,8 @@ public struct SectionLabel: View {
 
     public var body: some View {
         HStack {
-            Text(text.uppercased(with: AppLanguage.locale))
-                .font(.caption.weight(.bold))
-                .tracking(1.6)
-                .foregroundStyle(theme.accent)
+            Text(text)
+                .font(.custom("Schibsted Grotesk", size: 20, relativeTo: .title3).weight(.heavy))
             Spacer()
             if let trailing {
                 Text(trailing).font(.caption).foregroundStyle(.secondary)

@@ -3,117 +3,197 @@ import UIKit
 import KilitCore
 import KilitDesign
 
-/// Zikirmatik: büyük dokunma alanı, hedef halkası, tamamlanan tesbih sayısı, titreşim.
+/// Zikirmatik: ekranın her yerine dokunup sayılır; 33 taneli tesbih dizisi ilerlemeyi gösterir.
 struct ZikirView: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.kilitTheme) private var theme
-    @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var confirmReset = false
     @State private var showEdit = false
+    @State private var showAdd = false
+
+    private static let color = TimeSlot.gunes.color
+    private static let dark = Color(red: 0.49, green: 0.153, blue: 0.278)
+
+    private var zikir: Zikir { model.zikir.selected }
+    private var count: Int { model.zikir.count(zikir.id) }
+    private var rounds: Int { model.zikir.rounds[zikir.id] ?? 0 }
 
     var body: some View {
-        let z = model.zikir.selected
-        let count = model.zikir.count(z.id)
-        let rounds = model.zikir.rounds[z.id] ?? 0
-        NavigationStack {
-            VStack(spacing: Spacing.l) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Spacing.s) {
-                        ForEach(Zikir.presets) { preset in
-                            let selected = preset.id == z.id
-                            Button {
-                                model.zikir.selectedID = preset.id
-                            } label: {
-                                Text(preset.name)
-                                    .font(.subheadline.weight(selected ? .semibold : .regular))
-                                    .padding(.horizontal, Spacing.m)
-                                    .padding(.vertical, Spacing.s)
-                                    .background(selected ? theme.accent : theme.card, in: Capsule())
-                                    .foregroundStyle(selected ? theme.card : .primary)
-                                    .overlay(Capsule().stroke(theme.track, lineWidth: selected ? 0 : 1))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.horizontal, Spacing.m)
-                }
-
-                Spacer(minLength: 0)
-
-                Button(action: tap) {
-                    ZStack {
-                        Circle().fill(theme.card)
-                        Circle().stroke(theme.track, lineWidth: 14).padding(14)
-                        if z.target > 0 {
-                            Circle()
-                                .trim(from: 0, to: Double(count) / Double(z.target))
-                                .stroke(theme.accent, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                                .rotationEffect(.degrees(-90))
-                                .padding(14)
-                                .animation(.easeOut(duration: 0.15), value: count)
-                        }
-                        VStack(spacing: 4) {
-                            Text("\(count)")
-                                .font(.system(size: 72, weight: .light, design: .rounded))
-                                .monospacedDigit()
-                            Text(z.target > 0 ? "/ \(z.target)" : L("dokunarak sayın"))
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(width: 280, height: 280)
-                    .scaleEffect(pulse ? 0.97 : 1)
-                }
+        VStack(spacing: 0) {
+            chooser
+            Button(action: tap) { counter }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(z.name), \(count)")
+                .accessibilityLabel("\(zikir.name), \(count)")
                 .accessibilityHint(L("Saymak için dokunun"))
-
-                Button { showEdit = true } label: {
-                    Label(z.target > 0 ? L("Tamamlanan tesbih: \(rounds)") : L("Sayıyı düzenle"), systemImage: "pencil")
-                        .font(.subheadline)
-                        .monospacedDigit()
-                        .padding(.horizontal, Spacing.m)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
-                .accessibilityHint(L("Sayıyı kaydırarak değiştirmek için dokunun"))
-
-                Spacer(minLength: 0)
-            }
-            .padding(.vertical, Spacing.m)
-            .frame(maxWidth: .infinity)
-            .background(theme.background.ignoresSafeArea())
-            .navigationTitle(L("Zikir"))
-            .toolbar {
-                Button {
-                    confirmReset = true
+            bottom
+        }
+        .foregroundStyle(.white)
+        .background(Self.color.ignoresSafeArea())
+        .navigationTitle(L("Zikir"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Self.color, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Button(L("Yeni zikir ekle")) { showAdd = true }
+                    Button(L("Sayıyı düzenle")) { showEdit = true }
+                    Button(L("Sıfırla")) { confirmReset = true }
+                    if model.zikir.custom.contains(where: { $0.id == zikir.id }) {
+                        Button(L("Bu zikri sil"), role: .destructive) { model.zikir.removeCustom(zikir.id) }
+                    }
                 } label: {
-                    Image(systemName: "arrow.counterclockwise")
+                    Image(systemName: "ellipsis")
                 }
-                .accessibilityLabel(L("Sıfırla"))
-            }
-            .sheet(isPresented: $showEdit) {
-                ZikirCountSheet(zikir: z, count: count, rounds: rounds) { model.zikir.set(count: $0, rounds: $1) }
-            }
-            .confirmationDialog(L("\(z.name) sayacı sıfırlansın mı?"), isPresented: $confirmReset, titleVisibility: .visible) {
-                Button(L("Sıfırla"), role: .destructive) { model.zikir.reset() }
+                .tint(.white)
+                .accessibilityLabel(L("Seçenekler"))
             }
         }
+        .sheet(isPresented: $showEdit) {
+            ZikirCountSheet(zikir: zikir, count: count, rounds: rounds) { model.zikir.set(count: $0, rounds: $1) }
+        }
+        .sheet(isPresented: $showAdd) { NewZikirSheet { model.zikir.addCustom(name: $0, target: $1) } }
+        .confirmationDialog(L("\(zikir.name) sayacı sıfırlansın mı?"), isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(L("Sıfırla"), role: .destructive) { model.zikir.reset() }
+        }
+    }
+
+    /// Zikrin adı aynı zamanda seçim menüsüdür.
+    private var chooser: some View {
+        Menu {
+            Picker(L("Zikir"), selection: $model.zikir.selectedID) {
+                ForEach(model.zikir.all) { Text($0.target > 0 ? "\($0.name) (\($0.target))" : $0.name).tag($0.id) }
+            }
+            Button { showAdd = true } label: { Label(L("Yeni zikir ekle"), systemImage: "plus") }
+        } label: {
+            HStack(spacing: 8) {
+                Text(zikir.name).font(.sky(30, .heavy, relativeTo: .title)).tracking(-0.5)
+                    .lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.leading)
+                Image(systemName: "chevron.down").font(.body.weight(.bold))
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 22)
+    }
+
+    private var counter: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                BeadString(filled: count == 0 ? 0 : (count - 1) % 33 + 1)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: count)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("\(count)")
+                        .font(.custom("Schibsted Grotesk", fixedSize: 160).weight(.heavy))
+                        .tracking(-4)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.3)
+                    Text(zikir.target > 0 ? L("Tamamlanan tesbih: \(rounds)") : L("dokunarak sayın"))
+                        .font(.sky(18, .semibold))
+                }
+                .frame(width: geo.size.width * 0.62, alignment: .leading)
+                .padding(.leading, 22)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        }
+        .contentShape(Rectangle())
+    }
+
+    private var bottom: some View {
+        HStack {
+            Text(L("Bugün çekilen: \(model.goals.count(.zikir, on: model.today))"))
+            Spacer()
+            Button {
+                if model.zikir.undo() { model.goals.record(.zikir, -1, on: model.today) }
+            } label: {
+                Text(L("Geri al")).padding(.horizontal, 18).frame(minHeight: 48)
+                    .overlay(Rectangle().stroke(.white, lineWidth: 2)).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(count == 0 && rounds == 0)
+        }
+        .font(.sky(17, .bold))
+        .padding(.horizontal, 22)
+        .padding(.vertical, 14)
+        .background(Self.dark)
     }
 
     private func tap() {
         let completed = model.zikir.increment()
+        model.goals.record(.zikir, 1, on: model.today)
         if completed {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         } else {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
         }
-        withAnimation(.easeOut(duration: 0.08)) { pulse = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-            withAnimation(.easeOut(duration: 0.12)) { pulse = false }
+    }
+}
+
+/// Ekranın kenarında kıvrılan 33 taneli tesbih; çekilen taneler beyaz, sonuncusu büyüktür.
+private struct BeadString: View {
+    let filled: Int
+    @Environment(\.layoutDirection) private var direction
+
+    var body: some View {
+        GeometryReader { geo in
+            let points = (0..<33).map { position($0, in: geo.size) }
+            // Kısa ekranda taneler birbirine binmesin.
+            let bead = min(18, (geo.size.height - 44) / 32 * 0.88)
+            ZStack {
+                Path { $0.addLines(points) }.stroke(Color.black.opacity(0.28), lineWidth: 3)
+                ForEach(0..<33, id: \.self) { i in
+                    let last = i == filled - 1
+                    Circle()
+                        .fill(i < filled ? Color.white : Color(red: 0.85, green: 0.54, blue: 0.65))
+                        .frame(width: last ? bead * 2 : bead, height: last ? bead * 2 : bead)
+                        .position(points[i])
+                        .zIndex(last ? 1 : 0)
+                }
+            }
+            // Yer elle aynalanıyor; SwiftUI taneleri ikinci kez çevirmesin.
+            .environment(\.layoutDirection, .leftToRight)
         }
+        .accessibilityHidden(true)
+    }
+
+    private func position(_ i: Int, in size: CGSize) -> CGPoint {
+        let t = Double(i) / 32
+        let sway = min(46, size.width * 0.11)
+        let x = size.width - sway - 24 - sway * sin(t * .pi * 1.9)
+        return CGPoint(x: direction == .rightToLeft ? size.width - x : x, y: 22 + t * (size.height - 44))
+    }
+}
+
+/// Kullanıcının kendi zikri: adı ve kaçta bir tamamlanacağı.
+private struct NewZikirSheet: View {
+    let onSave: (String, Int) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var target = 33
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField(L("Zikrin adı"), text: $name)
+                Picker(L("Tesbih"), selection: $target) {
+                    ForEach([33, 99, 100, 300, 500, 1000], id: \.self) { Text("\($0)").tag($0) }
+                    Text(L("Serbest sayaç")).tag(0)
+                }
+            }
+            .navigationTitle(L("Yeni zikir ekle"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("Ekle")) { onSave(name, target); dismiss() }
+                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 }
 

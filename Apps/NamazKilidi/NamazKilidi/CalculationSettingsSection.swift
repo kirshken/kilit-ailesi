@@ -43,8 +43,6 @@ struct CalculationSettingsSection: View {
                     Button(L("Ayarları sıfırla")) { model.calculation.adjustments = PrayerAdjustments() }
                 }
             }
-        } header: {
-            Text(L("Vakit hesabı"))
         } footer: {
             Text(L("Otomatikte bulunduğunuz ülkenin yaygın yöntemi kullanılır. Türkiye'de Diyanet'in yöntemi; Diyanet'in yayınladığı vakitlerle en fazla 1 dakika fark olabilir."))
         }

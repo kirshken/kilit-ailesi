@@ -41,6 +41,10 @@ final class AppModel: ObservableObject {
     @Published var kaza: KazaLog {
         didSet { state.kaza = kaza; WidgetCenter.shared.reloadTimelines(ofKind: "KazaTakibi"); WidgetCenter.shared.reloadTimelines(ofKind: "OrucTakvimi") }
     }
+    /// Günlük hedefler ve gün içindeki sayılar.
+    @Published var goals: GoalBook {
+        didSet { state.goals = goals }
+    }
     @Published var zikir: ZikirState {
         didSet { state.zikir = zikir }
     }
@@ -80,6 +84,7 @@ final class AppModel: ObservableObject {
         notificationSettings = state.notifications
         kaza = state.kaza
         zikir = state.zikir
+        goals = state.goals
         ramadan = state.ramadan
         ramadanNotifications = state.ramadanNotifications
         iftarTable = state.iftarTable
@@ -107,6 +112,7 @@ final class AppModel: ObservableObject {
         notificationSettings = state.notifications
         kaza = state.kaza
         zikir = state.zikir
+        goals = state.goals
         ramadan = state.ramadan
         ramadanNotifications = state.ramadanNotifications
         themeChoice = state.theme

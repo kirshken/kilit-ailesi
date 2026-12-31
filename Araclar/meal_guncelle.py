@@ -54,3 +54,7 @@ for key, lang, name, note in PACKS:
                                         version=version, file=path.name, bytes=path.stat().st_size).items() if v is not None})
 index_path.write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 print(len(index), "meal hazır")
+
+# Uygulamayla gelen günün ayeti mealleri de aynı sürümde kalsın.
+import gunun_ayetleri
+gunun_ayetleri.main()

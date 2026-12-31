@@ -89,6 +89,11 @@ public final class KilitState {
         set { store.encode(newValue, forKey: KazaLog.storageKey) }
     }
 
+    public var goals: GoalBook {
+        get { store.decode(GoalBook.self, forKey: GoalBook.storageKey) ?? GoalBook() }
+        set { store.encode(newValue, forKey: GoalBook.storageKey) }
+    }
+
     public var zikir: ZikirState {
         get { store.decode(ZikirState.self, forKey: ZikirState.storageKey) ?? ZikirState() }
         set { store.encode(newValue, forKey: ZikirState.storageKey) }
@@ -153,7 +158,7 @@ public final class KilitState {
         LockSettings.storageKey, PrayerLog.storageKey, EmergencyUnlockPolicy.historyKey, "kilit.activeLock",
         PrayerLocation.storageKey, CalculationSettings.storageKey, RamadanLog.storageKey,
         RamadanNotificationSettings.storageKey, NotificationSettings.storageKey, KazaLog.storageKey,
-        ZikirState.storageKey, ThemeChoice.storageKey, "kilit.onboarded", EmergencyRequest.storageKey,
+        ZikirState.storageKey, GoalBook.storageKey, ThemeChoice.storageKey, "kilit.onboarded", EmergencyRequest.storageKey,
         "kilit.emergencyUnlockedActivity", IftarTableSettings.storageKey, FamilyMembership.storageKey,
         ChildLockPlan.appliedKey, "kilit.selection", "kilit.prayerTimes", PrayerTimeUpdater.locationKey,
         PrayerTimeUpdater.settingsKey,

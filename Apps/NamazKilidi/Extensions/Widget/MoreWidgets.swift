@@ -658,7 +658,7 @@ struct VerseWidget: Widget {
             VerseView(entry: entry)
         }
         .configurationDisplayName(L("Günün ayeti"))
-        .description(L("Her gün bir ayet; indirdiğiniz meal varsa anlamıyla birlikte."))
+        .description(L("Her gün bir ayet, anlamıyla birlikte."))
         .supportedFamilies([.systemMedium, .systemLarge, .accessoryRectangular])
     }
 }

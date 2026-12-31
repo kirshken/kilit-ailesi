@@ -118,8 +118,6 @@ struct NotificationSettingsSection: View {
                 }
                 .padding(.vertical, 2)
             }
-        } header: {
-            Text(L("Vakit bildirimleri"))
         } footer: {
             if NotificationScheduler.hasEzanSound {
                 Text(L("Ezan sesi yalnızca vaktinde gelen bildirimde çalar."))

@@ -18,7 +18,7 @@ public struct PrimaryButton: View {
                 .font(.headline)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .foregroundStyle(theme.card)
-                .background(theme.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(theme.accent, in: Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -43,7 +43,7 @@ public struct SecondaryButton: View {
     }
 }
 
-/// Yumuşak arka planlı kart.
+/// Kartsız bölüm: içerik doğrudan zeminde durur, altında ince bir çizgi vardır.
 public struct Card<Content: View>: View {
     @Environment(\.kilitTheme) private var theme
     private let content: Content
@@ -54,49 +54,13 @@ public struct Card<Content: View>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) { content }
-            .padding(Spacing.m)
+            .padding(.vertical, Spacing.m)
+            .padding(.horizontal, Spacing.xs)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.card, in: RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous).stroke(theme.track.opacity(0.6), lineWidth: 0.5))
+            .overlay(alignment: .bottom) { Rectangle().fill(theme.track).frame(height: 1) }
     }
 }
 
-/// Karşılama ekranlarının ortak düzeni: başlık, açıklama, tek ana düğme.
-public struct OnboardingPage: View {
-    private let systemImage: String
-    private let title: String
-    private let message: String
-    private let buttonTitle: String
-    private let action: () -> Void
-    @Environment(\.kilitTheme) private var theme
-
-    public init(systemImage: String, title: String, message: String, buttonTitle: String, action: @escaping () -> Void) {
-        self.systemImage = systemImage
-        self.title = title
-        self.message = message
-        self.buttonTitle = buttonTitle
-        self.action = action
-    }
-
-    public var body: some View {
-        VStack(spacing: Spacing.l) {
-            Spacer()
-            Image(systemName: systemImage)
-                .font(.system(size: 56))
-                .foregroundStyle(theme.accent)
-            Text(title)
-                .font(.title.bold())
-                .multilineTextAlignment(.center)
-            Text(message)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Spacer()
-            PrimaryButton(buttonTitle, action: action)
-        }
-        .padding(Spacing.l)
-    }
-}
 /// Simgeli bilgi satırı: küçük renkli simge, kalın başlık, kısa açıklama.
 public struct InfoRow: View {
     @Environment(\.kilitTheme) private var theme

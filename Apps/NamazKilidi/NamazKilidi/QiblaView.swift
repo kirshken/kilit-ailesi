@@ -47,12 +47,18 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
     private var up: [Double]?
     private var rotation: [[Double]]?
     private var solver = MagneticNorthSolver()
-    /// Pusula ile jiroskop arasındaki farkın son 20 saniyesi.
+    /// Sağlıklı alandan bulunan yön; iOS'un yönünden önce gelir.
+    private var anchor = HeadingAnchor()
+    private var anchoredAt = Date.distantPast
+    private var expected: MagneticModel.Field?
+    private var startedAt: Date?
+    /// Alandan bulunan yön ile jiroskop arasındaki farkın son 20 saniyesi.
     private var offsets: [(date: Date, value: Double)] = []
     private var isDisturbed = false
     /// Denetimin sonucu değişmeye başladığı an; anlık sıçrama ekranı değiştirmesin.
     private var changingSince: Date?
     private var hasJudged = false
+    private var judgedAt = Date.distantPast
 
     private let manager = CLLocationManager()
     private let motion = CMMotionManager()
@@ -94,6 +100,9 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
             heading = nil
             status = hasCompass ? .denied : .noSensor
         default:
+            #if DEBUG
+            CompassLog.put("BASLADI")
+            #endif
             manager.startUpdatingLocation()
             startMotion()
             if hasCompass { manager.startUpdatingHeading() }
@@ -115,9 +124,20 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
         let error = measured.error >= 0 ? measured.error : nil
         switch Qibla.quality(error: measured.error) {
         case .unusable: show(.needsCalibration, error: error)
-        case _ where isDisturbed: show(.disturbed, error: error)
-        case .approximate: show(.approximate, heading: measured.north, error: error)
-        case .precise: show(.ready, heading: measured.north, error: error)
+        case let quality:
+            let now = Date()
+            let found = yaw.flatMap { anchor.heading(yaw: $0, time: now.timeIntervalSinceReferenceDate) }
+            let north = found?.heading ?? measured.north
+            // Mıknatıs alanı ters çevirip şiddetini ve eğimini aynı bırakabilir; iOS çok farklı diyorsa ikisine de güvenme.
+            let conflicts = found?.isLive == true && abs(Qibla.turn(heading: north, bearing: measured.north)) > 20
+            if isDisturbed || conflicts {
+                show(.disturbed, heading: north, error: error)
+            } else if yaw != nil, !isTilted, found == nil, now.timeIntervalSince(startedAt ?? now) < 3 {
+                show(.waiting) // İlk saniyelerde iOS'un eski yönünü gösterip sonra sıçramasın.
+            } else {
+                let isSure = yaw == nil || found?.isLive == true
+                show(quality == .precise && isSure ? .ready : .approximate, heading: north, error: error)
+            }
         }
     }
 
@@ -132,19 +152,27 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
     /// iOS'un bildirdiği sapma tek başına yetmiyor: alan buraya uyuyor mu, kuzey yerinde duruyor mu?
     private func judge(field: [Double], north: Double) {
         guard let coordinate, let up, let yaw, !isTilted else { return }
-        let now = Date()
-        if offsets.last.map({ now.timeIntervalSince($0.date) >= 0.5 }) ?? true {
-            offsets.append((now, Qibla.normalized(north - yaw)))
+        let now = Date(), time = now.timeIntervalSinceReferenceDate
+        if startedAt == nil { startedAt = now }
+        if let expected, now.timeIntervalSince(anchoredAt) >= 0.1, let m = CompassHealth.measure(field: field, up: up) {
+            anchoredAt = now
+            anchor.add(time: time, heading: Qibla.normalized(m.heading + expected.declination), yaw: yaw,
+                       isHealthy: CompassHealth.canAnchor(total: m.total, inclination: m.inclination, expected: expected))
+        }
+        if now.timeIntervalSince(judgedAt) >= 0.5 {
+            if let found = anchor.heading(yaw: yaw, time: time), found.isLive { offsets.append((now, Qibla.normalized(found.heading - yaw))) }
             offsets.removeAll { now.timeIntervalSince($0.date) > 20 }
+            judgedAt = now
             let expected = MagneticModel.field(latitude: coordinate.latitude, longitude: coordinate.longitude, date: now)
+            self.expected = expected
             let solution = solver.solve().flatMap { CompassHealth.isUsable($0) ? $0 : nil }
             let solved = solution.map { (Qibla.normalized(yaw - $0.northYaw + expected.declination), $0.horizontal) }
-            var problem = CompassHealth.problem(heading: north, field: field, up: up, expected: expected,
+            var problem = CompassHealth.problem(field: field, up: up, expected: expected,
                                                 solved: solved, wasBad: isDisturbed)
-            if problem == nil, !CompassHealth.isSteady(offsets: offsets.map(\.value)) { problem = .unsteady }
+            if problem == nil, anchor.isUnsteady || !CompassHealth.isSteady(offsets: offsets.map(\.value)) { problem = .unsteady }
             #if DEBUG
             CompassLog.write(north: north, error: measured?.error, yaw: yaw, field: field, up: up, expected: expected,
-                             solution: solution, solved: solved?.0, problem: problem, shown: isDisturbed)
+                             solution: solution, solved: solved?.0, anchored: anchor.heading(yaw: yaw, time: time), problem: problem, shown: isDisturbed)
             #endif
             #if DEBUG
             if let raw = motion.magnetometerData?.magneticField {
@@ -173,7 +201,7 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
         guard let heading else { return }
         check = Check(source: source, difference: abs(Qibla.turn(heading: heading, bearing: trueHeading)), date: Date())
         #if DEBUG
-        CompassLog.put("KONTROL \(source) kaynak=\(Int(trueHeading.rounded())) pusula=\(Int(heading.rounded())) fark=\(Int(check!.difference.rounded()))")
+        CompassLog.put("KONTROL \(source) kaynak=\(Int(trueHeading.rounded())) ok=\(Int(heading.rounded())) ios=\(Int((measured?.north ?? -1).rounded())) fark=\(Int(check!.difference.rounded()))")
         #endif
     }
 
@@ -212,6 +240,9 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
     }
 
     func stop() {
+        #if DEBUG
+        CompassLog.put("DURDU")
+        #endif
         motion.stopDeviceMotionUpdates()
         motion.stopMagnetometerUpdates()
         isTilted = false
@@ -223,6 +254,9 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
         up = nil
         rotation = nil
         solver.reset()
+        anchor.reset()
+        expected = nil
+        startedAt = nil
         offsets = []
         isDisturbed = false
         changingSince = nil
@@ -266,11 +300,14 @@ final class CompassModel: NSObject, ObservableObject, CLLocationManagerDelegate 
 
 /// Kıble sekmesi: telefonla birlikte dönen pusula ya da çevrenizin haritasında kıble çizgisi.
 struct QiblaView: View {
+    /// Sekmesi açık mı. Görünmeyen sekme de canlı kalır; konum ve pusula yalnızca açıkken çalışır.
+    let isActive: Bool
     @EnvironmentObject private var model: AppModel
     @Environment(\.kilitTheme) private var theme
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var compass = CompassModel()
-    @State private var mode = Mode.compass
+    /// Harita çizgisi pusula hatasından etkilenmediği için önce o açılır.
+    @State private var mode = Mode.map
     @State private var isAligned = false
     @State private var comparing: CompassModel.Check.Source?
     /// Kadranın dönüşü; 359° → 0° geçişinde geri sarmasın diye sınırsız birikir.
@@ -288,30 +325,30 @@ struct QiblaView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: Spacing.m) {
-                Picker(L("Gösterim"), selection: $mode) {
-                    Text(L("Pusula")).tag(Mode.compass)
-                    Text(L("Harita")).tag(Mode.map)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, Spacing.m)
-
+            Group {
                 switch mode {
-                case .compass: compassPage
+                case .compass:
+                    compassPage
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(L("Harita")) { mode = .map }
+                            }
+                        }
                 case .map: mapPage
                 }
             }
-            .padding(.top, Spacing.s)
-            .background(theme.background.ignoresSafeArea())
+            .toolbar(mode == .map ? .hidden : .visible, for: .navigationBar)
+            .background(Sky.paper.ignoresSafeArea())
             .navigationTitle(L("Kıble"))
             .navigationBarTitleDisplayMode(.inline)
         }
         .sheet(isPresented: Binding(get: { comparing != nil }, set: { if !$0 { comparing = nil } })) {
             if comparing == .map { QiblaVerifyView(compass: compass) } else { SunCheckView(compass: compass) }
         }
-        .onAppear { compass.start(); follow(compass.heading) }
+        .onAppear { if isActive { compass.start(); follow(compass.heading) } }
         .onDisappear { compass.stop() }
-        .onChange(of: scenePhase) { if $0 == .active { compass.start() } else if $0 == .background { compass.stop() } }
+        .onChange(of: isActive) { if $0 { compass.start(); follow(compass.heading) } else { compass.stop() } }
+        .onChange(of: scenePhase) { if $0 == .active { if isActive { compass.start() } } else if $0 == .background { compass.stop() } }
         .onChange(of: compass.heading) { follow($0) }
         .onChange(of: bearing) { _ in follow(compass.heading) }
         .onChange(of: compass.status) { _ in follow(compass.heading) }
@@ -321,7 +358,7 @@ struct QiblaView: View {
 
     private var errorText: String { String(Int((compass.accuracy ?? 0).rounded(.up))) }
     private var pointsAtQibla: Bool { turn.map { abs($0) <= Self.tolerance } == true }
-    private var isTrusted: Bool { !compass.isTilted && compass.check?.agrees != false && [.ready, .approximate].contains(compass.status) }
+    private var isTrusted: Bool { !compass.isTilted && compass.check?.agrees != false && [.ready, .approximate, .disturbed].contains(compass.status) }
 
     /// Güneş uygunsa ve yön daha doğrulanmadıysa kontrol öne çıkar.
     private var offersSun: Bool {
@@ -347,8 +384,8 @@ struct QiblaView: View {
                 if offersSun {
                     PrimaryButton(L("Güneş'le kontrol et")) { comparing = .sun }
                 }
-                if compass.status == .needsCalibration || compass.status == .disturbed {
-                    CalibrationGuide(error: compass.status == .disturbed ? nil : compass.accuracy)
+                if compass.status == .needsCalibration {
+                    CalibrationGuide(error: compass.accuracy)
                         .frame(maxWidth: 320)
                 } else {
                     CompassDial(rotation: dialRotation, bearing: bearing, isLive: compass.heading != nil,
@@ -373,8 +410,6 @@ struct QiblaView: View {
                 }
             } else if compass.status == .needsCalibration {
                 Label(L("Pusulayı ayarlayın"), systemImage: "exclamationmark.triangle.fill").font(.title2.bold())
-            } else if compass.status == .disturbed {
-                Label(L("Pusula burada güvenilir değil"), systemImage: "exclamationmark.triangle.fill").font(.title2.bold())
             } else if compass.status == .denied {
                 Label(L("Konum izni kapalı"), systemImage: "location.slash.fill").font(.title2.bold())
             } else if let turn {
@@ -439,8 +474,10 @@ struct QiblaView: View {
                             message: L("Olası sapma ±\(errorText)°. Daha kesin sonuç için telefonu havada birkaç kez 8 çizerek döndürün."))
                 }
             case .disturbed:
-                InfoRow(systemImage: "exclamationmark.triangle.fill", title: L("Manyetik alan bozuk"),
-                        message: L("Yanlış yön göstermemek için ok gizlendi. Kılıfı çıkarın, metal eşyadan, bilgisayardan ve araçtan birkaç metre uzaklaşın, telefonu havada 8 çizerek döndürün. Yönü Harita bölümünden de bulabilirsiniz."))
+                if let check = compass.check { checkResult(check) } else {
+                    InfoRow(systemImage: "scope", title: L("Pusula yaklaşık gösteriyor"),
+                            message: L("Ok çalışıyor ama sapabilir. Yakındaki metal, bilgisayar, araç ya da mıknatıslı kılıf pusulayı etkileyebilir. Yönü Güneş'le ya da haritayla karşılaştırın."))
+                }
             case .needsCalibration:
                 InfoRow(systemImage: "exclamationmark.triangle.fill", title: L("Pusulayı ayarlayın"),
                         message: L("Ölçüm şu an güvenilir değil. Mıknatıslı kılıfı çıkarın, metalden uzaklaşın ve telefonu havada birkaç kez 8 çizerek döndürün."))
@@ -456,6 +493,9 @@ struct QiblaView: View {
             case .noSensor:
                 InfoRow(systemImage: "iphone.slash", title: L("Bu cihazda pusula yok"),
                         message: L("Kadranın üstünü kuzeye çevirirseniz ok kıbleyi gösterir."))
+            }
+            if compass.status == .disturbed || compass.status == .needsCalibration || compass.check?.agrees == false {
+                PrimaryButton(L("Haritadan bul")) { mode = .map }
             }
             if compass.heading != nil {
                 if !offersSun {
@@ -478,17 +518,61 @@ struct QiblaView: View {
     // MARK: Harita
 
     private var mapPage: some View {
-        VStack(spacing: Spacing.m) {
+        VStack(spacing: 0) {
             QiblaMap(latitude: latitude, longitude: longitude, bearing: bearing,
-                     isPrecise: compass.coordinate != nil, lineColor: UIColor(theme.accent))
-                .clipShape(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
-            Text(compass.coordinate != nil
-                 ? L("Çizgi bulunduğunuz yerden kıbleye gider. Çevrenizdeki sokak ve binalara göre yönünüzü bulabilirsiniz.")
-                 : L("Konum alınamadığı için çizgi \(model.location.name) merkezinden başlıyor."))
-                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                     isPrecise: compass.coordinate != nil, lineColor: UIColor(Sky.amber))
+                .ignoresSafeArea(edges: .top)
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                HStack(alignment: .center) {
+                    Text("\(Int(bearing.rounded()))°")
+                        .font(.custom("Schibsted Grotesk", fixedSize: 88).weight(.heavy))
+                        .tracking(-3)
+                        .accessibilityLabel(L("Kıble, kuzeyden \(Int(bearing.rounded()))°"))
+                    Spacer()
+                    Button { mode = .compass } label: { miniCompass }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L("Pusulayı büyüt"))
+                }
+                Text(compass.coordinate != nil
+                     ? L("Çizgi kıbleyi gösterir, pusuladan etkilenmez. Üzerinde uzaktaki bir bina ya da sokak seçin ve yüzünüzü oraya dönün.")
+                     : L("Konum alınamadığı için çizgi \(model.location.name) merkezinden başlıyor."))
+                    .font(.sky(17, .semibold, relativeTo: .body))
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Text(L("Kâbe'ye \(Int((Qibla.distanceKm(latitude: latitude, longitude: longitude) / 10).rounded() * 10).formatted()) km"))
+                    Spacer()
+                    Button { mode = .compass } label: {
+                        Text(L("Pusulayı büyüt")).underline().frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                .font(.sky(16, .bold, relativeTo: .callout))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 22)
+            .padding(.top, 10)
+            .padding(.bottom, Spacing.s)
+            .background(Sky.day)
         }
-        .padding(.horizontal, Spacing.m)
-        .padding(.bottom, Spacing.m)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// Haritanın yanındaki küçük pusula. Ölçüm yoksa ya da telefon dikse ok gösterilmez.
+    private var miniCompass: some View {
+        ZStack {
+            Circle().stroke(.white, lineWidth: 3)
+            Rectangle().fill(.white).frame(width: 5, height: 11).frame(maxHeight: .infinity, alignment: .top)
+            if turn != nil, !compass.isTilted, isTrusted {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 40, weight: .black))
+                    .foregroundStyle(Sky.amber)
+                    .rotationEffect(.degrees(dialRotation + bearing))
+            } else {
+                Image(systemName: "safari").font(.system(size: 34, weight: .semibold))
+            }
+        }
+        .frame(width: 88, height: 88)
+        .contentShape(Circle())
     }
 }
 
@@ -821,16 +905,25 @@ struct QiblaMap: UIViewRepresentable {
             let far = CLLocationCoordinate2D(
                 latitude: latitude + km * cos(b) / 111.32,
                 longitude: longitude + km * sin(b) / (111.32 * cos(latitude * .pi / 180)))
-            map.addOverlay(MKPolyline(coordinates: [here, far], count: 2))
-            map.setRegion(MKCoordinateRegion(center: here, latitudinalMeters: 500, longitudinalMeters: 500), animated: false)
+            let edge = MKPolyline(coordinates: [here, far], count: 2)
+            edge.title = "kenar"
+            map.addOverlays([edge, MKPolyline(coordinates: [here, far], count: 2)])
+            // Konum birkaç metre oynayınca kullanıcının yakınlaştırdığı ya da çevirdiği görünüm bozulmasın.
+            let place = CLLocation(latitude: latitude, longitude: longitude)
+            if let shown = context.coordinator.shown, shown.distance(from: place) < 100 { return }
+            context.coordinator.shown = place
+            map.setRegion(MKCoordinateRegion(center: here, latitudinalMeters: 300, longitudinalMeters: 300), animated: false)
         } else {
+            context.coordinator.shown = nil
             let kaaba = CLLocationCoordinate2D(latitude: Qibla.kaabaLatitude, longitude: Qibla.kaabaLongitude)
             let k = MKPointAnnotation()
             k.coordinate = kaaba
             k.title = L("Kâbe")
             map.addAnnotation(k)
             let line = MKGeodesicPolyline(coordinates: [here, kaaba], count: 2)
-            map.addOverlay(line)
+            let edge = MKGeodesicPolyline(coordinates: [here, kaaba], count: 2)
+            edge.title = "kenar"
+            map.addOverlays([edge, line])
             map.setVisibleMapRect(line.boundingMapRect,
                                   edgePadding: UIEdgeInsets(top: 70, left: 50, bottom: 50, right: 50), animated: false)
         }
@@ -840,13 +933,17 @@ struct QiblaMap: UIViewRepresentable {
 
     final class Coordinator: NSObject, MKMapViewDelegate {
         var key = ""
+        /// Görünümün en son ortalandığı kesin konum.
+        var shown: CLLocation?
         var lineColor: UIColor
         init(lineColor: UIColor) { self.lineColor = lineColor }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+            // Koyu kenar: çizgi açık renkli çatı ve yollarda da seçilsin.
             let r = MKPolylineRenderer(overlay: overlay)
-            r.strokeColor = lineColor
-            r.lineWidth = 6
+            let isEdge = (overlay as? MKPolyline)?.title == "kenar"
+            r.strokeColor = isEdge ? UIColor(Sky.ink) : lineColor
+            r.lineWidth = isEdge ? 12 : 7
             r.lineCap = .round
             return r
         }
@@ -867,14 +964,16 @@ struct QiblaMap: UIViewRepresentable {
 }
 
 #if DEBUG
-/// `KIBLE_GUNLUK=1` ile açılınca pusula denetimini Documents/kible-gunluk.txt dosyasına yazar. Konum yazılmaz.
+/// Deneme derlemesinde pusula denetimini Documents/kible-gunluk.txt dosyasının sonuna ekler. Konum yazılmaz.
 @MainActor
 enum CompassLog {
     private static let file: FileHandle? = {
-        guard ProcessInfo.processInfo.environment["KIBLE_GUNLUK"] != nil else { return nil }
         let url = URL.documentsDirectory.appendingPathComponent("kible-gunluk.txt")
-        FileManager.default.createFile(atPath: url.path, contents: nil)
-        return try? FileHandle(forWritingTo: url)
+        if !FileManager.default.fileExists(atPath: url.path) { FileManager.default.createFile(atPath: url.path, contents: nil) }
+        let handle = try? FileHandle(forWritingTo: url)
+        _ = try? handle?.seekToEnd()
+        handle?.write(Data("ACILIS \(Date().formatted(.iso8601))\n".utf8))
+        return handle
     }()
 
     static func put(_ line: String) {
@@ -882,13 +981,14 @@ enum CompassLog {
     }
 
     static func write(north: Double, error: Double?, yaw: Double, field: [Double], up: [Double], expected: MagneticModel.Field,
-                      solution: MagneticNorthSolver.Solution?, solved: Double?, problem: CompassHealth.Problem?, shown: Bool) {
+                      solution: MagneticNorthSolver.Solution?, solved: Double?, anchored: (heading: Double, isLive: Bool)?, problem: CompassHealth.Problem?, shown: Bool) {
         guard file != nil else { return }
         func f(_ x: Double?) -> String { x.map { String(format: "%.1f", $0) } ?? "-" }
         let m = CompassHealth.measure(field: field, up: up)
         put(["pusula=\(f(north)) sapma=\(f(error)) jiro=\(f(yaw))",
              "alandan=\(f(m.map { Qibla.normalized($0.heading + expected.declination) })) alan=\(f(m?.total))/\(f(expected.total)) egim=\(f(m?.inclination))/\(f(expected.inclination))",
              "ham=\(f(solved)) yatay=\(f(solution?.horizontal))/\(f(expected.horizontal))",
+             "capa=\(f(anchored?.heading)) \(anchored?.isLive == true ? "canli" : "korunan")",
              "sorun=\(problem.map { "\($0)" } ?? "yok") gizli=\(shown)"].joined(separator: " | "))
     }
 }

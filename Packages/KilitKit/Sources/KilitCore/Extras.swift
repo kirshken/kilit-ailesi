@@ -219,7 +219,45 @@ public struct ZikirState: Codable, Hashable, Sendable {
         self.rounds = rounds
     }
 
-    public var selected: Zikir { Zikir.presets.first { $0.id == selectedID } ?? Zikir.presets[0] }
+    /// Kullanıcının eklediği zikirler. Eski kayıtlarda bulunmaz.
+    private var added: [Zikir]?
+
+    public var custom: [Zikir] { added ?? [] }
+    public var all: [Zikir] { Zikir.presets + custom }
+    public var selected: Zikir { all.first { $0.id == selectedID } ?? Zikir.presets[0] }
+
+    /// Kendi zikrini ekler ve seçer. `target` 0 ise serbest sayaç.
+    @discardableResult
+    public mutating func addCustom(name: String, target: Int) -> Zikir? {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        let zikir = Zikir(id: UUID().uuidString, name: name, target: min(max(0, target), Self.maximumEntry))
+        added = custom + [zikir]
+        selectedID = zikir.id
+        return zikir
+    }
+
+    public mutating func removeCustom(_ id: String) {
+        added?.removeAll { $0.id == id }
+        counts[id] = nil
+        rounds[id] = nil
+        if selectedID == id { selectedID = Zikir.presets[0].id }
+    }
+
+    /// Son sayımı geri alır; geri alınacak sayı yoksa `false`.
+    @discardableResult
+    public mutating func undo() -> Bool {
+        let z = selected
+        if count(z.id) > 0 {
+            counts[z.id] = count(z.id) - 1
+        } else if z.target > 0, let done = rounds[z.id], done > 0 {
+            rounds[z.id] = done - 1
+            counts[z.id] = z.target - 1
+        } else {
+            return false
+        }
+        return true
+    }
 
     public func count(_ id: String) -> Int { counts[id] ?? 0 }
 

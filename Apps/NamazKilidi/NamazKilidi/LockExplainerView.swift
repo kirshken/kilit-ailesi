@@ -11,103 +11,29 @@ struct LockExplainerView: View {
     var secondaryTitle: String? = nil
     var secondaryAction: (() -> Void)? = nil
 
-    var body: some View {
-        VStack(spacing: Spacing.m) {
-            ScrollView {
-                VStack(spacing: Spacing.l) {
-                    LockIllustration()
-                        .padding(.top, Spacing.m)
-                    VStack(spacing: Spacing.s) {
-                        Text(L("Kilit nasıl çalışır?"))
-                            .font(.title2.bold())
-                        Text(L("Dört kısa madde, sonra Apple izin isteyecek."))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    .multilineTextAlignment(.center)
-
-                    VStack(alignment: .leading, spacing: Spacing.m) {
-                        InfoRow(systemImage: "square.grid.2x2.fill",
-                                title: L("Sadece seçtiğiniz uygulamalar"),
-                                message: L("Sosyal medya, oyun ya da istediğiniz uygulamalar. Telefon ve Mesajlar açık kalır."))
-                        InfoRow(systemImage: "clock.fill",
-                                title: L("Yalnızca namaz vaktinde"),
-                                message: L("\(settings.rangeText) Ayarlar'dan değiştirebilirsiniz."))
-                        InfoRow(systemImage: "checkmark.circle.fill",
-                                title: L("\"Kıldım\" deyince açılır"),
-                                message: L("Acil bir durumda kilit ekranındaki düğmeyle, kısa bir beklemeden sonra da açabilirsiniz."))
-                        InfoRow(systemImage: "lock.shield.fill",
-                                title: L("Her şey telefonunuzda"),
-                                message: L("Hangi uygulamayı ne kadar kullandığınızı göremeyiz. Hiçbir bilgi dışarı gönderilmez."))
-                    }
-                }
-                .padding(.horizontal, Spacing.l)
-            }
-
-            VStack(spacing: Spacing.xs) {
-                Text(L("Apple'ın penceresinde \"Ekran Süresi\" iznini onaylamanız yeterli. Uygulamayı silince izin de kalkar."))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.bottom, Spacing.xs)
-                PrimaryButton(primaryTitle, action: primaryAction)
-                if let secondaryTitle, let secondaryAction {
-                    SecondaryButton(secondaryTitle, action: secondaryAction)
-                }
-            }
-            .padding(.horizontal, Spacing.l)
-            .padding(.bottom, Spacing.m)
-        }
-    }
-}
-
-/// Küçük çizim: bir telefon, birkaç uygulama, bazıları kilitli; üstte vakit rozeti.
-struct LockIllustration: View {
-    @Environment(\.kilitTheme) private var theme
-
-    private let tiles: [(Color, Bool)] = [
-        (.pink, true), (.blue, false), (.orange, true),
-        (.green, false), (.purple, true), (.teal, false),
-        (.indigo, false), (.red, true), (.yellow, false),
-    ]
+    /// Kurulum dışında açılınca ilerleme çizgileri gizlenir.
+    var showsProgress = true
 
     var body: some View {
-        ZStack(alignment: .top) {
-            RoundedRectangle(cornerRadius: 28)
-                .fill(Color(.secondarySystemBackground))
-                .overlay(RoundedRectangle(cornerRadius: 28).stroke(Color(.separator), lineWidth: 1))
-                .frame(width: 150, height: 200)
-
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(30), spacing: 12), count: 3), spacing: 12) {
-                ForEach(tiles.indices, id: \.self) { i in
-                    let (color, locked) = tiles[i]
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(color.opacity(locked ? 0.25 : 0.85))
-                            .frame(width: 30, height: 30)
-                        if locked {
-                            Image(systemName: "lock.fill")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundStyle(theme.accent)
-                        }
-                    }
-                }
-            }
-            .padding(.top, 58)
-
-            HStack(spacing: 4) {
-                Image(systemName: "moon.stars.fill")
-                Text(L("Öğle vakti"))
-            }
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(theme.accent, in: Capsule())
-            .offset(y: 16)
+        IntroPage(slot: .aksam, showsProgress: showsProgress, title: L("Kilit nasıl çalışır?"),
+                  message: L("Dört kısa madde, sonra Apple izin isteyecek.")) {
+            IntroPoint(title: L("Sadece seçtiğiniz uygulamalar"),
+                       text: L("Sosyal medya, oyun ya da istediğiniz uygulamalar. Telefon ve Mesajlar açık kalır."))
+            IntroPoint(title: L("Yalnızca namaz vaktinde"),
+                       text: L("\(settings.rangeText) Ayarlar'dan değiştirebilirsiniz."))
+            IntroPoint(title: L("\"Kıldım\" deyince açılır"),
+                       text: L("Acil bir durumda kilit ekranındaki düğmeyle, kısa bir beklemeden sonra da açabilirsiniz."))
+            IntroPoint(title: L("Her şey telefonunuzda"),
+                       text: L("Hangi uygulamayı ne kadar kullandığınızı göremeyiz. Hiçbir bilgi dışarı gönderilmez."))
+            Text(L("Apple'ın penceresinde \"Ekran Süresi\" iznini onaylamanız yeterli. Uygulamayı silince izin de kalkar."))
+                .font(.sky(15, relativeTo: .footnote))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(22)
+        } footer: {
+            IntroButton(primaryTitle, .aksam, action: primaryAction)
+            if let secondaryTitle, let secondaryAction { IntroLink(secondaryTitle, action: secondaryAction) }
         }
-        .frame(height: 200)
-        .accessibilityHidden(true)
     }
 }
 
@@ -126,22 +52,27 @@ struct LockSetupView: View {
                         primaryTitle: L("Devam et"),
                         primaryAction: {
                             Task { await model.requestAuthorization() }
-                        }
+                        },
+                        showsProgress: false
                     )
                 } else {
-                    OnboardingPage(
-                        systemImage: model.hasSelection ? "checkmark.circle.fill" : "apps.iphone",
-                        title: model.hasSelection ? L("Kilit hazır") : L("Hangi uygulamalar kilitlensin?"),
-                        message: model.hasSelection
-                            ? L("Bir sonraki vakitte seçtiğiniz uygulamalar kilitlenecek.")
-                            : L("Genelde sosyal medya ve oyunlar seçilir. Telefon, Mesajlar ve Haritalar'ı seçmemenizi öneririz."),
-                        buttonTitle: model.hasSelection ? L("Tamam") : L("Uygulamaları seç")
-                    ) {
-                        if model.hasSelection { dismiss() } else { showPicker = true }
+                    IntroPage(slot: .aksam, showsProgress: false,
+                              title: model.hasSelection ? L("Kilit hazır") : L("Hangi uygulamalar kilitlensin?"),
+                              message: model.hasSelection
+                                  ? L("Bir sonraki vakitte seçtiğiniz uygulamalar kilitlenecek.")
+                                  : L("Genelde sosyal medya ve oyunlar seçilir. Telefon, Mesajlar ve Haritalar'ı seçmemenizi öneririz.")) {
+                        EmptyView()
+                    } footer: {
+                        IntroButton(model.hasSelection ? L("Tamam") : L("Uygulamaları seç"), .aksam) {
+                            if model.hasSelection { dismiss() } else { showPicker = true }
+                        }
                     }
                     .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
                 }
             }
+            .toolbarBackground(Sky.sunset, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L("Kapat")) { dismiss() }

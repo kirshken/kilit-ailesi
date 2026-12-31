@@ -21,6 +21,7 @@ public enum SunPosition {
 
 /// iPhone pusulası metal ya da mıknatıs yanında da küçük sapma bildirebiliyor.
 /// Bu yüzden ölçülen alan, o yerde olması gerekenle ayrıca karşılaştırılır.
+/// Sonuç yalnızca uyarıdır, oku gizletmez: o sırada yön `HeadingAnchor` ile ya da iOS'tan gelir.
 ///
 /// Sınırı: alanın şiddetini ve eğimini değiştirmeden yönünü çeviren, telefon gezdirilince de değişmeyen
 /// bir bozulma buradan görünmez. O yüzden kesin söz yalnızca Güneş ya da harita kontrolünden sonra verilir.
@@ -30,7 +31,7 @@ public enum CompassHealth {
         case strength
         /// Alanın yere eğimi yanlış.
         case inclination
-        /// Bildirilen yön, alandan ya da ham ölçümden hesaplanan yönle uyuşmuyor.
+        /// Alandan hesaplanan yön, ham ölçümden hesaplananla uyuşmuyor.
         case disagreement
         /// Telefon hareket ettikçe kuzey yer değiştiriyor: yakında metal var.
         case unsteady
@@ -58,18 +59,22 @@ public enum CompassHealth {
         return (Qibla.normalized(atan2(east[1], north[1]) * 180 / .pi), atan2(down, horizontal) * 180 / .pi, total)
     }
 
-    /// `heading`: iOS'un gerçek kuzeye göre bildirdiği yön. `solved`: ham ölçümden ayrıca bulunan yön ve yatay alan.
+    /// `solved`: ham ölçümden ayrıca bulunan gerçek yön ve yatay alan.
     /// `wasBad`: sınırda yanıp sönmesin diye düzelmiş saymak daha sıkıdır.
-    public static func problem(heading: Double, field: [Double], up: [Double], expected: MagneticModel.Field,
+    public static func problem(field: [Double], up: [Double], expected: MagneticModel.Field,
                                solved: (heading: Double, horizontal: Double)? = nil, wasBad: Bool = false) -> Problem? {
         guard let m = measure(field: field, up: up) else { return .strength }
-        if abs(m.total / expected.total - 1) > (wasBad ? 0.11 : 0.15) { return .strength }
-        if let solved, abs(solved.horizontal / expected.horizontal - 1) > (wasBad ? 0.15 : 0.2) { return .strength }
-        if abs(m.inclination - expected.inclination) > (wasBad ? 9 : 12) { return .inclination }
+        if abs(m.total / expected.total - 1) > (wasBad ? 0.2 : 0.25) { return .strength }
+        if let solved, abs(solved.horizontal / expected.horizontal - 1) > (wasBad ? 0.2 : 0.25) { return .strength }
+        if abs(m.inclination - expected.inclination) > (wasBad ? 14 : 18) { return .inclination }
         let limit = wasBad ? 15.0 : 20.0
-        if abs(Qibla.turn(heading: m.heading + expected.declination, bearing: heading)) > limit { return .disagreement }
-        if let solved, abs(Qibla.turn(heading: solved.heading, bearing: heading)) > limit { return .disagreement }
+        if let solved, abs(Qibla.turn(heading: solved.heading, bearing: m.heading + expected.declination)) > limit { return .disagreement }
         return nil
+    }
+
+    /// Alan yönü ondan hesaplayacak kadar sağlıklı mı? Uyarı sınırından daha sıkıdır.
+    public static func canAnchor(total: Double, inclination: Double, expected: MagneticModel.Field) -> Bool {
+        abs(total / expected.total - 1) <= 0.15 && abs(inclination - expected.inclination) <= 12
     }
 
     /// Ham ölçüm çözümü ancak telefon yeterince döndüyse ve ölçümler tutarlıysa kullanılır.

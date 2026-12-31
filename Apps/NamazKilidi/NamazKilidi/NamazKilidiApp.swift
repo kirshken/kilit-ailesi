@@ -8,6 +8,7 @@ struct NamazKilidiApp: App {
     @StateObject private var model: AppModel
     @StateObject private var family: FamilyStore
     @StateObject private var quran = QuranStore()
+    @StateObject private var recitation = RecitationPlayer()
     @StateObject private var weather = WeatherModel()
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
 
@@ -23,6 +24,7 @@ struct NamazKilidiApp: App {
                 .environmentObject(model)
                 .environmentObject(family)
                 .environmentObject(quran)
+                .environmentObject(recitation)
                 .environmentObject(weather)
                 .environment(\.kilitTheme, model.theme)
                 .tint(model.theme.accent)
@@ -58,36 +60,39 @@ struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var family: FamilyStore
     @Environment(\.scenePhase) private var scenePhase
-    @State private var tab = Tab.vakitler
+    @State private var tab = Tab.bugun
+    @State private var welcomed = false
     @AppStorage(AgeGate.storageKey) private var ageGate = AgeGate.Result.unknown.rawValue
 
-    enum Tab { case vakitler, takip, kuran, kible, zikir }
+    enum Tab { case bugun, kuran, kible, hedef, kilit }
 
     var body: some View {
         Group {
-            if ageGate != AgeGate.Result.allowed.rawValue {
+            if ageGate == AgeGate.Result.unknown.rawValue, !model.hasCompletedOnboarding, !welcomed {
+                WelcomeView { welcomed = true }
+            } else if ageGate != AgeGate.Result.allowed.rawValue {
                 AgeGateView()
             } else if model.hasCompletedOnboarding {
-                TabView(selection: $tab) {
-                    HomeView()
-                        .tabItem { Label(L("Vakitler"), systemImage: "clock.fill") }
-                        .tag(Tab.vakitler)
-                    TrackingView()
-                        .tabItem {
-                            Label(AppConfig.lockFeatureEnabled ? L("Takip") : L("Kaza"),
-                                  systemImage: AppConfig.lockFeatureEnabled ? "lock.shield" : "checkmark.circle")
+                VStack(spacing: 0) {
+                    TabView(selection: $tab) {
+                        Group {
+                            HomeView().tag(Tab.bugun)
+                            QuranView().tag(Tab.kuran)
+                            QiblaView(isActive: tab == .kible).tag(Tab.kible)
+                            GoalsView().tag(Tab.hedef)
+                            if AppConfig.lockFeatureEnabled { NavigationStack { LockTabView() }.tag(Tab.kilit) }
                         }
-                        .tag(Tab.takip)
-                    QuranView()
-                        .tabItem { Label(L("Kur'an"), systemImage: "book") }
-                        .tag(Tab.kuran)
-                    QiblaView()
-                        .tabItem { Label(L("Kıble"), systemImage: "safari") }
-                        .tag(Tab.kible)
-                    ZikirView()
-                        .tabItem { Label(L("Zikir"), image: "Tesbih") }
-                        .tag(Tab.zikir)
+                        .toolbar(.hidden, for: .tabBar)
+                    }
+                    SkyTabBar(selection: $tab, items: [
+                        .init(tab: .bugun, title: L("Bugün"), color: Sky.amber),
+                        .init(tab: .kuran, title: L("Kur'an"), color: Sky.nightMark),
+                        .init(tab: .kible, title: L("Kıble"), color: Sky.day),
+                        .init(tab: .hedef, title: L("Hedef"), color: Sky.amber),
+                    ] + (AppConfig.lockFeatureEnabled ? [.init(tab: .kilit, title: L("Kilit"), color: Sky.sunset)] : []))
                 }
+                // Arama klavyesi açılınca sekme çubuğu yukarı çıkmasın.
+                .ignoresSafeArea(.keyboard, edges: .bottom)
             } else {
                 OnboardingView()
             }

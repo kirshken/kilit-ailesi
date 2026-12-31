@@ -3,69 +3,50 @@ import FamilyControls
 import KilitCore
 import KilitDesign
 
-/// Vakitler sekmesi: şehir, gökyüzü yayı ve geri sayım, günün altı vakti, kilit özeti.
+/// Bugün sekmesi: günün altı vakti gökyüzünün renklerinde tam genişlik şeritler.
+/// İçinde bulunulan vakit büyür ve sıradaki vakte kalanı gösterir.
 struct HomeView: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.kilitTheme) private var theme
+    @EnvironmentObject private var quran: QuranStore
+    @EnvironmentObject private var weather: WeatherModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showLocations = false
     @State private var showLockSetup = false
     @State private var showSettings = false
     @State private var showWeather = false
-    @EnvironmentObject private var quran: QuranStore
-    @EnvironmentObject private var weather: WeatherModel
+    /// Kullanıcının açtığı vakit; `nil` ise içinde bulunulan vakit açıktır.
+    @State private var opened: TimeSlot?
+
+    enum HomeRoute: Hashable { case religiousDays, ramadan }
 
     var body: some View {
         NavigationStack {
-            content
-                .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(for: HomeRoute.self) { route in
-                    switch route {
-                    case .religiousDays: ReligiousDaysView()
-                    case .ramadan: RamadanView()
-                    case .lock: LockTabView()
+            VStack(spacing: 0) {
+                header
+                GeometryReader { geo in
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        ScrollView {
+                            VStack(spacing: 0) {
+                                // Altında devamı olduğu görünsün diye ilk satırın başı ekranda kalır.
+                                bands(now: context.date)
+                                    .frame(minHeight: max(0, geo.size.height - 62))
+                                more(now: context.date)
+                            }
+                        }
                     }
                 }
-        }
-        .task(id: model.location) { await weather.refresh(for: model.location) }
-    }
-
-    enum HomeRoute: Hashable { case religiousDays, lock, ramadan }
-
-    private var content: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let now = context.date
-            let moment = PrayerMoment(now: now, today: model.todayTimes, tomorrow: model.tomorrowTimes)
-            ScrollView {
-                VStack(spacing: Spacing.m - 4) {
-                    header
-                    if let moment {
-                        SkyCard(
-                            now: now,
-                            arc: SkyArc(now: now, yesterday: model.yesterdayTimes, today: model.todayTimes, tomorrow: model.tomorrowTimes),
-                            today: model.todayTimes,
-                            next: moment.next,
-                            nextDate: moment.nextDate,
-                            dateLine: "\(TurkishDate.gregorian(now, calendar: model.calendar)) · \(model.hijriToday)",
-                            calendar: model.calendar
-                        )
-                    }
-                    timesCard(moment, now: now)
-                    if let verse = quran.dailyVerse(for: model.today) { verseCard(verse) }
-                    NavigationLink(value: HomeRoute.ramadan) { ramadanCard(now: now) }
-                        .buttonStyle(.plain)
-                    NavigationLink(value: HomeRoute.religiousDays) { religiousCard }
-                        .buttonStyle(.plain)
-                    if AppConfig.lockFeatureEnabled {
-                        NavigationLink(value: HomeRoute.lock) { lockSummary }
-                            .buttonStyle(.plain)
-                    }
+            }
+            .background(Sky.paper.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: HomeRoute.self) { route in
+                switch route {
+                case .religiousDays: ReligiousDaysView()
+                case .ramadan: RamadanView()
                 }
-                .padding(.horizontal, Spacing.m)
-                .padding(.bottom, Spacing.l)
             }
         }
-        .background(theme.background.ignoresSafeArea())
+        .task(id: model.location) { await weather.refresh(for: model.location) }
         .sheet(isPresented: $showLocations) { LocationPickerView() }
         .sheet(isPresented: $showLockSetup) { LockSetupView() }
         .sheet(isPresented: $showWeather) { WeatherSheet() }
@@ -81,9 +62,9 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Başlık
+    // MARK: Üst satır
 
-    /// Apple'ın hava durumu kuralı: hava çipinde küçük Apple Weather işareti; kaynak
+    /// Apple'ın hava durumu kuralı: sıcaklığın yanında küçük Apple Weather işareti; kaynak
     /// bağlantısı hava ayrıntısında. İşaret yüklenmezse yazı gösterilmez.
     @ViewBuilder private var weatherMark: some View {
         if let mark = colorScheme == .dark ? weather.attributionLogoDark : weather.attributionLogoLight {
@@ -98,271 +79,213 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        HStack(spacing: Spacing.s) {
-            Button {
-                showLocations = true
-            } label: {
-                HStack(spacing: Spacing.s) {
-                    Image(systemName: "sun.horizon.fill")
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(theme.sun, theme.accent)
-                    Text(model.location.name.uppercased(with: AppLanguage.locale))
-                        .font(.subheadline.weight(.semibold))
-                        .tracking(0.8)
+        HStack(spacing: Spacing.m) {
+            Button { showLocations = true } label: {
+                HStack(spacing: 6) {
+                    Text(model.location.name)
+                        .font(.sky(22, .heavy, relativeTo: .title2))
                         .lineLimit(1)
-                    Image(systemName: "chevron.down")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.secondary)
+                        .minimumScaleFactor(0.7)
+                    Image(systemName: "chevron.down").font(.footnote.weight(.bold))
                 }
-                .foregroundStyle(.primary)
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
             .accessibilityLabel(L("Şehir: \(model.location.name). Değiştir"))
-            Spacer()
+            Spacer(minLength: 0)
             if let w = weather.current {
-                Button {
-                    showWeather = true
-                } label: {
-                    // Apple'ın kuralı: Apple Weather işareti hava çipinin içinde, sıcaklığın altında.
+                Button { showWeather = true } label: {
                     VStack(spacing: 1) {
                         HStack(spacing: 4) {
-                            Image(systemName: w.symbol).symbolRenderingMode(.multicolor)
+                            Image(systemName: w.symbol).symbolRenderingMode(.hierarchical)
                             Text("\(w.temperature)°").monospacedDigit()
                         }
+                        .font(.sky(17, .bold))
                         weatherMark
                     }
-                    .font(.subheadline.weight(.medium))
-                    .padding(.horizontal, 12)
-                    .frame(height: 40)
-                    .background(theme.card, in: Capsule())
-                    .overlay(Capsule().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
+                    .frame(minWidth: 44, minHeight: 48)
+                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
                 .accessibilityLabel(L("Hava \(w.temperature) derece, \(w.condition). Kaynak Apple Weather"))
             } else if weather.failed {
-                Button {
-                    showWeather = true
-                } label: {
-                    Image(systemName: "icloud.slash")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 40, height: 40)
-                        .background(theme.card, in: Circle())
-                        .overlay(Circle().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
+                Button { showWeather = true } label: {
+                    Image(systemName: "icloud.slash").foregroundStyle(.secondary).frame(width: 44, height: 48).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
                 .accessibilityLabel(L("Hava durumu alınamadı"))
             }
-            Button {
-                showSettings = true
-            } label: {
-                Image(systemName: "gearshape")
-                    .font(.body.weight(.medium))
-                    .frame(width: 40, height: 40)
-                    .background(theme.card, in: Circle())
-                    .overlay(Circle().stroke(theme.track.opacity(0.6), lineWidth: 0.5))
+            Button { showSettings = true } label: {
+                Image(systemName: "gearshape.fill").font(.title3).frame(width: 44, height: 48).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
             .accessibilityLabel(L("Ayarlar"))
         }
-        .padding(.top, Spacing.s)
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.leading, 22)
+        .padding(.trailing, 12)
+        .padding(.bottom, 4)
     }
 
-    // MARK: Günün vakitleri
+    // MARK: Vakit şeritleri
 
-    private func timesCard(_ moment: PrayerMoment?, now: Date) -> some View {
-        VStack(spacing: 0) {
-            if let times = model.todayTimes {
+    @ViewBuilder private func bands(now: Date) -> some View {
+        if let times = model.todayTimes, let moment = PrayerMoment(now: now, today: times, tomorrow: model.tomorrowTimes) {
+            // Gece yarısından imsağa kadar dünkü yatsı vakti sürer.
+            let current = moment.current ?? .yatsi
+            let open = opened ?? current
+            VStack(spacing: 0) {
                 ForEach(TimeSlot.allCases, id: \.self) { slot in
-                    let isCurrent = moment?.current == slot
-                    timeRow(slot, times: times, now: now, isCurrent: isCurrent, progress: isCurrent ? (moment?.progress(at: now) ?? 0) : nil)
-                    if slot != .yatsi && !isCurrent && moment?.current != TimeSlot.allCases.after(slot) {
-                        Divider().padding(.leading, 56).padding(.trailing, Spacing.m)
+                    VStack(alignment: .leading, spacing: 0) {
+                        bandRow(slot, times: times, now: now, isOpen: slot == open, isCurrent: slot == current)
+                        if slot == open {
+                            detail(slot, times: times, moment: moment, now: now, isCurrent: slot == current)
+                        }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: slot == open ? .infinity : nil, alignment: .top)
+                    .foregroundStyle(slot.onColor)
+                    .background(slot.color)
                 }
-            } else {
-                Text(L("Vakitler hesaplanıyor…")).foregroundStyle(.secondary).padding()
             }
+        } else {
+            Text(L("Vakitler hesaplanıyor…")).font(.sky(18)).foregroundStyle(.secondary).padding(40)
         }
-        .padding(Spacing.s)
-        .background(theme.card, in: RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous).stroke(theme.track.opacity(0.6), lineWidth: 0.5))
     }
 
-    private func timeRow(_ slot: TimeSlot, times: DailyPrayerTimes, now: Date, isCurrent: Bool, progress: Double?) -> some View {
+    private func bandRow(_ slot: TimeSlot, times: DailyPrayerTimes, now: Date, isOpen: Bool, isCurrent: Bool) -> some View {
         let start = slot.date(in: times)
-        let passed = start <= now
-        let isPastSlot = passed && !isCurrent
-        return VStack(spacing: Spacing.s) {
-            HStack(spacing: Spacing.m) {
-                Image(systemName: slot.symbol)
-                    .symbolRenderingMode(.hierarchical)
-                    .font(.body)
-                    .frame(width: 26)
-                Text(slot.title)
-                    .font(.title3.weight(isCurrent ? .semibold : .regular))
-                Spacer()
-                Text(TurkishDate.time(start, calendar: model.calendar))
-                    .font(.title3.weight(isCurrent ? .semibold : .medium))
-                    .monospacedDigit()
-                if let prayer = slot.prayer, passed {
-                    let done = model.log.isCompleted(prayer, on: times.day)
-                    Button {
-                        model.toggleCompleted(prayer)
-                    } label: {
-                        Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                            .font(.title3)
-                            .foregroundStyle(done ? theme.accent : Color.secondary.opacity(0.5))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(done ? L("\(prayer.displayName) kılındı") : L("\(prayer.displayName) kıldım"))
+        return HStack(spacing: 0) {
+            Button {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { opened = isCurrent || isOpen ? nil : slot }
+            } label: {
+                HStack {
+                    Text(slot.title)
+                    Spacer(minLength: Spacing.s)
+                    Text(TurkishDate.time(start, calendar: model.calendar))
                 }
+                .font(.sky(22, .bold, relativeTo: .title2))
+                .padding(.leading, 22)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .contentShape(Rectangle())
             }
-            .foregroundStyle(isCurrent ? theme.accent : (isPastSlot ? Color.secondary : Color.primary))
-            if let progress {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(theme.track)
-                        Capsule().fill(theme.accent).frame(width: max(6, geo.size.width * progress))
-                    }
+            .accessibilityAddTraits(isOpen ? .isSelected : [])
+            if let prayer = slot.prayer, start <= now {
+                let done = model.log.isCompleted(prayer, on: times.day)
+                Button { model.toggleCompleted(prayer) } label: {
+                    Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 27, weight: .semibold))
+                        .frame(width: 66, height: 56)
+                        .contentShape(Rectangle())
                 }
-                .frame(height: 5)
-            }
-        }
-        .padding(.horizontal, Spacing.s + 4)
-        .padding(.vertical, isCurrent ? Spacing.m - 2 : Spacing.m - 4)
-        .background(isCurrent ? theme.accentSoft : .clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-
-    // MARK: Günün ayeti ve dini günler
-
-    private func verseCard(_ verse: Ayah) -> some View {
-        Card {
-            SectionLabel(L("Günün ayeti"), trailing: "\(Surahs.names[verse.surah - 1]) · \(verse.number)")
-            if let meal = verse.meal {
-                Text(meal)
-                    .font(.body)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .environment(\.layoutDirection, quran.selectedPack?.isRightToLeft == true ? .rightToLeft : .leftToRight)
+                .accessibilityLabel(done ? L("\(prayer.displayName) kılındı") : L("\(prayer.displayName) kıldım"))
             } else {
-                Text(verse.arabic)
-                    .font(.title3)
-                    .lineSpacing(8)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .environment(\.layoutDirection, .rightToLeft)
+                Color.clear.frame(width: 66, height: 1)
             }
         }
+        .buttonStyle(.plain)
     }
 
-    @ViewBuilder private func ramadanCard(now: Date) -> some View {
+    private func detail(_ slot: TimeSlot, times: DailyPrayerTimes, moment: PrayerMoment, now: Date, isCurrent: Bool) -> some View {
+        let start = slot.date(in: times)
+        let isRamadan = RamadanCalendar.isRamadan(model.today)
+        let target: Date? = isCurrent ? moment.nextDate : start > now ? start : nil
+        let aim = isCurrent ? moment.next : slot
+        return VStack(alignment: .leading, spacing: 2) {
+            if let target {
+                Text(timerInterval: now...max(now, target), countsDown: true)
+                    .environment(\.locale, AppLanguage.timerLocale)
+                    .font(.custom("Schibsted Grotesk", fixedSize: 100).weight(.heavy))
+                    .tracking(-1)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .frame(maxHeight: 112)
+                Text(isRamadan && aim == .aksam ? L("İftara kalan")
+                     : isRamadan && aim == .imsak ? L("Sahurun bitmesine kalan") : L("\(aim.title) vaktine kalan"))
+                    .font(.sky(20, .semibold, relativeTo: .title3))
+            } else {
+                Text(L("Bu vakit çıktı")).font(.sky(34, .heavy, relativeTo: .largeTitle))
+            }
+            Spacer(minLength: Spacing.m)
+            HStack(alignment: .bottom, spacing: Spacing.m) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(TurkishDate.gregorian(now, calendar: model.calendar))
+                    Text(model.hijriToday)
+                }
+                Spacer(minLength: 0)
+                if let lock = lockLine(for: slot, now: now) {
+                    Text(lock).multilineTextAlignment(.trailing)
+                }
+            }
+            .font(.sky(16, relativeTo: .callout))
+        }
+        .padding(.horizontal, 22)
+        .padding(.bottom, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Açık şeritte o vaktin kilidi; içinde bulunulan vakitte süren ya da sıradaki kilit.
+    private func lockLine(for slot: TimeSlot, now: Date) -> String? {
+        guard AppConfig.lockFeatureEnabled, model.isLockReady else { return nil }
+        if let lock = model.activeLock { return L("\(lock.prayer.displayName) vakti: uygulamalar kilitli") }
+        if model.settings.isPaused(at: now) { return L("Kilitler duraklatıldı") }
+        let next = opened == nil ? model.upcomingLocks().first
+            : model.upcomingLocks(limit: 6).first { $0.prayer == slot.prayer && model.calendar.isDate($0.start, inSameDayAs: now) }
+        guard let next else { return nil }
+        let range = AppLanguage.timeRange(TurkishDate.time(next.start, calendar: model.calendar), TurkishDate.time(next.end, calendar: model.calendar))
+        return L("Kilit") + "\n" + range
+    }
+
+    // MARK: Şeritlerin altı
+
+    private func more(now: Date) -> some View {
+        VStack(spacing: 0) {
+            if let verse = quran.dailyVerse(for: model.today) {
+                SkyRow(title: L("Günün ayeti"), showsArrow: false) {
+                    if let meal = verse.meal {
+                        Text(meal)
+                            .foregroundStyle(.primary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .environment(\.layoutDirection, quran.dailyPack?.isRightToLeft == true ? .rightToLeft : .leftToRight)
+                    } else {
+                        Text(verse.arabic)
+                            .font(.mushaf(24))
+                            .foregroundStyle(.primary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .environment(\.layoutDirection, .rightToLeft)
+                    }
+                    Text("\(Surahs.names[verse.surah - 1]) \(verse.number)")
+                    if verse.meal != nil, let pack = quran.dailyPack {
+                        MealCredit(pack: pack).font(.sky(13, relativeTo: .caption))
+                    }
+                }
+            }
+            NavigationLink(value: HomeRoute.ramadan) { ramadanRow(now: now) }
+            if let next = model.religiousDays().first {
+                NavigationLink(value: HomeRoute.religiousDays) {
+                    SkyRow(title: next.name) {
+                        Text("\(TurkishDate.short(next.day, calendar: model.calendar)), \(next.hijri.text)")
+                    }
+                }
+            }
+            if AppConfig.lockFeatureEnabled, !model.isLockReady {
+                Button { showLockSetup = true } label: {
+                    SkyRow(title: L("Kilidi kur")) { Text(L("Kilit henüz kurulmadı. Vakitler kilit olmadan da çalışır.")) }
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func ramadanRow(now: Date) -> some View {
         let days = model.ramadanDays
-        Card {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    SectionLabel(L("Ramazan"))
-                    if let index = days.firstIndex(of: model.today), let t = model.todayTimes {
-                        let fasting = now >= t.imsak && now < t.aksam
-                        Text(fasting ? L("İftar \(TurkishDate.time(t.aksam, calendar: model.calendar))") : L("\(index + 1). gün"))
-                            .font(.headline).foregroundStyle(.primary)
-                        Text(L("İmsakiye, oruç takvimi ve sahur uyandırması"))
-                            .font(.footnote).foregroundStyle(.secondary)
-                    } else if let first = days.first, let a = model.today.startDate(calendar: model.calendar),
-                              let b = first.startDate(calendar: model.calendar) {
-                        Text(L("Ramazan'a \(model.calendar.dateComponents([.day], from: a, to: b).day ?? 0) gün"))
-                            .font(.headline).foregroundStyle(.primary)
-                        Text(L("\(TurkishDate.short(first, calendar: model.calendar)) · imsakiye hazır"))
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                }
-                Spacer()
-                Image(systemName: "moon.stars.fill").font(.title2).foregroundStyle(theme.sun)
-                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-            }
+        var title = L("Ramazan"), text = L("İmsakiye, oruç takvimi ve sahur uyandırması")
+        if let index = days.firstIndex(of: model.today), let t = model.todayTimes {
+            title = now >= t.imsak && now < t.aksam ? L("İftar \(TurkishDate.time(t.aksam, calendar: model.calendar))") : L("\(index + 1). gün")
+        } else if let first = days.first, let a = model.today.startDate(calendar: model.calendar),
+                  let b = first.startDate(calendar: model.calendar) {
+            title = L("Ramazan'a \(model.calendar.dateComponents([.day], from: a, to: b).day ?? 0) gün")
+            text = L("\(TurkishDate.short(first, calendar: model.calendar)) · imsakiye hazır")
         }
-    }
-
-    @ViewBuilder private var religiousCard: some View {
-        let next = model.religiousDays().first
-        Card {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    SectionLabel(L("Dini günler"))
-                    if let next {
-                        Text(next.name).font(.headline).foregroundStyle(.primary)
-                        Text("\(TurkishDate.short(next.day, calendar: model.calendar)) · \(next.hijri.text)")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                }
-                Spacer()
-                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-            }
-        }
-    }
-
-    // MARK: Kilit özeti
-
-    @ViewBuilder private var lockSummary: some View {
-        Card {
-            HStack {
-                SectionLabel(L("Kilit"))
-                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-            }
-            if !model.isLockReady {
-                HStack(spacing: Spacing.m) {
-                    Text(L("Kilit henüz kurulmadı. Vakitler kilit olmadan da çalışır."))
-                        .font(.subheadline).foregroundStyle(.secondary)
-                    Spacer()
-                    Button(L("Kur")) { showLockSetup = true }
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, Spacing.m).padding(.vertical, Spacing.s)
-                        .background(theme.accentSoft, in: Capsule())
-                        .foregroundStyle(theme.accent)
-                }
-            } else if let lock = model.activeLock {
-                Label(L("\(lock.prayer.displayName) vakti: uygulamalar kilitli"), systemImage: "lock.fill")
-                    .font(.subheadline.weight(.semibold))
-            } else if model.settings.isPaused(at: Date()) {
-                Label(L("Kilitler duraklatıldı"), systemImage: "pause.circle.fill").font(.subheadline.weight(.semibold))
-            } else if let next = model.upcomingLocks().first {
-                Label(L("Sıradaki kilit \(next.prayer.displayName), \(TurkishDate.time(next.start, calendar: model.calendar)) – \(TurkishDate.time(next.end, calendar: model.calendar))"),
-                      systemImage: "lock")
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-            } else {
-                Text(L("Açık kilit vakti yok.")).font(.subheadline).foregroundStyle(.secondary)
-            }
-        }
-    }
-}
-
-extension Array where Element == TimeSlot {
-    func after(_ slot: TimeSlot) -> TimeSlot? {
-        guard let i = firstIndex(of: slot), i + 1 < count else { return nil }
-        return self[i + 1]
-    }
-}
-
-/// Günün ne kadarının kılındığını gösteren küçük halka.
-struct DayDot: View {
-    let done: Int
-    let total: Int
-    let accent: Color
-
-    var body: some View {
-        let ratio = total == 0 ? 0 : Double(done) / Double(total)
-        ZStack {
-            Circle().stroke(accent.opacity(0.18), lineWidth: 4)
-            Circle()
-                .trim(from: 0, to: ratio)
-                .stroke(accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            if ratio >= 1 {
-                Image(systemName: "checkmark").font(.caption2.weight(.bold)).foregroundStyle(accent)
-            }
-        }
-        .frame(width: 28, height: 28)
-        .accessibilityLabel(L("\(total) vakitten \(done) kılındı"))
+        return SkyRow(title: title) { Text(text) }
     }
 }
