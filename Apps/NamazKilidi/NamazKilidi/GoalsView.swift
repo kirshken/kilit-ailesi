@@ -24,6 +24,7 @@ struct GoalsView: View {
             // İçerik kayınca saatin altına girmesin.
             .overlay(alignment: .top) { Sky.amber.ignoresSafeArea(edges: .top).frame(height: 0) }
             .background(Sky.paper.ignoresSafeArea())
+            .statusBarText(.dark)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
                 switch route {

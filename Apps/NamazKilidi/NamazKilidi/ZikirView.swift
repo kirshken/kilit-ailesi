@@ -29,6 +29,7 @@ struct ZikirView: View {
         }
         .foregroundStyle(.white)
         .background(Self.color.ignoresSafeArea())
+        .statusBarText(.light)
         .navigationTitle(L("Zikir"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Self.color, for: .navigationBar)

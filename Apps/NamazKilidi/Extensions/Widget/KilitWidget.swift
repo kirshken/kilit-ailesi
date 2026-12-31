@@ -20,7 +20,6 @@ struct PrayerEntry: TimelineEntry {
     let date: Date
     let span: PrayerSpan
     let place: String
-    let theme: KilitTheme
 }
 
 /// Vakitleri cihazda hesaplar; internet ve arka plan işi gerekmez. Sayaç kendiliğinden işler,
@@ -40,12 +39,11 @@ struct PrayerProvider: TimelineProvider {
         let state = AppConfig.makeState()
         let now = Date()
         let location = state.location
-        let theme = KilitTheme(state.theme)
         let found = spans(state.calculation, location: location, now: now, limit: limit)
         // Kutup bölgesi gibi vaktin hesaplanamadığı yerde boş kalmasın.
         let spans = found.isEmpty ? self.spans(state.calculation, location: .fallback, now: now, limit: limit) : found
         let name = found.isEmpty ? PrayerLocation.fallback.name : location.name
-        return spans.map { PrayerEntry(date: max(now, $0.start), span: $0, place: name, theme: theme) }
+        return spans.map { PrayerEntry(date: max(now, $0.start), span: $0, place: name) }
     }
 
     private func spans(_ calculation: CalculationSettings, location: PrayerLocation, now: Date, limit: Int) -> [PrayerSpan] {
@@ -66,6 +64,7 @@ struct NextPrayerWidget: Widget {
         .configurationDisplayName(L("Sıradaki vakit"))
         .description(L("Sıradaki namaz vakti ve kalan süre."))
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryCircular, .accessoryRectangular])
+        .contentMarginsDisabled()
     }
 }
 
@@ -74,7 +73,6 @@ struct NextPrayerView: View {
     let entry: PrayerEntry
 
     private var span: PrayerSpan { entry.span }
-    private var theme: KilitTheme { entry.theme }
 
     var body: some View {
         switch family {
@@ -101,45 +99,32 @@ struct NextPrayerView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetBackground(Color.clear)
         case .systemMedium:
-            HStack(spacing: Spacing.m) {
-                summary
-                VStack(spacing: 5) {
+            HStack(spacing: 0) {
+                block
+                VStack(spacing: 0) {
                     ForEach(NotifySlot.allCases, id: \.self) { slot in
-                        HStack {
+                        HStack(spacing: 4) {
                             Text(slot.title)
-                            Spacer()
-                            Text(clock(slot.date(in: span.day))).monospacedDigit()
+                            Spacer(minLength: 0)
+                            Text(clock(slot.date(in: span.day)))
                         }
-                        .font(.system(size: 13, weight: slot == span.next ? .bold : .regular))
-                        .foregroundStyle(slot == span.next ? theme.accent : Color.primary.opacity(0.75))
+                        .font(.skyFixed(13, slot == span.next ? .black : .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 14)
+                        .band(slot)
                     }
                 }
-                .frame(maxWidth: .infinity)
             }
-            .widgetBackground(theme.card)
+            .widgetBackground(span.current.color)
         default:
-            summary.widgetBackground(theme.card)
+            block.widgetBackground(span.current.color)
         }
     }
 
-    private var summary: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Image(systemName: span.next.widgetSymbol).foregroundStyle(theme.sun)
-                Text(entry.place).foregroundStyle(.secondary).lineLimit(1)
-            }
-            .font(.caption)
-            Spacer(minLength: 0)
-            Text(L("\(span.next.title) vaktine"))
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(theme.accent)
-            countdown
-                .font(.system(size: 32, weight: .light, design: .rounded))
-            ProgressView(timerInterval: span.start...span.end, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
-                .tint(theme.accent)
-            Text(clock(span.end)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    private var block: some View {
+        SkyBlock(top: entry.place, label: L("\(span.next.title) vaktine"), bottom: clock(span.end)) { countdown }
+            .band(span.current)
     }
 
     private var countdown: some View {
@@ -153,6 +138,15 @@ struct NextPrayerView: View {
     private func clock(_ date: Date) -> String {
         let c = AppConfig.calendar.dateComponents([.hour, .minute], from: date)
         return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+    }
+}
+
+extension PrayerSpan {
+    /// İçinde bulunulan vakit; widget onun rengini alır.
+    var current: NotifySlot {
+        let all = NotifySlot.allCases
+        let i = all.firstIndex(of: next) ?? 0
+        return all[(i + all.count - 1) % all.count]
     }
 }
 
@@ -170,14 +164,53 @@ extension NotifySlot {
 }
 
 extension View {
-    /// iOS 17 zemini ayrı ister; iOS 16'da kenar boşluğu da elle verilir.
+    /// iOS 17 zemini ayrı ister. Kenar boşluğunu her görünüm kendi verir.
     @ViewBuilder func widgetBackground(_ color: Color) -> some View {
         if #available(iOS 17.0, *) {
             containerBackground(color, for: .widget)
-        } else if color == .clear {
-            self
         } else {
-            padding(Spacing.m).background(color)
+            background(color)
         }
+    }
+
+    /// Alanı dolduran renkli şerit.
+    func band(_ color: Color, on text: Color = .white) -> some View { modifier(Band(color: color, text: text)) }
+    func band(_ slot: NotifySlot) -> some View { band(slot.color, on: slot.onColor) }
+}
+
+/// Ana ekran tek renge boyandığında (iOS 18) dolu zemin yazıyı örterdi; o zaman zemin çizilmez.
+private struct Band: ViewModifier {
+    @Environment(\.widgetRenderingMode) private var mode
+    let color: Color
+    let text: Color
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .foregroundStyle(mode == .fullColor ? text : .white)
+            .background(mode == .fullColor ? color : .clear)
+    }
+}
+
+/// Tek renkli widget'ların düzeni: üstte yer ya da durum, ortada büyük sayı, altında neyin sayıldığı.
+struct SkyBlock<Big: View>: View {
+    let top: String
+    let label: String
+    let bottom: String?
+    @ViewBuilder let big: Big
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(top).font(.skyFixed(13, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+            big.font(.skyFixed(42, .heavy)).lineLimit(1).minimumScaleFactor(0.4)
+            Text(label).font(.skyFixed(15, .bold)).lineLimit(2).minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+            if let bottom {
+                Text(bottom).font(.skyFixed(13, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }

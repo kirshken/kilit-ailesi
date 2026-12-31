@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		77DB9C1927B12D1C79161E55 /* SchibstedGrotesk.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A9384C34488534680266625D /* SchibstedGrotesk.ttf */; };
+		F4BFBD1F23AB6E2E334554AC /* OFL-Schibsted.txt in Resources */ = {isa = PBXBuildFile; fileRef = 4DAC6FB4570E6D1FB5C96B31 /* OFL-Schibsted.txt */; };
+		BA91A6824A556917ABA0DF1C /* OFL-Amiri.txt in Resources */ = {isa = PBXBuildFile; fileRef = 496AFFC0DF237087BC65391A /* OFL-Amiri.txt */; };
+		01B2FDC62E1B0067D9F8777C /* AmiriQuran.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 34C6B226801D3092BFB930BA /* AmiriQuran.ttf */; };
 		040DD52303EC3FB3D2848C94 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 70B55F488B368574B68C74E4 /* Localizable.xcstrings */; };
 		054E260AE914E8399D5D6E44 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 70B55F488B368574B68C74E4 /* Localizable.xcstrings */; };
 		09660C676C0F8A1C4CAC4C4D /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1936ED71208825D6F906655 /* AppConfig.swift */; };
@@ -752,6 +756,10 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				77DB9C1927B12D1C79161E55 /* SchibstedGrotesk.ttf in Resources */,
+				F4BFBD1F23AB6E2E334554AC /* OFL-Schibsted.txt in Resources */,
+				BA91A6824A556917ABA0DF1C /* OFL-Amiri.txt in Resources */,
+				01B2FDC62E1B0067D9F8777C /* AmiriQuran.ttf in Resources */,
 				192EC9BA61BAAB0728E7D0D7 /* InfoPlist.xcstrings in Resources */,
 				040DD52303EC3FB3D2848C94 /* Localizable.xcstrings in Resources */,
 				154CD1F6EDAE6C820C58DBD2 /* PrivacyInfo.xcprivacy in Resources */,

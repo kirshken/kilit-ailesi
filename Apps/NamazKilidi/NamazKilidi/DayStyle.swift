@@ -1,45 +1,24 @@
 import SwiftUI
+import UIKit
+import ObjectiveC
 import KilitCore
 import KilitDesign
 
-/// Günün gökyüzü renkleri: her vaktin kendi rengi vardır, açık ve koyu temada aynıdır.
-enum Sky {
-    static let ink = Color(red: 0.078, green: 0.082, blue: 0.169)
-    static let night = Color(red: 0.114, green: 0.137, blue: 0.314)
-    static let amber = Color(red: 0.949, green: 0.663, blue: 0.231)
-    static let day = Color(red: 0.165, green: 0.435, blue: 0.678)
-    static let sunset = Color(red: 0.765, green: 0.235, blue: 0.145)
-
-    /// Düz zemin: kart yoktur, içerik doğrudan bunun üstündedir.
-    static let paper = KilitTheme.dynamic(light: (1, 1, 1), dark: (0.063, 0.067, 0.114))
-    /// Gece renginin zemin üstünde küçük işaret olarak kullanılan hâli; koyu temada açılır.
-    static let nightMark = KilitTheme.dynamic(light: (0.114, 0.137, 0.314), dark: (0.55, 0.59, 0.9))
-    static let line = KilitTheme.dynamic(light: (0.863, 0.863, 0.902), dark: (0.2, 0.21, 0.29))
-}
-
 extension TimeSlot {
-    var color: Color {
+    private var slot: NotifySlot {
         switch self {
-        case .imsak: return Sky.night
-        case .gunes: return Color(red: 0.69, green: 0.267, blue: 0.416)
-        case .ogle: return Sky.day
-        case .ikindi: return Sky.amber
-        case .aksam: return Sky.sunset
-        case .yatsi: return Color(red: 0.169, green: 0.106, blue: 0.271)
+        case .imsak: return .imsak
+        case .gunes: return .gunes
+        case .ogle: return .ogle
+        case .ikindi: return .ikindi
+        case .aksam: return .aksam
+        case .yatsi: return .yatsi
         }
     }
 
+    var color: Color { slot.color }
     /// Şeridin üstündeki yazı rengi.
-    var onColor: Color { self == .ikindi ? Sky.ink : .white }
-}
-
-extension Font {
-    /// Uygulamanın yazı tipi. İçinde olmayan harfler (Arapça, Çince) sistem yazı tipiyle gösterilir.
-    static func sky(_ size: CGFloat, _ weight: Font.Weight = .medium, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom("Schibsted Grotesk", size: size, relativeTo: style).weight(weight)
-    }
-
-    static func mushaf(_ size: CGFloat) -> Font { .custom("Amiri Quran", size: size) }
+    var onColor: Color { slot.onColor }
 }
 
 /// Ekranın altına oturan düz sekme çubuğu; seçili sekmenin üstünde kendi renginde bir çizgi vardır.
@@ -107,5 +86,70 @@ struct SkyRow<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .overlay(alignment: .bottom) { Rectangle().fill(Sky.line).frame(height: 1) }
+    }
+}
+
+extension View {
+    /// Ekranın üstü renkliyken saat ve pil yazısının rengi. SwiftUI bunu gezinme çubuğundan
+    /// almıyor; sistemin kendi seçimi de sayfa geçişlerinde yanılabiliyor.
+    func statusBarText(_ color: ColorScheme) -> some View { modifier(StatusBarText(style: color == .dark ? .darkContent : .lightContent)) }
+}
+
+private struct StatusBarText: ViewModifier {
+    let style: UIStatusBarStyle
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { StatusBar.set(style, for: id) }
+            .onChange(of: style) { StatusBar.set($0, for: id) }
+            .onDisappear { StatusBar.clear(id) }
+    }
+}
+
+/// Görünen ekranın istediği durum çubuğu rengi; istek yoksa sistemin seçimi geçerlidir.
+@MainActor private enum StatusBar {
+    private static var requests: [(id: UUID, style: UIStatusBarStyle)] = []
+
+    static func set(_ style: UIStatusBarStyle, for id: UUID) {
+        requests.removeAll { $0.id == id }
+        requests.append((id, style))
+        update()
+    }
+
+    static func clear(_ id: UUID) {
+        requests.removeAll { $0.id == id }
+        update()
+    }
+
+    private static func update() {
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows {
+                guard let root = window.rootViewController else { continue }
+                install(on: root)
+                root.setNeedsStatusBarAppearanceUpdate()
+            }
+        }
+    }
+
+    /// Kök denetleyici SwiftUI'nindir; rengi sorulduğunda bizim cevabımızı versin.
+    private static func install(on root: UIViewController) {
+        guard let base = object_getClass(root) else { return }
+        let suffix = "_DurumCubugu"
+        let name = NSStringFromClass(base)
+        guard !name.hasSuffix(suffix) else { return }
+        if let ready = NSClassFromString(name + suffix) { object_setClass(root, ready); return }
+        guard let made = objc_allocateClassPair(base, name + suffix, 0) else { return }
+        let style: @convention(block) (AnyObject) -> Int = { _ in
+            MainActor.assumeIsolated { (requests.last?.style ?? .default).rawValue }
+        }
+        let child: @convention(block) (AnyObject) -> UIViewController? = { _ in nil }
+        for (selector, block) in [(#selector(getter: UIViewController.preferredStatusBarStyle), style as Any),
+                                  (#selector(getter: UIViewController.childForStatusBarStyle), child as Any)] {
+            guard let method = class_getInstanceMethod(UIViewController.self, selector) else { continue }
+            class_addMethod(made, selector, imp_implementationWithBlock(block), method_getTypeEncoding(method))
+        }
+        objc_registerClassPair(made)
+        object_setClass(root, made)
     }
 }

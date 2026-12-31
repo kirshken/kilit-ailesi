@@ -225,6 +225,8 @@ targets:
     sources:
       - path: Extensions/Widget
       - path: Shared
+      - path: NamazKilidi/Fonts
+        buildPhase: resources
       - path: Privacy/Widget/PrivacyInfo.xcprivacy
         buildPhase: resources
     dependencies:
@@ -244,6 +246,7 @@ targets:
         # Desteklenmeyen dilde İngilizce gösterilir; metinler Shared/Localizable.xcstrings içinde.
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
+        UIAppFonts: [SchibstedGrotesk.ttf, AmiriQuran.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:

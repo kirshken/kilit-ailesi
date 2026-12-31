@@ -39,6 +39,7 @@ struct ReadingView: View {
         .toolbarBackground(Sky.amber, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.light, for: .navigationBar)
+        .statusBarText(.dark)
         .navigationTitle(verseList ? Surahs.names[surah - 1]
                                    : L("\(Mushaf.juz(of: Mushaf.ayahs(onPage: page).lowerBound)). cüz, sayfa \(page)"))
         .navigationBarTitleDisplayMode(.inline)

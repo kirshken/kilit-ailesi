@@ -12,14 +12,12 @@ struct WidgetContext {
     let now: Date
     let today: DayKey
     let place: String
-    let theme: KilitTheme
     /// Dünden başlayarak 5 günün vakitleri.
     let days: [DailyPrayerTimes]
 
     init(now: Date = Date()) {
         self.now = now
         today = DayKey(now, calendar: calendar)
-        theme = KilitTheme(state.theme)
         let start = today.adding(days: -1, calendar: calendar) ?? today
         let found = state.calculation.calculator(for: state.location).times(from: start, days: 5, at: state.location, calendar: calendar)
         if found.isEmpty {
@@ -75,6 +73,7 @@ struct TodayTimesWidget: Widget {
         .configurationDisplayName(L("Günün vakitleri"))
         .description(L("Bugünün altı vakti; sıradaki vakit ve kalan süre öne çıkar."))
         .supportedFamilies([.systemMedium, .systemLarge])
+        .contentMarginsDisabled()
     }
 }
 
@@ -83,60 +82,95 @@ struct TodayTimesView: View {
     let entry: PrayerEntry
 
     private var span: PrayerSpan { entry.span }
-    private var theme: KilitTheme { entry.theme }
-    private var large: Bool { family == .systemLarge }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: large ? 10 : 6) {
+        if family == .systemLarge { large } else { medium }
+    }
+
+    // MARK: Büyük boy: uygulamadaki gibi şeritler; içinde bulunulan vakit açık
+
+    private var large: some View {
+        VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(entry.place).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                    Text(dateLine).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(L("\(span.next.title) vaktine")).font(.caption2).foregroundStyle(theme.accent)
-                    Countdown(from: entry.date, to: span.end)
-                        .font(.system(size: large ? 22 : 17, weight: .medium, design: .rounded))
-                        .multilineTextAlignment(.trailing)
-                }
+                Text(entry.place).font(.skyFixed(17, .heavy))
+                Spacer(minLength: 8)
+                Text(dateLine).font(.skyFixed(13)).foregroundStyle(.secondary)
             }
-            if large { Divider() }
-            if large {
-                VStack(spacing: 8) { ForEach(NotifySlot.allCases, id: \.self) { row($0) } }
-            } else {
-                // Orta boyda üçerli iki sütun.
-                HStack(spacing: Spacing.m) {
-                    VStack(spacing: 4) { ForEach(NotifySlot.allCases.prefix(3), id: \.self) { row($0) } }
-                    VStack(spacing: 4) { ForEach(NotifySlot.allCases.suffix(3), id: \.self) { row($0) } }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 18)
+            .padding(.top, 15)
+            .padding(.bottom, 11)
+            ForEach(NotifySlot.allCases, id: \.self) { slot in
+                let open = slot == span.current
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        Text(slot.title)
+                        Spacer(minLength: 8)
+                        Text(widgetClock(slot.date(in: span.day)))
+                    }
+                    .font(.skyFixed(16, .bold))
+                    .frame(height: 38)
+                    if open {
+                        Countdown(from: entry.date, to: span.end).font(.skyFixed(46, .heavy))
+                        Text(L("\(span.next.title) vaktine")).font(.skyFixed(15, .bold))
+                        Spacer(minLength: 0)
+                    }
                 }
+                .padding(.horizontal, 18)
+                .band(slot)
+                .frame(height: open ? nil : 38)
             }
-            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .widgetBackground(theme.card)
+        .widgetBackground(Sky.paper)
+    }
+
+    // MARK: Orta boy: altı vakit yan yana
+
+    private var medium: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.place).font(.skyFixed(16, .heavy))
+                    Text(dateLine).font(.skyFixed(12)).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 0) {
+                    Countdown(from: entry.date, to: span.end)
+                        .font(.skyFixed(24, .heavy))
+                        .multilineTextAlignment(.trailing)
+                    Text(L("\(span.next.title) vaktine")).font(.skyFixed(12, .semibold))
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 16)
+            .frame(height: 68)
+            HStack(spacing: 0) {
+                ForEach(NotifySlot.allCases, id: \.self) { slot in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(slot.title).font(.skyFixed(12, slot == span.next ? .black : .semibold))
+                        // Sıradaki vakit çizgiyle işaretli.
+                        if slot == span.next { Rectangle().frame(width: 20, height: 3) }
+                        Spacer(minLength: 0)
+                        Text(widgetClock(slot.date(in: span.day))).font(.skyFixed(15, .heavy))
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 7)
+                    .padding(.top, 10)
+                    .padding(.bottom, 14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .band(slot)
+                }
+            }
+        }
+        .widgetBackground(Sky.paper)
     }
 
     private var dateLine: String {
-        let hijri = HijriDate(span.day.day).map { " · \($0.text)" } ?? ""
-        return widgetDate(span.day.ogle, format: large ? "d MMMM EEEE" : "d MMMM") + hijri
-    }
-
-    private func row(_ slot: NotifySlot) -> some View {
-        let isNext = slot == span.next
-        return HStack(spacing: 6) {
-            Image(systemName: slot.widgetSymbol)
-                .foregroundStyle(isNext ? theme.accent : theme.sun)
-                .frame(width: 16)
-            Text(slot.title)
-            Spacer(minLength: 4)
-            Text(widgetClock(slot.date(in: span.day))).monospacedDigit()
-        }
-        .font(.system(size: large ? 16 : 13, weight: isNext ? .bold : .regular))
-        .foregroundStyle(isNext ? theme.accent : Color.primary.opacity(0.8))
-        .padding(.vertical, large ? 4 : 0)
-        .padding(.horizontal, large ? 8 : 0)
-        .background(isNext && large ? theme.accent.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+        let hijri = HijriDate(span.day.day).map { ", \($0.text)" } ?? ""
+        return widgetDate(span.day.ogle, format: "d MMMM") + hijri
     }
 }
 
@@ -146,12 +180,11 @@ struct LockStatusEntry: TimelineEntry {
     let date: Date
     /// `nil`: kilit bu sürümde yok.
     let status: LockStatus?
-    let theme: KilitTheme
 }
 
 struct LockStatusProvider: TimelineProvider {
     func placeholder(in context: Context) -> LockStatusEntry {
-        LockStatusEntry(date: Date(), status: .next(.ogle, at: Date().addingTimeInterval(3600)), theme: .namaz)
+        LockStatusEntry(date: Date(), status: .next(.ogle, at: Date().addingTimeInterval(3600)))
     }
     func getSnapshot(in context: Context, completion: @escaping (LockStatusEntry) -> Void) {
         completion(entries().first ?? placeholder(in: context))
@@ -167,12 +200,12 @@ struct LockStatusProvider: TimelineProvider {
     private func entries() -> [LockStatusEntry] {
         let ctx = WidgetContext()
         guard ctx.state.lockFeatureAvailable else {
-            return [LockStatusEntry(date: ctx.now, status: nil, theme: ctx.theme)]
+            return [LockStatusEntry(date: ctx.now, status: nil)]
         }
         let settings = ctx.state.settings
         let windows = ctx.state.plannedWindows(times: ctx.days, now: ctx.now, limit: 12)
         return LockStatusTimeline.entries(windows: windows, settings: settings, now: ctx.now)
-            .map { LockStatusEntry(date: $0.date, status: $0.status, theme: ctx.theme) }
+            .map { LockStatusEntry(date: $0.date, status: $0.status) }
     }
 }
 
@@ -184,6 +217,7 @@ struct LockStatusWidget: Widget {
         .configurationDisplayName(L("Kilit durumu"))
         .description(L("Kilit şu an açık mı, sıradaki kilide ne kadar var."))
         .supportedFamilies([.systemSmall, .accessoryInline, .accessoryCircular, .accessoryRectangular])
+        .contentMarginsDisabled()
     }
 }
 
@@ -191,7 +225,6 @@ struct LockStatusView: View {
     @Environment(\.widgetFamily) private var family
     let entry: LockStatusEntry
 
-    private var theme: KilitTheme { entry.theme }
 
     private var symbol: String {
         switch entry.status {
@@ -257,19 +290,15 @@ struct LockStatusView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetBackground(Color.clear)
         default:
-            VStack(alignment: .leading, spacing: 4) {
-                Image(systemName: symbol)
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(entry.status.isLocked ? theme.accent : theme.sun)
-                Spacer(minLength: 0)
-                Text(title).font(.system(size: 14, weight: .semibold)).lineLimit(2)
+            Group {
                 if let target {
-                    Countdown(from: entry.date, to: target).font(.system(size: 28, weight: .light, design: .rounded))
+                    SkyBlock(top: L("Kilit"), label: title, bottom: detail) { Countdown(from: entry.date, to: target) }
+                } else {
+                    SkyBlock(top: L("Kilit"), label: title, bottom: detail) { Image(systemName: symbol) }
                 }
-                if let detail { Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .widgetBackground(theme.card)
+            .band(entry.status.isLocked ? Sky.sunset : Sky.night)
+            .widgetBackground(entry.status.isLocked ? Sky.sunset : Sky.night)
         }
     }
 }
@@ -286,12 +315,11 @@ private extension Optional where Wrapped == LockStatus {
 struct RamadanEntry: TimelineEntry {
     let date: Date
     let countdown: RamadanCountdown
-    let theme: KilitTheme
 }
 
 struct RamadanProvider: TimelineProvider {
     func placeholder(in context: Context) -> RamadanEntry {
-        RamadanEntry(date: Date(), countdown: .iftar(at: Date().addingTimeInterval(7200), day: 12), theme: .namaz)
+        RamadanEntry(date: Date(), countdown: .iftar(at: Date().addingTimeInterval(7200), day: 12))
     }
     func getSnapshot(in context: Context, completion: @escaping (RamadanEntry) -> Void) {
         completion(entries().first ?? placeholder(in: context))
@@ -313,8 +341,7 @@ struct RamadanProvider: TimelineProvider {
             let day = DayKey(date, calendar: ctx.calendar)
             let ramadan = RamadanCalendar.days(around: day, calendar: ctx.calendar)
             return RamadanEntry(date: date,
-                                countdown: RamadanCountdown.at(date, today: day, ramadanDays: ramadan, times: ctx.days, calendar: ctx.calendar),
-                                theme: ctx.theme)
+                                countdown: RamadanCountdown.at(date, today: day, ramadanDays: ramadan, times: ctx.days, calendar: ctx.calendar))
         }
     }
 }
@@ -327,6 +354,7 @@ struct RamadanWidget: Widget {
         .configurationDisplayName(L("İftar ve sahur"))
         .description(L("Ramazan'da iftara ve sahurun bitmesine kalan süre; öncesinde Ramazan'a kalan gün."))
         .supportedFamilies([.systemSmall, .accessoryInline, .accessoryCircular, .accessoryRectangular])
+        .contentMarginsDisabled()
     }
 }
 
@@ -334,7 +362,6 @@ struct RamadanCountdownView: View {
     @Environment(\.widgetFamily) private var family
     let entry: RamadanEntry
 
-    private var theme: KilitTheme { entry.theme }
 
     private var title: String {
         switch entry.countdown {
@@ -376,7 +403,7 @@ struct RamadanCountdownView: View {
             } else if case .before(let days, _) = entry.countdown {
                 Text(L("\(days) gün"))
             } else {
-                Text("🌙")
+                Image(systemName: "moon.stars.fill")
             }
         }
     }
@@ -412,15 +439,9 @@ struct RamadanCountdownView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetBackground(Color.clear)
         default:
-            VStack(alignment: .leading, spacing: 4) {
-                Image(systemName: symbol).font(.system(size: 20, weight: .semibold)).foregroundStyle(theme.sun)
-                Spacer(minLength: 0)
-                Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(theme.accent)
-                big.font(.system(size: 30, weight: .light, design: .rounded))
-                Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .widgetBackground(theme.card)
+            SkyBlock(top: L("Ramazan"), label: title, bottom: subtitle) { big }
+                .band(entry.countdown.color, on: entry.countdown.onColor)
+                .widgetBackground(entry.countdown.color)
         }
     }
 }
@@ -431,17 +452,17 @@ struct FastingEntry: TimelineEntry {
     let date: Date
     /// Ramazan'ın kaçıncı günü (içindeyse).
     let day: Int?
-    let total: Int
-    let kept: Int
-    let missed: Int
+    /// Her günün durumu, Ramazan'ın ilk gününden başlayarak.
+    let states: [FastState?]
     let daysUntil: Int?
     let kazaOruc: Int
-    let theme: KilitTheme
+    var total: Int { states.count }
+    var kept: Int { states.filter { $0 == .kept }.count }
 }
 
 struct FastingProvider: TimelineProvider {
     func placeholder(in context: Context) -> FastingEntry {
-        FastingEntry(date: Date(), day: 12, total: 30, kept: 11, missed: 1, daysUntil: nil, kazaOruc: 3, theme: .namaz)
+        FastingEntry(date: Date(), day: 12, states: (0..<30).map { $0 == 6 ? .missed : $0 < 11 ? .kept : nil }, daysUntil: nil, kazaOruc: 3)
     }
     func getSnapshot(in context: Context, completion: @escaping (FastingEntry) -> Void) { completion(entry()) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<FastingEntry>) -> Void) {
@@ -458,10 +479,8 @@ struct FastingProvider: TimelineProvider {
            let a = ctx.today.startDate(calendar: ctx.calendar), let b = first.startDate(calendar: ctx.calendar) {
             until = ctx.calendar.dateComponents([.day], from: a, to: b).day
         }
-        return FastingEntry(date: ctx.now, day: index.map { $0 + 1 }, total: max(days.count, 29),
-                            kept: days.filter { log.fasts[$0] == .kept }.count,
-                            missed: days.filter { log.fasts[$0] == .missed || log.fasts[$0] == .excused }.count,
-                            daysUntil: until, kazaOruc: ctx.state.kaza[.oruc], theme: ctx.theme)
+        return FastingEntry(date: ctx.now, day: index.map { $0 + 1 }, states: days.map { log.fasts[$0] },
+                            daysUntil: until, kazaOruc: ctx.state.kaza[.oruc])
     }
 }
 
@@ -473,6 +492,7 @@ struct FastingWidget: Widget {
         .configurationDisplayName(L("Oruç takvimi"))
         .description(L("Ramazan'da tuttuğunuz oruçlar ve kaza orucu sayınız."))
         .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular])
+        .contentMarginsDisabled()
     }
 }
 
@@ -480,7 +500,6 @@ struct FastingView: View {
     @Environment(\.widgetFamily) private var family
     let entry: FastingEntry
 
-    private var theme: KilitTheme { entry.theme }
     private var progress: Double { Double(entry.kept) / Double(max(1, entry.total)) }
 
     var body: some View {
@@ -508,25 +527,49 @@ struct FastingView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetBackground(Color.clear)
         default:
-            VStack(alignment: .leading, spacing: 5) {
-                Label(entry.day.map { L("\($0). gün") } ?? L("Oruç"), systemImage: "moon.fill")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(theme.sun)
-                Spacer(minLength: 0)
-                if entry.day != nil || entry.kept > 0 {
-                    HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        Text("\(entry.kept)").font(.system(size: 34, weight: .light, design: .rounded))
-                        Text("/\(entry.total)").font(.callout).foregroundStyle(.secondary)
-                    }
-                    ProgressView(value: progress).tint(theme.accent)
-                } else if let until = entry.daysUntil {
-                    Text(L("Ramazan'a")).font(.caption).foregroundStyle(theme.accent)
-                    Text(L("\(until) gün")).font(.system(size: 30, weight: .light, design: .rounded))
+            if entry.day == nil, let until = entry.daysUntil {
+                SkyBlock(top: L("Oruç takvimi"), label: L("Ramazan'a"), bottom: L("Kaza orucu: \(entry.kazaOruc)")) {
+                    Text(L("\(until) gün"))
                 }
-                Text(L("Kaza orucu: \(entry.kazaOruc)")).font(.caption).foregroundStyle(.secondary)
+                .band(Sky.late)
+                .widgetBackground(Sky.late)
+            } else {
+                calendar.widgetBackground(Sky.paper)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .widgetBackground(theme.card)
+        }
+    }
+
+    /// Ramazan'ın günleri küçük kareler: dolu tutuldu, kırmızı tutulamadı, çerçeve henüz işaretsiz.
+    private var calendar: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(entry.day.map { L("Ramazan \($0). gün") } ?? L("Oruç takvimi")).font(.skyFixed(13, .semibold))
+            Spacer(minLength: 0)
+            HStack(alignment: .firstTextBaseline, spacing: 1) {
+                Text("\(entry.kept)").font(.skyFixed(42, .heavy))
+                Text("/\(entry.total)").font(.skyFixed(17, .bold)).foregroundStyle(.secondary)
+            }
+            .environment(\.layoutDirection, .leftToRight)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 3), count: 10), spacing: 3) {
+                ForEach(Array(entry.states.enumerated()), id: \.offset) { index, state in
+                    square(state, isToday: index + 1 == entry.day).aspectRatio(1, contentMode: .fit)
+                }
+            }
+            .accessibilityHidden(true)
+            Spacer(minLength: 0)
+            Text(L("Kaza orucu: \(entry.kazaOruc)")).font(.skyFixed(13, .semibold)).foregroundStyle(.secondary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private func square(_ state: FastState?, isToday: Bool) -> some View {
+        switch state {
+        case .kept?: Rectangle().fill(Sky.amber)
+        case .missed?: Rectangle().fill(Sky.sunset)
+        case .excused?: Rectangle().fill(Sky.sunset.opacity(0.45))
+        case nil: Rectangle().strokeBorder(isToday ? Color.primary : Sky.line, lineWidth: isToday ? 2 : 1)
         }
     }
 }
@@ -536,13 +579,12 @@ struct FastingView: View {
 struct KazaEntry: TimelineEntry {
     let date: Date
     let kaza: KazaLog
-    let theme: KilitTheme
     var namazTotal: Int { KazaLog.Kind.namaz.reduce(0) { $0 + kaza[$1] } }
 }
 
 struct KazaProvider: TimelineProvider {
     func placeholder(in context: Context) -> KazaEntry {
-        KazaEntry(date: Date(), kaza: KazaLog(counts: [.sabah: 40, .ogle: 35, .ikindi: 30, .aksam: 20, .yatsi: 25, .vitir: 10, .oruc: 3]), theme: .namaz)
+        KazaEntry(date: Date(), kaza: KazaLog(counts: [.sabah: 40, .ogle: 35, .ikindi: 30, .aksam: 20, .yatsi: 25, .vitir: 10, .oruc: 3]))
     }
     func getSnapshot(in context: Context, completion: @escaping (KazaEntry) -> Void) { completion(entry()) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<KazaEntry>) -> Void) {
@@ -551,7 +593,7 @@ struct KazaProvider: TimelineProvider {
     }
     private func entry() -> KazaEntry {
         let ctx = WidgetContext()
-        return KazaEntry(date: ctx.now, kaza: ctx.state.kaza, theme: ctx.theme)
+        return KazaEntry(date: ctx.now, kaza: ctx.state.kaza)
     }
 }
 
@@ -563,6 +605,7 @@ struct KazaWidget: Widget {
         .configurationDisplayName(L("Kaza takibi"))
         .description(L("Kılınacak kaza namazı ve kaza orucu sayınız."))
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryRectangular])
+        .contentMarginsDisabled()
     }
 }
 
@@ -570,7 +613,6 @@ struct KazaView: View {
     @Environment(\.widgetFamily) private var family
     let entry: KazaEntry
 
-    private var theme: KilitTheme { entry.theme }
 
     var body: some View {
         switch family {
@@ -585,34 +627,36 @@ struct KazaView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetBackground(Color.clear)
         case .systemMedium:
-            HStack(spacing: Spacing.m) {
-                total
-                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+            HStack(spacing: 0) {
+                total.frame(width: 130)
+                VStack(spacing: 0) {
                     ForEach(KazaLog.Kind.allCases, id: \.self) { kind in
                         HStack {
-                            Text(kind.title).foregroundStyle(.secondary)
+                            Text(kind.title)
                             Spacer(minLength: 2)
-                            Text("\(entry.kaza[kind])").monospacedDigit().fontWeight(.semibold)
+                            Text("\(entry.kaza[kind])").font(.skyFixed(12, .heavy))
                         }
-                        .font(.system(size: 13))
+                        .font(.skyFixed(12, .semibold))
+                        .lineLimit(1)
+                        .frame(maxHeight: .infinity)
+                        .overlay(alignment: .bottom) {
+                            if kind != KazaLog.Kind.allCases.last { Rectangle().fill(Sky.line).frame(height: 1) }
+                        }
                     }
                 }
+                .padding(.vertical, 8)
+                .padding(.trailing, 16)
             }
-            .widgetBackground(theme.card)
+            .widgetBackground(Sky.paper)
         default:
-            total.widgetBackground(theme.card)
+            total.widgetBackground(Sky.paper)
         }
     }
 
     private var total: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Label(L("Kaza"), systemImage: "checklist").font(.caption.weight(.semibold)).foregroundStyle(theme.sun)
-            Spacer(minLength: 0)
-            Text("\(entry.namazTotal)").font(.system(size: 36, weight: .light, design: .rounded)).monospacedDigit()
-            Text(L("namaz")).font(.caption).foregroundStyle(theme.accent)
-            Text(L("\(entry.kaza[.oruc]) oruç")).font(.caption).foregroundStyle(.secondary)
+        SkyBlock(top: L("Kaza"), label: L("namaz"), bottom: L("\(entry.kaza[.oruc]) oruç")) {
+            Text("\(entry.namazTotal)")
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
 
@@ -621,15 +665,13 @@ struct KazaView: View {
 struct VerseEntry: TimelineEntry {
     let date: Date
     let verse: WidgetVerse?
-    let theme: KilitTheme
 }
 
 struct VerseProvider: TimelineProvider {
     func placeholder(in context: Context) -> VerseEntry {
         VerseEntry(date: Date(),
                    verse: WidgetVerse(day: DayKey(Date(), calendar: AppConfig.calendar), surah: 94, number: 6,
-                                      arabic: "إِنَّ مَعَ الْعُسْرِ يُسْرًا", meal: L("Elbette güçlükle beraber bir kolaylık vardır.")),
-                   theme: .namaz)
+                                      arabic: "إِنَّ مَعَ الْعُسْرِ يُسْرًا", meal: L("Elbette güçlükle beraber bir kolaylık vardır.")))
     }
     func getSnapshot(in context: Context, completion: @escaping (VerseEntry) -> Void) {
         let e = entries()
@@ -644,10 +686,10 @@ struct VerseProvider: TimelineProvider {
     private func entries() -> [VerseEntry] {
         let ctx = WidgetContext()
         let verses = ctx.state.widgetVerses.filter { $0.day >= ctx.today }.sorted { $0.day < $1.day }
-        guard !verses.isEmpty else { return [VerseEntry(date: ctx.now, verse: nil, theme: ctx.theme)] }
+        guard !verses.isEmpty else { return [VerseEntry(date: ctx.now, verse: nil)] }
         return verses.map { v in
             let start = v.day == ctx.today ? ctx.now : (v.day.startDate(calendar: ctx.calendar) ?? ctx.now)
-            return VerseEntry(date: start, verse: v, theme: ctx.theme)
+            return VerseEntry(date: start, verse: v)
         }
     }
 }
@@ -660,14 +702,15 @@ struct VerseWidget: Widget {
         .configurationDisplayName(L("Günün ayeti"))
         .description(L("Her gün bir ayet, anlamıyla birlikte."))
         .supportedFamilies([.systemMedium, .systemLarge, .accessoryRectangular])
+        .contentMarginsDisabled()
     }
 }
 
 struct VerseView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var mode
     let entry: VerseEntry
 
-    private var theme: KilitTheme { entry.theme }
 
     var body: some View {
         if let v = entry.verse {
@@ -683,37 +726,72 @@ struct VerseView: View {
                 .frame(maxWidth: .infinity, alignment: v.meal == nil ? .trailing : .leading)
                 .widgetBackground(Color.clear)
             default:
-                VStack(alignment: .leading, spacing: family == .systemLarge ? 12 : 6) {
-                    Label(L("Günün ayeti"), systemImage: "book.closed.fill")
-                        .font(.caption.weight(.semibold)).foregroundStyle(theme.sun)
-                    Text(v.arabic)
-                        .font(.system(size: family == .systemLarge ? 24 : 17))
-                        .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .environment(\.layoutDirection, .rightToLeft)
-                        .lineLimit(family == .systemLarge ? 6 : 2)
-                        .minimumScaleFactor(0.7)
-                    if let meal = v.meal {
-                        Text(meal)
-                            .font(.system(size: family == .systemLarge ? 15 : 12))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(family == .systemLarge ? 8 : 3)
-                            .minimumScaleFactor(0.8)
-                    }
-                    Spacer(minLength: 0)
-                    Text("\(Surahs.names[v.surah - 1]) \(v.number)").font(.caption2).foregroundStyle(theme.accent)
+                // Ayet yarım kesilmesin: ikisi birden sığmazsa yalnızca anlamı gösterilir.
+                ViewThatFits(in: .vertical) {
+                    both(v, arabic: large ? 30 : 21, meal: large ? 17 : 14)
+                    both(v, arabic: large ? 24 : 17, meal: large ? 15 : 12)
+                    if large { both(v, arabic: 20, meal: 13) }
+                    single(v, size: large ? 20 : 15)
+                    single(v, size: large ? 16 : 12).minimumScaleFactor(0.6)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .widgetBackground(theme.card)
+                .widgetBackground(Sky.night)
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                Label(L("Günün ayeti"), systemImage: "book.closed.fill").font(.caption.weight(.semibold)).foregroundStyle(theme.sun)
+                Text(L("Günün ayeti")).font(.skyFixed(15, .heavy))
                 Text(L("Uygulamada Kur'an sekmesini bir kez açın; ayet burada görünür."))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.skyFixed(13))
             }
+            .padding(family == .accessoryRectangular ? 0 : 16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .widgetBackground(family == .accessoryRectangular ? Color.clear : theme.card)
+            .foregroundStyle(family == .accessoryRectangular ? Color.primary : .white)
+            .widgetBackground(family == .accessoryRectangular ? Color.clear : Sky.night)
         }
     }
+
+    private var large: Bool { family == .systemLarge }
+
+    /// Okuma ekranındaki gibi: Arapça düz zeminde, anlamı gece renginin üstünde.
+    @ViewBuilder private func both(_ v: WidgetVerse, arabic: CGFloat, meal: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Text(v.arabic)
+                .font(.mushafFixed(arabic))
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .environment(\.layoutDirection, .rightToLeft)
+                .background(paper)
+            VStack(alignment: .leading, spacing: 4) {
+                if let text = v.meal {
+                    Text(text).font(.skyFixed(meal)).fixedSize(horizontal: false, vertical: true)
+                }
+                source(v)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+            .padding(.bottom, 13)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(.white)
+        }
+    }
+
+    private func single(_ v: WidgetVerse, size: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(v.meal ?? v.arabic).font(v.meal == nil ? .mushafFixed(size) : .skyFixed(size))
+            source(v)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .foregroundStyle(.white)
+    }
+
+    private func source(_ v: WidgetVerse) -> some View {
+        Text("\(Surahs.names[v.surah - 1]) \(v.number)").font(.skyFixed(12, .bold)).lineLimit(1)
+    }
+
+    /// Tek renge boyanan ana ekranda zemin çizilmez.
+    private var paper: Color { mode == .fullColor ? Sky.paper : .clear }
 }

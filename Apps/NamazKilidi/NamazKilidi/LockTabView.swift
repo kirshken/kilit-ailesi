@@ -21,6 +21,7 @@ struct LockTabView: View {
         }
         .overlay(alignment: .top) { Sky.sunset.ignoresSafeArea(edges: .top).frame(height: 0) }
         .background(Sky.paper.ignoresSafeArea())
+        .statusBarText(.light)
         .buttonStyle(.plain)
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showLockSetup) { LockSetupView() }

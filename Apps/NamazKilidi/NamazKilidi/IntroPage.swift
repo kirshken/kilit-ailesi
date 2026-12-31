@@ -28,6 +28,7 @@ struct IntroPage<Content: View, Footer: View>: View {
                 .background(Sky.paper)
         }
         .background(Sky.paper.ignoresSafeArea())
+        .statusBarText(slot.onColor == .white ? .light : .dark)
     }
 
     private var header: some View {
