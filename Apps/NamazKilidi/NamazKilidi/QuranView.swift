@@ -240,8 +240,8 @@ struct SurahView: View {
     var start = 1
     @EnvironmentObject private var quran: QuranStore
     @Environment(\.kilitTheme) private var theme
-    @AppStorage("kilit.kuran.fontSize") private var fontSize = 26.0
-    @AppStorage("kilit.kuran.showAllMeal") private var showAllMeal = false
+    @AppStorage("kuranYaziBoyu") private var fontSize = 26.0
+    @AppStorage("kuranTumMealler") private var showAllMeal = false
     @State private var open: Set<Int> = []
 
     var body: some View {

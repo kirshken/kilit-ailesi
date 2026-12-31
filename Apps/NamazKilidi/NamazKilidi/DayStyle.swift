@@ -177,6 +177,19 @@ extension View {
 }
 
 extension View {
+    /// Alttan açılan pencere: renkli başlık çubuğu, düz zemin. Durum çubuğuna dokunmaz.
+    func skySheet(_ title: String, color: Color) -> some View {
+        frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(Sky.paper.ignoresSafeArea())
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(color, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(color == Sky.amber ? .light : .dark, for: .navigationBar)
+    }
+}
+
+extension View {
     /// Ekranın üstü renkliyken saat ve pil yazısının rengi. SwiftUI bunu gezinme çubuğundan
     /// almıyor; sistemin kendi seçimi de sayfa geçişlerinde yanılabiliyor.
     func statusBarText(_ color: ColorScheme) -> some View { modifier(StatusBarText(style: color == .dark ? .darkContent : .lightContent)) }

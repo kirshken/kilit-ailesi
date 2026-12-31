@@ -109,8 +109,8 @@ final class WeatherModel: ObservableObject {
             let now = try await service.weather(for: CLLocation(latitude: location.latitude, longitude: location.longitude),
                                                 including: .current)
             current = Snapshot(
-                temperature: Int(now.temperature.converted(to: .celsius).value.rounded()),
-                feelsLike: Int(now.apparentTemperature.converted(to: .celsius).value.rounded()),
+                temperature: Int(now.temperature.converted(to: UnitTemperature(forLocale: .current)).value.rounded()),
+                feelsLike: Int(now.apparentTemperature.converted(to: UnitTemperature(forLocale: .current)).value.rounded()),
                 symbol: now.symbolName,
                 condition: now.condition.description
             )

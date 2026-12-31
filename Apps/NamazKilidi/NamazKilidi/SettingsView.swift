@@ -9,7 +9,6 @@ struct SettingsView: View {
     @EnvironmentObject private var family: FamilyStore
     @EnvironmentObject private var quran: QuranStore
     @State private var showLocations = false
-    @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
 
     var body: some View {
         ScrollView {
@@ -28,7 +27,7 @@ struct SettingsView: View {
                     CalculationSettingsSection()
                 }
                 link(.ogle, L("Vakit bildirimleri"), notificationText) { NotificationSettingsSection() }
-                link(.ogle, L("Görünüm"), (Appearance(rawValue: appearance) ?? .system).title) {
+                link(.ogle, L("Görünüm"), model.appearance.title) {
                     Section { AppearancePicker() }
                     Section(L("Renkler")) { PalettePicker(choice: $model.themeChoice) }
                 }
@@ -188,7 +187,7 @@ private struct AboutSections: View {
         Section {
             EmptyView()
         } footer: {
-            Text(L("Vakitler Diyanet'in hesap yöntemiyle telefonda hesaplanır; internet gerekmez. Diyanet'in yayınladığı vakitlerle en fazla 1 dakika fark olabilir."))
+            Text(L("Vakitler, bulunduğunuz ülkede yaygın olan yöntemle telefonda hesaplanır; internet gerekmez."))
         }
     }
 }
@@ -201,7 +200,6 @@ private struct DataSettingsPage: View {
     @State private var confirmErase = false
     @State private var isErasing = false
     @State private var eraseMessage: String?
-    @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
 
     var body: some View {
         SettingsPage(title: L("Verileriniz")) {
@@ -245,7 +243,7 @@ private struct DataSettingsPage: View {
             notes.append(L("Ekran Süresi izni geri alınamadı. iPhone Ayarlar > Ekran Süresi'nden kaldırabilirsiniz."))
         }
         recitation.erase()
-        appearance = Appearance.system.rawValue
+        model.appearance = .system
         eraseMessage = notes.isEmpty ? nil : notes.joined(separator: " ")
     }
 }

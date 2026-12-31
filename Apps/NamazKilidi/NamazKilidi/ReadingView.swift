@@ -7,8 +7,8 @@ struct ReadingView: View {
     @EnvironmentObject private var quran: QuranStore
     @EnvironmentObject private var model: AppModel
     @AppStorage(QuranPlace.storageKey) private var place = -1
-    @AppStorage("kilit.kuran.fontSize") private var fontSize = 26.0
-    @AppStorage("kilit.kuran.verseList") private var verseList = false
+    @AppStorage("kuranYaziBoyu") private var fontSize = 26.0
+    @AppStorage("kuranAyetListesi") private var verseList = false
     @State private var page: Int
     @State private var selected: Int
     @State private var savedNote = false
@@ -229,5 +229,5 @@ struct ReadingView: View {
 
 /// Kaldığı yer: Kur'an boyunca ayet sırası (`Mushaf`); -1 ise henüz yok.
 enum QuranPlace {
-    static let storageKey = "kilit.kuran.place"
+    static let storageKey = "kuranYer"
 }

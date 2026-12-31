@@ -148,13 +148,13 @@ enum LegalLinks {
 
 /// Üç kare düğmeyle görünüm seçimi (giriş ve ayarlar).
 struct AppearancePicker: View {
-    @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
+    @EnvironmentObject private var model: AppModel
 
     var body: some View {
         HStack(spacing: 6) {
             ForEach(Appearance.allCases) { item in
-                let on = appearance == item.rawValue
-                Button { appearance = item.rawValue } label: {
+                let on = model.appearance == item
+                Button { model.appearance = item } label: {
                     Text(item.title)
                         .font(.sky(16, .bold)).lineLimit(1).minimumScaleFactor(0.6)
                         .padding(.horizontal, 4)

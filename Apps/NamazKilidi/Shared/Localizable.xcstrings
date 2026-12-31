@@ -9077,6 +9077,65 @@
         }
       }
     },
+    "Bu ülke için hazır liste yok. Şehrinizi arama kutusuna yazın.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد قائمة جاهزة لهذا البلد. اكتب مدينتك في خانة البحث."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für dieses Land gibt es keine fertige Liste. Gib deine Stadt ins Suchfeld ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no ready list for this country. Type your city in the search box."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay lista para este país. Escribe tu ciudad en el buscador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de liste prête pour ce pays. Saisissez votre ville dans la recherche."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada daftar untuk negara ini. Ketik kota Anda di kotak pencarian."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ülke için hazır liste yok. Şehrinizi arama kutusuna yazın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس ملک کے لیے تیار فہرست نہیں ہے۔ تلاش کے خانے میں اپنا شہر لکھیں۔"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该国家暂无城市列表，请在搜索框中输入你的城市。"
+          }
+        }
+      }
+    },
     "Bugün": {
       "extractionState": "manual",
       "localizations": {
@@ -9722,6 +9781,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "以你的位置为准"
+          }
+        }
+      }
+    },
+    "Bulunduğunuz ülkede yaygın olan yöntemle. İnternet gerekmez.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بالطريقة الشائعة في بلدك. لا حاجة إلى الإنترنت."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit der in deinem Land üblichen Methode. Kein Internet nötig."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the method commonly used in your country. No internet needed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con el método habitual en tu país. No hace falta internet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec la méthode courante dans votre pays. Sans internet."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dengan metode yang umum di negara Anda. Tanpa internet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulunduğunuz ülkede yaygın olan yöntemle. İnternet gerekmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے ملک میں رائج طریقے سے۔ انٹرنیٹ کی ضرورت نہیں۔"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "采用你所在国家常用的计算方法，无需联网。"
           }
         }
       }
@@ -24127,6 +24245,65 @@
         }
       }
     },
+    "Otomatikte bulunduğunuz ülkede yaygın olan yöntem kullanılır.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم الوضع التلقائي الطريقة الشائعة في بلدك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch verwendet die in deinem Land übliche Methode."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic uses the method commonly used in your country."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En automático se usa el método habitual en tu país."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En automatique, la méthode courante dans votre pays est utilisée."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatis memakai metode yang umum di negara Anda."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatikte bulunduğunuz ülkede yaygın olan yöntem kullanılır."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خودکار میں آپ کے ملک میں رائج طریقہ استعمال ہوتا ہے۔"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动模式采用你所在国家常用的方法。"
+          }
+        }
+      }
+    },
     "Otomatikte bulunduğunuz ülkenin yaygın yöntemi kullanılır. Türkiye'de Diyanet'in yöntemi; Diyanet'in yayınladığı vakitlerle en fazla 1 dakika fark olabilir.": {
       "extractionState": "manual",
       "localizations": {
@@ -30587,124 +30764,6 @@
         }
       }
     },
-    "Türkiye'de Diyanet'in yöntemiyle, başka ülkelerde o ülkenin yaygın yöntemiyle. İnternet gerekmez.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بطريقة ديانت في تركيا، وبالطريقة الشائعة محليًا في البلدان الأخرى. لا حاجة إلى الإنترنت."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In der Türkei nach der Diyanet-Methode, anderswo nach der dort üblichen. Kein Internet nötig."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "With the Diyanet method in Türkiye and the common local method elsewhere. No internet needed."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Con el método de Diyanet en Turquía y el método habitual de cada país en los demás. No necesita internet."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selon la méthode de la Diyanet en Turquie et la méthode courante du pays ailleurs. Sans Internet."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dengan metode Diyanet di Turki dan metode yang umum di negara lain. Tidak perlu internet."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Türkiye'de Diyanet'in yöntemiyle, başka ülkelerde o ülkenin yaygın yöntemiyle. İnternet gerekmez."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ترکی میں دیانت کے طریقے سے، دوسرے ملکوں میں وہاں کے رائج طریقے سے۔ انٹرنیٹ درکار نہیں۔"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在土耳其使用 Diyanet 方法，在其他国家使用当地通行方法。无需联网。"
-          }
-        }
-      }
-    },
-    "Türkiye'nin illeri": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ولايات تركيا"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Provinzen der Türkei"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Provinces of Türkiye"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Provincias de Turquía"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Provinces de Turquie"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Provinsi di Turki"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Türkiye'nin illeri"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ترکیہ کے صوبے"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "土耳其各省"
-          }
-        }
-      }
-    },
     "UOIF (Fransa)": {
       "extractionState": "manual",
       "localizations": {
@@ -31413,65 +31472,6 @@
         }
       }
     },
-    "Vakitler Diyanet'in hesap yöntemiyle telefonda hesaplanır; internet gerekmez. Diyanet'in yayınladığı vakitlerle en fazla 1 dakika fark olabilir.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تُحسب المواقيت في هاتفك دون إنترنت. وبطريقة ديانت لا يتجاوز الفارق دقيقة واحدة عن المواقيت المنشورة."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Gebetszeiten werden auf dem Telefon berechnet; kein Internet nötig. Mit der Methode von Diyanet weichen sie höchstens 1 Minute ab."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prayer times are calculated on your phone; no internet needed. With Diyanet's method they are within 1 minute of the published times."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los horarios se calculan en el teléfono; no hace falta internet. Con el método de Diyanet, la diferencia es de 1 minuto como máximo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les horaires sont calculés sur le téléphone, sans internet. Avec la méthode de Diyanet, l'écart est d'au plus 1 minute."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waktu salat dihitung di ponsel; tidak perlu internet. Dengan metode Diyanet, selisihnya paling banyak 1 menit dari jadwal resmi."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vakitler Diyanet'in hesap yöntemiyle telefonda hesaplanır; internet gerekmez. Diyanet'in yayınladığı vakitlerle en fazla 1 dakika fark olabilir."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اوقات آپ کے فون پر حساب ہوتے ہیں، انٹرنیٹ درکار نہیں۔ دیانت کے طریقے میں شائع شدہ اوقات سے زیادہ سے زیادہ 1 منٹ کا فرق ہے۔"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "礼拜时间在手机上计算，无需联网。使用 Diyanet 的算法时，与其公布的时间最多相差 1 分钟。"
-          }
-        }
-      }
-    },
     "Vakitler hesaplanıyor…": {
       "extractionState": "manual",
       "localizations": {
@@ -31704,6 +31704,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "礼拜时间因城市而异。你的位置仅用于计算，并留在手机上。"
+          }
+        }
+      }
+    },
+    "Vakitler, bulunduğunuz ülkede yaygın olan yöntemle telefonda hesaplanır; internet gerekmez.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحسب المواقيت على هاتفك بالطريقة الشائعة في بلدك، دون الحاجة إلى الإنترنت."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Gebetszeiten werden auf deinem Telefon mit der in deinem Land üblichen Methode berechnet; kein Internet nötig."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prayer times are calculated on your phone with the method commonly used in your country; no internet needed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los horarios se calculan en tu teléfono con el método habitual en tu país; no hace falta internet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les horaires sont calculés sur votre téléphone avec la méthode courante dans votre pays ; sans internet."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waktu salat dihitung di ponsel Anda dengan metode yang umum di negara Anda; tanpa internet."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vakitler, bulunduğunuz ülkede yaygın olan yöntemle telefonda hesaplanır; internet gerekmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نماز کے اوقات آپ کے فون پر آپ کے ملک میں رائج طریقے سے نکالے جاتے ہیں؛ انٹرنیٹ کی ضرورت نہیں۔"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "礼拜时间在手机上按你所在国家常用的方法计算，无需联网。"
           }
         }
       }
@@ -35006,6 +35065,65 @@
         }
       }
     },
+    "Ülke": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البلد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Land"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Country"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "País"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pays"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Negara"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ülke"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملک"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国家"
+          }
+        }
+      }
+    },
     "Ülkeye göre otomatik": {
       "extractionState": "manual",
       "localizations": {
@@ -35061,6 +35179,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "按国家自动选择"
+          }
+        }
+      }
+    },
+    "Ülkeyi değiştir": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيير البلد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Land ändern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change country"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar país"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer de pays"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubah negara"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ülkeyi değiştir"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملک تبدیل کریں"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改国家"
           }
         }
       }

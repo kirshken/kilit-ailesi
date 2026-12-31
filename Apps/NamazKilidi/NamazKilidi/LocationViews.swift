@@ -59,7 +59,9 @@ final class LocationFinder: NSObject, ObservableObject, CLLocationManagerDelegat
             let placemark = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: lat, longitude: lng)).first
             let country = placemark?.isoCountryCode
             let name: String
-            if country == nil || country == "TR" {
+            // Adres bulunamazsa sınırlara bakılır; yurt dışında Türkiye ili yazılmasın.
+            let code = PrayerLocation(name: "", latitude: lat, longitude: lng, countryCode: country).resolvedCountryCode
+            if code == "TR" {
                 name = L("\(TurkeyProvinces.nearest(latitude: lat, longitude: lng).name) · konumum")
             } else {
                 name = L("\(placemark?.locality ?? placemark?.name ?? L("Konumum")) · konumum")
@@ -78,9 +80,8 @@ final class LocationFinder: NSObject, ObservableObject, CLLocationManagerDelegat
     }
 }
 
-/// 81 il listesi ve "Konumumu kullan" satırı.
+/// Ülkenin şehirleri, dünya araması ve "Konumumu kullan".
 struct LocationPickerView: View {
-    @Environment(\.kilitTheme) private var theme
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @StateObject private var finder = LocationFinder()
@@ -113,74 +114,124 @@ struct LocationPickerView: View {
         .map { $0 }
     }
 
-    private var provinces: [PrayerLocation] {
-        let tr = Locale(identifier: "tr_TR")
-        let sorted = TurkeyProvinces.all.sorted { $0.name.compare($1.name, locale: tr) == .orderedAscending }
-        guard !query.isEmpty else { return sorted }
-        return sorted.filter { $0.name.range(of: query, options: [.caseInsensitive, .diacriticInsensitive], locale: tr) != nil }
+    /// Listesi gösterilen ülke; seçilene kadar kayıtlı şehrin, o da yoksa telefonun bölgesinin ülkesi.
+    @State private var pickedCountry: String?
+
+    private var country: String {
+        pickedCountry ?? (model.hasChosenLocation ? model.location.resolvedCountryCode : nil)
+            ?? Locale.current.region?.identifier ?? "TR"
+    }
+
+    private var cities: [PrayerLocation] {
+        let all = WorldCities.cities(in: country, language: AppLanguage.code)
+        guard !query.isEmpty else { return all }
+        let locale = Locale(identifier: country == "TR" ? "tr_TR" : AppLanguage.code)
+        return all.filter { $0.name.range(of: query, options: [.caseInsensitive, .diacriticInsensitive], locale: locale) != nil }
+    }
+
+    private func countryName(_ code: String) -> String { AppLanguage.locale.localizedString(forRegionCode: code) ?? code }
+
+    private var countries: [String] {
+        WorldCities.countries.sorted { countryName($0).compare(countryName($1), locale: AppLanguage.locale) == .orderedAscending }
+    }
+
+    /// Ülke adı ve değiştirme menüsü.
+    private var countryHeader: some View {
+        HStack {
+            Text(countryName(country))
+            Spacer()
+            Menu {
+                Picker(L("Ülke"), selection: Binding(get: { country }, set: { pickedCountry = $0 })) {
+                    ForEach(countries, id: \.self) { Text(countryName($0)).tag($0) }
+                }
+            } label: {
+                Text(L("Ülkeyi değiştir")).underline().frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .tint(.primary)
+        }
     }
 
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    Button {
-                        finder.find { location in
-                            model.setLocation(location)
-                            dismiss()
-                        }
-                    } label: {
-                        HStack {
-                            Label(L("Konumumu kullan"), systemImage: "location.fill")
-                            Spacer()
-                            if finder.isSearching { ProgressView() }
-                        }
-                    }
-                } footer: {
-                    Text(finder.message ?? L("Konumunuz yalnızca vakitleri hesaplamak için kullanılır ve telefonda kalır."))
-                }
-
-                if !worldResults.isEmpty {
-                    Section(L("Dünya şehirleri")) {
-                        ForEach(worldResults) { place in
-                            Button {
-                                model.setLocation(place)
-                                dismiss()
-                            } label: {
-                                Text(place.name).foregroundStyle(.primary)
+                Group {
+                    Section {
+                        VStack(alignment: .leading, spacing: 12) {
+                            IntroButton(finder.isSearching ? L("Konum bulunuyor…") : L("Konumumu kullan"), .ogle) {
+                                finder.find { choose($0) }
                             }
+                            .disabled(finder.isSearching)
+                            Text(finder.message ?? L("Konumunuz yalnızca vakitleri hesaplamak için kullanılır ve telefonda kalır."))
+                                .font(.sky(14, relativeTo: .footnote))
+                                .foregroundStyle(.secondary)
                         }
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 20)
                     }
-                }
-
-                Section(L("Türkiye'nin illeri")) {
-                    ForEach(provinces) { province in
-                        Button {
-                            model.setLocation(province)
-                            dismiss()
-                        } label: {
-                            HStack {
-                                Text(province.name).foregroundStyle(.primary)
-                                Spacer()
-                                if province == model.location {
-                                    Image(systemName: "checkmark").foregroundStyle(.tint)
-                                }
-                            }
+                    if !worldResults.isEmpty {
+                        Section { ForEach(worldResults) { row($0) } } header: { header { Text(L("Dünya şehirleri")).frame(minHeight: 44) } }
+                    }
+                    Section {
+                        ForEach(cities) { row($0) }
+                        if cities.isEmpty, query.isEmpty {
+                            Text(L("Bu ülke için hazır liste yok. Şehrinizi arama kutusuna yazın."))
+                                .font(.sky(17))
+                                .foregroundStyle(.secondary)
+                                .padding(22)
                         }
-                    }
+                    } header: { header { countryHeader } }
                 }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Sky.paper)
+                .listRowSeparator(.hidden)
             }
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .background(theme.background.ignoresSafeArea())
             .searchable(text: $query, prompt: L("Şehir ara (dünya genelinde)"))
             .task(id: query) { await searchWorld() }
-            .navigationTitle(L("Şehir seçin"))
-            .navigationBarTitleDisplayMode(.inline)
+            .skySheet(L("Şehir seçin"), color: Sky.day)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L("Kapat")) { dismiss() }
                 }
             }
         }
+    }
+
+    private func choose(_ place: PrayerLocation) {
+        model.setLocation(place)
+        dismiss()
+    }
+
+    private func header(@ViewBuilder _ content: () -> some View) -> some View {
+        content()
+            .font(.sky(16, .bold, relativeTo: .callout))
+            .foregroundStyle(Color.primary)
+            .textCase(nil)
+            .padding(.horizontal, 22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Sky.paper)
+            .overlay(alignment: .bottom) { Rectangle().fill(Color.primary).frame(height: 2) }
+            .listRowInsets(EdgeInsets())
+    }
+
+    /// Seçili şehir sarı şeritle ayrılır.
+    private func row(_ place: PrayerLocation) -> some View {
+        let on = place == model.location
+        return Button { choose(place) } label: {
+            HStack {
+                Text(place.name).font(.sky(19, on ? .heavy : .medium, relativeTo: .title3))
+                Spacer(minLength: 0)
+                if on { Image(systemName: "checkmark").font(.body.weight(.bold)) }
+            }
+            .foregroundStyle(on ? Sky.ink : Color.primary)
+            .padding(.horizontal, 22)
+            .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+            .background(on ? Sky.amber : Color.clear)
+            .overlay(alignment: .bottom) { Rectangle().fill(Sky.line).frame(height: 1) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

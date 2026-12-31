@@ -44,7 +44,9 @@ struct CalculationSettingsSection: View {
                 }
             }
         } footer: {
-            Text(L("Otomatikte bulunduğunuz ülkenin yaygın yöntemi kullanılır. Türkiye'de Diyanet'in yöntemi; Diyanet'in yayınladığı vakitlerle en fazla 1 dakika fark olabilir."))
+            Text(loc.resolvedCountryCode != "TR"
+                 ? L("Otomatikte bulunduğunuz ülkede yaygın olan yöntem kullanılır.")
+                 : L("Otomatikte bulunduğunuz ülkenin yaygın yöntemi kullanılır. Türkiye'de Diyanet'in yöntemi; Diyanet'in yayınladığı vakitlerle en fazla 1 dakika fark olabilir."))
         }
     }
 

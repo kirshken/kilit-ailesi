@@ -55,6 +55,10 @@ final class AppModel: ObservableObject {
         didSet { state.ramadanNotifications = ramadanNotifications; rescheduleNotifications() }
     }
 
+    /// Sistem, açık ya da koyu. @AppStorage noktalı anahtarda sonraki değişiklikleri ekrana yansıtmadığı için burada tutulur.
+    @Published var appearance = Appearance(rawValue: UserDefaults.standard.string(forKey: Appearance.storageKey) ?? "") ?? .system {
+        didSet { UserDefaults.standard.set(appearance.rawValue, forKey: Appearance.storageKey) }
+    }
     @Published var themeChoice: ThemeChoice {
         didSet {
             guard themeChoice != oldValue else { return }

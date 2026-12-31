@@ -11,7 +11,7 @@ struct WelcomeView: View {
         IntroPage(slot: .imsak, title: L("Vakit Geldi'ye hoş geldiniz"),
                   message: L("Namaz vakitleri, kıble, Kur'an ve günlük hedefler bir arada.")) {
             IntroPoint(title: L("Vakitler telefonda hesaplanır"),
-                       text: L("Türkiye'de Diyanet'in yöntemiyle, başka ülkelerde o ülkenin yaygın yöntemiyle. İnternet gerekmez."))
+                       text: L("Bulunduğunuz ülkede yaygın olan yöntemle. İnternet gerekmez."))
             if AppConfig.lockFeatureEnabled {
                 IntroPoint(title: L("Vakit girince telefon beklesin"),
                            text: L("İsterseniz seçtiğiniz uygulamalar namaz vaktinde kilitlenir. Kılınca açılır."))
@@ -139,6 +139,8 @@ struct OnboardingView: View {
             }
             IntroLink(L("Bildirim istemiyorum")) {
                 for slot in KilitCoreSlots.all { model.notificationSettings[slot].minutesBefore = nil }
+                // Kadir Gecesi hatırlatması açık kalırsa izin penceresi yine çıkar.
+                model.ramadanNotifications.kadirReminder = false
                 afterNotifications()
             }
         }

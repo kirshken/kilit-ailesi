@@ -2,50 +2,65 @@ import KilitCore
 import SwiftUI
 import KilitDesign
 
-/// Hava ayrıntısı ve Apple'ın istediği kaynak gösterimi.
+/// Hava ayrıntısı ve Apple'ın istediği kaynak gösterimi. Pencere baştan sona gündüz mavisidir.
 struct WeatherSheet: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var weather: WeatherModel
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: 4) {
                 if let w = weather.current {
-                    Image(systemName: w.symbol)
-                        .symbolRenderingMode(.multicolor)
-                        .font(.system(size: 56))
-                    Text("\(w.temperature)°")
-                        .font(.system(size: 56, weight: .light, design: .rounded))
-                    Text(w.condition).font(.title3)
-                    Text(L("Hissedilen \(w.feelsLike)°")).foregroundStyle(.secondary)
-                    Text(model.location.name).font(.footnote).foregroundStyle(.secondary)
-                } else {
-                    Image(systemName: "icloud.slash").font(.system(size: 48)).foregroundStyle(.secondary)
-                    Text(L("Hava durumu alınamadı")).font(.title3)
-                    Text(L("Apple'ın hava durumu servisi şu an yanıt vermiyor."))
-                        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    SecondaryButton(L("Tekrar dene")) { Task { await weather.refresh(for: model.location) } }
-                }
-                Spacer()
-                VStack(spacing: Spacing.s) {
-                    if let url = scheme == .dark ? weather.attributionLogoDark : weather.attributionLogoLight {
-                        AsyncImage(url: url) { image in
-                            image.resizable().scaledToFit()
-                        } placeholder: {
-                            EmptyView()
-                        }
-                        .frame(height: 14)
+                    HStack(alignment: .center) {
+                        Text("\(w.temperature)°")
+                            .font(.custom("Schibsted Grotesk", fixedSize: 112).weight(.heavy))
+                            .tracking(-3)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                        Spacer()
+                        Image(systemName: w.symbol).font(.system(size: 64, weight: .semibold))
+                            .accessibilityHidden(true)
                     }
+                    Text(w.condition).font(.sky(26, .heavy, relativeTo: .title))
+                    Text(L("Hissedilen \(w.feelsLike)°"))
+                    Text(model.location.name)
+                } else {
+                    Text(L("Hava durumu alınamadı")).font(.sky(30, .heavy, relativeTo: .title))
+                    Text(L("Apple'ın hava durumu servisi şu an yanıt vermiyor."))
+                    Button { Task { await weather.refresh(for: model.location) } } label: {
+                        Text(L("Tekrar dene"))
+                            .font(.sky(18, .bold, relativeTo: .headline))
+                            .frame(maxWidth: .infinity, minHeight: 54)
+                            .overlay(Rectangle().stroke(.white, lineWidth: 2))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 16)
+                }
+                Spacer(minLength: 16)
+                HStack {
+                    // Zemin koyu olduğundan her temada açık renkli amblem.
+                    if let url = weather.attributionLogoDark {
+                        AsyncImage(url: url) { $0.resizable().scaledToFit() } placeholder: { EmptyView() }
+                            .frame(height: 14)
+                    }
+                    Spacer()
                     if let legal = weather.attributionLegal {
-                        Link(L("Hava durumu veri kaynakları"), destination: legal).font(.footnote)
+                        Link(destination: legal) { Text(L("Hava durumu veri kaynakları")).underline() }
+                            .font(.sky(14, relativeTo: .footnote))
+                            .frame(minHeight: 44)
                     }
                 }
             }
-            .padding(Spacing.l)
-            .navigationTitle(L("Hava durumu"))
-            .navigationBarTitleDisplayMode(.inline)
+            .font(.sky(18, .semibold))
+            .tint(.white)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 22)
+            .padding(.top, 8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Sky.day.ignoresSafeArea())
+            .skySheet(L("Hava durumu"), color: Sky.day)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button(L("Bitti")) { dismiss() } }
             }
@@ -57,7 +72,6 @@ struct WeatherSheet: View {
 /// Ayarlar'daki vakit bildirimleri bölümü: her vakit için süre seçimi ve ezan.
 struct NotificationSettingsSection: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.kilitTheme) private var theme
     @State private var expanded: NotifyRowID?
 
     struct NotifyRowID: Hashable { let raw: String }
@@ -72,12 +86,12 @@ struct NotificationSettingsSection: View {
                         withAnimation { expanded = isOpen ? nil : NotifyRowID(raw: slot.rawValue) }
                     } label: {
                         HStack(spacing: Spacing.m) {
-                            Image(systemName: KilitCoreSlots.symbol(slot))
-                                .foregroundStyle(theme.accent)
-                                .frame(width: 26)
+                            Rectangle()
+                                .fill(slot == .imsak || slot == .yatsi ? Sky.nightMark : slot.color)
+                                .frame(width: 8, height: 38)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(slot.title).foregroundStyle(.primary)
-                                Text(subtitle(pref)).font(.footnote).foregroundStyle(.secondary)
+                                Text(subtitle(pref)).font(.sky(15, relativeTo: .subheadline)).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Image(systemName: "chevron.down")
@@ -97,11 +111,10 @@ struct NotificationSettingsSection: View {
                                         model.notificationSettings[slot].minutesBefore = choice
                                     } label: {
                                         Text(NotificationPreferenceChoices.label(choice))
-                                            .font(.subheadline)
-                                            .padding(.horizontal, 14).padding(.vertical, 8)
-                                            .background(selected ? theme.accent : Color.clear, in: Capsule())
-                                            .foregroundStyle(selected ? theme.card : .primary)
-                                            .overlay(Capsule().stroke(theme.track, lineWidth: selected ? 0 : 1))
+                                            .font(.sky(16, .bold, relativeTo: .callout))
+                                            .padding(.horizontal, 14).frame(minHeight: 44)
+                                            .foregroundStyle(selected ? Sky.ink : Color.primary)
+                                            .background(selected ? Sky.amber : Color.secondary.opacity(0.14))
                                     }
                                     .buttonStyle(.plain)
                                 }

@@ -303,7 +303,6 @@ struct QiblaView: View {
     /// Sekmesi açık mı. Görünmeyen sekme de canlı kalır; konum ve pusula yalnızca açıkken çalışır.
     let isActive: Bool
     @EnvironmentObject private var model: AppModel
-    @Environment(\.kilitTheme) private var theme
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var compass = CompassModel()
     /// Harita çizgisi pusula hatasından etkilenmediği için önce o açılır.
@@ -377,70 +376,73 @@ struct QiblaView: View {
 
     // MARK: Pusula
 
+    /// Kıbleye dönünce bütün üst bölüm sarıya döner.
+    private var compassColor: Color { isAligned ? Sky.amber : Sky.day }
+
     private var compassPage: some View {
         ScrollView {
-            VStack(spacing: Spacing.l) {
-                instruction
-                if offersSun {
-                    PrimaryButton(L("Güneş'le kontrol et")) { comparing = .sun }
-                }
-                if compass.status == .needsCalibration {
-                    CalibrationGuide(error: compass.accuracy)
-                        .frame(maxWidth: 320)
-                } else {
-                    CompassDial(rotation: dialRotation, bearing: bearing, isLive: compass.heading != nil,
-                                showsQibla: compass.status != .waiting && compass.status != .denied,
-                                isTrusted: isTrusted, isAligned: isAligned)
-                        .frame(maxWidth: 320)
-                        .padding(.horizontal, Spacing.l)
+            VStack(spacing: 0) {
+                SkyBanner(color: compassColor) {
+                    instruction
+                    Group {
+                        if compass.status == .needsCalibration {
+                            CalibrationGuide(error: compass.accuracy)
+                        } else {
+                            CompassDial(rotation: dialRotation, bearing: bearing, isLive: compass.heading != nil,
+                                        showsQibla: compass.status != .waiting && compass.status != .denied,
+                                        isTrusted: isTrusted, isAligned: isAligned)
+                        }
+                    }
+                    .frame(maxWidth: 320)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 10)
                 }
                 details
             }
-            .padding(.horizontal, Spacing.m)
-            .padding(.bottom, Spacing.l)
         }
+        .skyPage(L("Kıble"), color: compassColor)
     }
 
     @ViewBuilder private var instruction: some View {
-        VStack(spacing: Spacing.xs) {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
             if compass.status == .waiting {
                 HStack(spacing: Spacing.s) {
-                    ProgressView()
-                    Text(L("Yön bekleniyor")).font(.title2.bold())
+                    ProgressView().tint(.white)
+                    Text(L("Yön bekleniyor")).font(.sky(30, .heavy, relativeTo: .title))
                 }
             } else if compass.status == .needsCalibration {
-                Label(L("Pusulayı ayarlayın"), systemImage: "exclamationmark.triangle.fill").font(.title2.bold())
+                Label(L("Pusulayı ayarlayın"), systemImage: "exclamationmark.triangle.fill").font(.sky(30, .heavy, relativeTo: .title))
             } else if compass.status == .denied {
-                Label(L("Konum izni kapalı"), systemImage: "location.slash.fill").font(.title2.bold())
+                Label(L("Konum izni kapalı"), systemImage: "location.slash.fill").font(.sky(30, .heavy, relativeTo: .title))
             } else if let turn {
                 if compass.isTilted {
                     Label(L("Telefonu yatırın"), systemImage: "iphone.gen3.landscape")
-                        .font(.title2.bold())
+                        .font(.sky(30, .heavy, relativeTo: .title))
                 } else if compass.check?.agrees == false {
-                    Label(L("Yön doğrulanamadı"), systemImage: "exclamationmark.triangle.fill").font(.title2.bold())
+                    Label(L("Yön doğrulanamadı"), systemImage: "exclamationmark.triangle.fill").font(.sky(30, .heavy, relativeTo: .title))
                 } else if isAligned {
                     Label(L("Kıbleye dönüksünüz"), systemImage: "checkmark.circle.fill")
-                        .font(.title2.bold()).foregroundStyle(theme.accent)
+                        .font(.sky(30, .heavy, relativeTo: .title))
                 } else if pointsAtQibla {
-                    Label(L("Kıble yaklaşık bu yönde"), systemImage: "arrow.up").font(.title2.bold())
+                    Label(L("Kıble yaklaşık bu yönde"), systemImage: "arrow.up").font(.sky(30, .heavy, relativeTo: .title))
                 } else {
                     let degrees = max(1, Int(abs(turn).rounded()))
                     Label(turn > 0 ? L("\(degrees)° sağa dönün") : L("\(degrees)° sola dönün"),
                           systemImage: turn > 0 ? "arrow.turn.up.right" : "arrow.turn.up.left")
-                        .font(.title2.bold()).monospacedDigit()
+                        .font(.sky(30, .heavy, relativeTo: .title)).monospacedDigit()
                 }
                 if compass.check?.agrees != false {
                     Text(L("Telefonu yere paralel tutun. Ok tam yukarıyı gösterince karşınız kıbledir."))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.sky(16, relativeTo: .callout))
                 }
             } else {
-                Text(L("Kıble, kuzeyden \(Int(bearing.rounded()))°")).font(.title2.bold())
+                Text(L("Kıble, kuzeyden \(Int(bearing.rounded()))°")).font(.sky(30, .heavy, relativeTo: .title))
                 Text(L("Telefonunuzun yönü bilinmediği için kadranın üstü kuzey kabul edildi."))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.sky(16, relativeTo: .callout))
             }
         }
-        .multilineTextAlignment(.center)
-        .frame(minHeight: 76)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, minHeight: 88, alignment: .topLeading)
         .accessibilityElement(children: .combine)
     }
 
@@ -448,70 +450,77 @@ struct QiblaView: View {
         let degrees = Int(check.difference.rounded())
         switch (check.source, check.agrees) {
         case (.sun, true):
-            InfoRow(systemImage: "sun.max.fill", title: L("Güneş'le doğrulandı"),
-                    message: L("Pusula ile Güneş arasında \(degrees)° fark var. Yer değiştirirseniz yeniden kontrol edin."))
+            IntroPoint(title: L("Güneş'le doğrulandı"),
+                    text: L("Pusula ile Güneş arasında \(degrees)° fark var. Yer değiştirirseniz yeniden kontrol edin."))
         case (.map, true):
-            InfoRow(systemImage: "map.fill", title: L("Pusula haritayla uyuşuyor"),
-                    message: L("Aralarında \(degrees)° fark var. Yer değiştirirseniz yeniden kontrol edin."))
+            IntroPoint(title: L("Pusula haritayla uyuşuyor"),
+                    text: L("Aralarında \(degrees)° fark var. Yer değiştirirseniz yeniden kontrol edin."))
         case (.sun, false):
-            InfoRow(systemImage: "exclamationmark.triangle.fill", title: L("Pusula Güneş'le uyuşmuyor"),
-                    message: L("Aralarında \(degrees)° fark var. Metalden uzaklaşıp yeniden deneyin. Sonuç aynıysa bu oka güvenmeyin, Harita bölümünü kullanın."))
+            IntroPoint(title: L("Pusula Güneş'le uyuşmuyor"),
+                    text: L("Aralarında \(degrees)° fark var. Metalden uzaklaşıp yeniden deneyin. Sonuç aynıysa bu oka güvenmeyin, Harita bölümünü kullanın."))
         case (.map, false):
-            InfoRow(systemImage: "exclamationmark.triangle.fill", title: L("Pusula haritayla uyuşmuyor"),
-                    message: L("Aralarında \(degrees)° fark var. Pusula şaşmış ya da harita ters eşleşmiş olabilir. Güneş'le kontrol edin."))
+            IntroPoint(title: L("Pusula haritayla uyuşmuyor"),
+                    text: L("Aralarında \(degrees)° fark var. Pusula şaşmış ya da harita ters eşleşmiş olabilir. Güneş'le kontrol edin."))
         }
     }
 
     private var details: some View {
-        Card {
+        VStack(alignment: .leading, spacing: 0) {
             switch compass.status {
             case .ready, .approximate:
                 if let check = compass.check { checkResult(check) } else if compass.status == .ready {
-                    InfoRow(systemImage: "safari", title: L("Pusula hazır"),
-                            message: L("Olası sapma ±\(errorText)°. Manyetik alan burada beklenen değerde. Kesin sonuç için Güneş'le kontrol edin."))
+                    IntroPoint(title: L("Pusula hazır"),
+                            text: L("Olası sapma ±\(errorText)°. Manyetik alan burada beklenen değerde. Kesin sonuç için Güneş'le kontrol edin."))
                 } else {
-                    InfoRow(systemImage: "scope", title: L("Pusula yaklaşık gösteriyor"),
-                            message: L("Olası sapma ±\(errorText)°. Daha kesin sonuç için telefonu havada birkaç kez 8 çizerek döndürün."))
+                    IntroPoint(title: L("Pusula yaklaşık gösteriyor"),
+                            text: L("Olası sapma ±\(errorText)°. Daha kesin sonuç için telefonu havada birkaç kez 8 çizerek döndürün."))
                 }
             case .disturbed:
                 if let check = compass.check { checkResult(check) } else {
-                    InfoRow(systemImage: "scope", title: L("Pusula yaklaşık gösteriyor"),
-                            message: L("Ok çalışıyor ama sapabilir. Yakındaki metal, bilgisayar, araç ya da mıknatıslı kılıf pusulayı etkileyebilir. Yönü Güneş'le ya da haritayla karşılaştırın."))
+                    IntroPoint(title: L("Pusula yaklaşık gösteriyor"),
+                            text: L("Ok çalışıyor ama sapabilir. Yakındaki metal, bilgisayar, araç ya da mıknatıslı kılıf pusulayı etkileyebilir. Yönü Güneş'le ya da haritayla karşılaştırın."))
                 }
             case .needsCalibration:
-                InfoRow(systemImage: "exclamationmark.triangle.fill", title: L("Pusulayı ayarlayın"),
-                        message: L("Ölçüm şu an güvenilir değil. Mıknatıslı kılıfı çıkarın, metalden uzaklaşın ve telefonu havada birkaç kez 8 çizerek döndürün."))
+                IntroPoint(title: L("Pusulayı ayarlayın"),
+                        text: L("Ölçüm şu an güvenilir değil. Mıknatıslı kılıfı çıkarın, metalden uzaklaşın ve telefonu havada birkaç kez 8 çizerek döndürün."))
             case .waiting:
-                InfoRow(systemImage: "location.circle", title: L("Yön bekleniyor"),
-                        message: L("Gerçek kuzeyi bulmak için konumunuz gerekiyor. Birkaç saniye sürebilir."))
+                IntroPoint(title: L("Yön bekleniyor"),
+                        text: L("Gerçek kuzeyi bulmak için konumunuz gerekiyor. Birkaç saniye sürebilir."))
             case .denied:
-                InfoRow(systemImage: "location.slash.fill", title: L("Konum izni kapalı"),
-                        message: L("Canlı pusula için konum iznini açın. Konumunuz kıble hesabı için telefonda kullanılır."))
-                SecondaryButton(L("Ayarlar'ı aç")) {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                }
+                IntroPoint(title: L("Konum izni kapalı"),
+                        text: L("Canlı pusula için konum iznini açın. Konumunuz kıble hesabı için telefonda kullanılır."))
             case .noSensor:
-                InfoRow(systemImage: "iphone.slash", title: L("Bu cihazda pusula yok"),
-                        message: L("Kadranın üstünü kuzeye çevirirseniz ok kıbleyi gösterir."))
+                IntroPoint(title: L("Bu cihazda pusula yok"),
+                        text: L("Kadranın üstünü kuzeye çevirirseniz ok kıbleyi gösterir."))
             }
-            if compass.status == .disturbed || compass.status == .needsCalibration || compass.check?.agrees == false {
-                PrimaryButton(L("Haritadan bul")) { mode = .map }
-            }
-            if compass.heading != nil {
-                if !offersSun {
-                    SecondaryButton(L("Güneş'le kontrol et")) { comparing = .sun }
+            VStack(spacing: Spacing.s) {
+                if compass.status == .denied {
+                    IntroButton(L("Ayarlar'ı aç"), .ogle) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    }
                 }
-                SecondaryButton(L("Haritayla karşılaştır")) { comparing = .map }
+                if offersSun {
+                    IntroButton(L("Güneş'le kontrol et"), .ikindi) { comparing = .sun }
+                }
+                if compass.status == .disturbed || compass.status == .needsCalibration || compass.check?.agrees == false {
+                    IntroButton(L("Haritadan bul"), .ogle) { mode = .map }
+                }
+                if compass.heading != nil {
+                    if !offersSun {
+                        SkyButton(L("Güneş'le kontrol et")) { comparing = .sun }
+                    }
+                    SkyButton(L("Haritayla karşılaştır")) { comparing = .map }
+                }
+                HStack {
+                    Text(compass.coordinate == nil ? L("\(model.location.name) merkezine göre") : L("Bulunduğunuz yere göre"))
+                    Spacer()
+                    Text(L("\(Int(bearing.rounded()))° · \(Int((Qibla.distanceKm(latitude: latitude, longitude: longitude) / 10).rounded() * 10).formatted()) km"))
+                }
+                .font(.sky(15, .semibold, relativeTo: .subheadline))
+                .foregroundStyle(.secondary)
+                .padding(.top, 8)
             }
-            Divider()
-            HStack {
-                Text(compass.coordinate == nil ? L("\(model.location.name) merkezine göre") : L("Bulunduğunuz yere göre"))
-                Spacer()
-                Text(L("\(Int(bearing.rounded()))° · \(Int((Qibla.distanceKm(latitude: latitude, longitude: longitude) / 10).rounded() * 10).formatted()) km"))
-                    .monospacedDigit()
-            }
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+            .padding(22)
         }
     }
 
@@ -573,6 +582,8 @@ struct QiblaView: View {
         }
         .frame(width: 88, height: 88)
         .contentShape(Circle())
+        // Sağdan sola dillerde SwiftUI dönüşleri aynalar; kıble ters yönü gösterirdi.
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -585,7 +596,10 @@ struct CompassDial: View {
     let showsQibla: Bool
     let isTrusted: Bool
     let isAligned: Bool
-    @Environment(\.kilitTheme) private var theme
+
+    /// Kadran renkli zeminde durur: mavide beyaz çizgi ve sarı ok, sarıda lacivert.
+    private var ink: Color { isAligned ? Sky.ink : .white }
+    private var needle: Color { isAligned ? Sky.ink : Sky.amber }
 
     private var directions: [(String, Double)] { [(L("K"), 0), (L("D"), 90), (L("G"), 180), (L("B"), 270)] }
 
@@ -594,13 +608,12 @@ struct CompassDial: View {
             let size = min(geo.size.width, geo.size.height)
             let r = size / 2
             ZStack {
-                Circle().fill(isAligned ? theme.accentSoft : theme.card)
-                Circle().strokeBorder(isAligned ? theme.accent : theme.track, lineWidth: isAligned ? 5 : 2)
+                Circle().strokeBorder(ink, lineWidth: isAligned ? 7 : 4)
 
                 ZStack {
                     ForEach(0..<72, id: \.self) { i in
-                        Capsule()
-                            .fill(i % 18 == 0 ? Color.primary : Color.secondary.opacity(0.45))
+                        Rectangle()
+                            .fill(ink.opacity(i % 18 == 0 ? 1 : 0.5))
                             .frame(width: i % 18 == 0 ? 3 : 1.5, height: i % 6 == 0 ? 12 : 6)
                             .offset(y: -(r - 16))
                             .rotationEffect(.degrees(Double(i) * 5))
@@ -608,13 +621,13 @@ struct CompassDial: View {
                     ForEach(directions, id: \.1) { name, angle in
                         upright(angle, radius: r - 40) {
                             Text(name)
-                                .font(.headline)
-                                .foregroundStyle(angle == 0 ? Color.red : Color.secondary)
+                                .font(.skyFixed(angle == 0 ? 24 : 18, angle == 0 ? .heavy : .bold))
+                                .foregroundStyle(ink.opacity(angle == 0 ? 1 : 0.7))
                         }
                     }
                     if showsQibla {
                         QiblaNeedle()
-                            .fill(theme.accent)
+                            .fill(needle)
                             .frame(width: 34, height: 2 * (r - 108))
                             .rotationEffect(.degrees(bearing))
                         upright(bearing, radius: r - 76) { KaabaMark().frame(width: 46, height: 46) }
@@ -626,7 +639,7 @@ struct CompassDial: View {
                 // Telefonun baktığı yön
                 Image(systemName: "arrowtriangle.down.fill")
                     .font(.title2)
-                    .foregroundStyle(isAligned ? theme.accent : Color.primary)
+                    .foregroundStyle(ink)
                     .offset(y: -(r + 12))
             }
             .frame(width: size, height: size)
@@ -635,6 +648,8 @@ struct CompassDial: View {
         .aspectRatio(1, contentMode: .fit)
         .padding(.top, Spacing.l)
         .accessibilityHidden(true)
+        // Sağdan sola dillerde SwiftUI dönüşleri aynalar; kıble ters yönü gösterirdi.
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     /// Kadranla birlikte yer değiştirir ama hep dik durur.
@@ -649,7 +664,6 @@ struct CompassDial: View {
 /// Güneş'in yönü saat ve konumdan bilinir, mıknatıstan etkilenmez. Telefon ona çevrilince pusula sınanır.
 struct SunCheckView: View {
     @ObservedObject var compass: CompassModel
-    @Environment(\.kilitTheme) private var theme
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -658,17 +672,17 @@ struct SunCheckView: View {
                 let sun = compass.sun
                 let isUsable = sun.map { SunPosition.isUsable(altitude: $0.altitude) } == true
                 ScrollView {
-                    VStack(spacing: Spacing.l) {
+                    VStack(alignment: .leading, spacing: Spacing.l) {
                         if isUsable {
                             SunGuide().frame(height: 250)
                             Text(L("Telefonu yere paralel tutun ve üst kenarını Güneş'in olduğu yöne çevirin. Kendi gölgeniz tam arkanıza düşmeli."))
-                                .multilineTextAlignment(.center)
+                                .font(.sky(19, .semibold, relativeTo: .title3))
                             Label(L("Güneş'e doğrudan bakmayın, gölgeden yararlanın."), systemImage: "eye.slash.fill")
-                                .font(.footnote).foregroundStyle(.secondary)
+                                .font(.sky(16, relativeTo: .callout)).foregroundStyle(.secondary)
                             if compass.isTilted {
-                                Label(L("Telefonu yatırın"), systemImage: "iphone.gen3.landscape").font(.headline)
+                                Label(L("Telefonu yatırın"), systemImage: "iphone.gen3.landscape").font(.sky(19, .heavy, relativeTo: .title3))
                             }
-                            PrimaryButton(L("Güneş'e dönüğüm")) {
+                            IntroButton(L("Güneş'e dönüğüm"), .ikindi) {
                                 if let now = compass.sun { compass.compare(.sun, trueHeading: now.azimuth) }
                                 dismiss()
                             }
@@ -679,29 +693,25 @@ struct SunCheckView: View {
                             Text((sun?.altitude ?? 0) > 60
                                  ? L("Güneş şu an çok yüksekte, yönü gölgeden seçilemez. Birkaç saat sonra yeniden deneyin.")
                                  : L("Güneş şu an yeterince yüksekte değil. Gündüz, gölgeniz belirginken yeniden deneyin."))
-                                .multilineTextAlignment(.center)
+                                .font(.sky(19, .semibold, relativeTo: .title3))
                         }
                     }
-                    .padding(Spacing.m)
+                    .padding(22)
                 }
             }
-            .background(theme.background.ignoresSafeArea())
-            .navigationTitle(L("Güneş'le kontrol"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { dismiss() } } }
+            .skySheet(L("Güneş'le kontrol"), color: Sky.amber)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { dismiss() }.tint(Sky.ink) } }
         }
     }
 }
 
 /// Üstte Güneş, ortada telefon, altta gölge.
 struct SunGuide: View {
-    @Environment(\.kilitTheme) private var theme
-
     var body: some View {
         VStack(spacing: Spacing.s) {
-            Image(systemName: "sun.max.fill").font(.system(size: 54)).foregroundStyle(KilitTheme.gold)
-            Image(systemName: "arrow.up").font(.title.bold()).foregroundStyle(theme.accent)
-            Image(systemName: "iphone").font(.system(size: 72)).foregroundStyle(theme.accent)
+            Image(systemName: "sun.max.fill").font(.system(size: 54)).foregroundStyle(Sky.amber)
+            Image(systemName: "arrow.up").font(.title.bold()).foregroundStyle(Color.primary)
+            Image(systemName: "iphone").font(.system(size: 72)).foregroundStyle(Color.primary)
             Capsule()
                 .fill(LinearGradient(colors: [.primary.opacity(0.35), .primary.opacity(0)], startPoint: .top, endPoint: .bottom))
                 .frame(width: 26, height: 60)
@@ -715,32 +725,31 @@ struct SunGuide: View {
 /// Harita pusula yönüyle değil kuzeyle açılır, yoksa pusulanın hatası eşleştirmeye taşınır.
 struct QiblaVerifyView: View {
     @ObservedObject var compass: CompassModel
-    @Environment(\.kilitTheme) private var theme
     @Environment(\.dismiss) private var dismiss
     @State private var mapHeading = 0.0
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: Spacing.m) {
+            VStack(spacing: 0) {
                 Text(L("Telefonu yere paralel tutun. Haritadaki sokak ve binalar çevrenizdekilerle aynı yöne bakana kadar dönün ya da haritayı iki parmakla çevirin."))
-                    .font(.subheadline).multilineTextAlignment(.center)
+                    .font(.sky(17, .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(22)
                 if let here = compass.coordinate {
                     VerifyMap(center: here, startHeading: 0, heading: $mapHeading)
-                        .clipShape(RoundedRectangle(cornerRadius: Spacing.radius, style: .continuous))
                 }
                 if compass.isTilted {
-                    Label(L("Telefonu yatırın"), systemImage: "iphone.gen3.landscape").font(.headline)
+                    Label(L("Telefonu yatırın"), systemImage: "iphone.gen3.landscape").font(.sky(19, .heavy, relativeTo: .title3))
                 }
-                PrimaryButton(L("Eşleşti")) {
+                IntroButton(L("Eşleşti"), .ogle) {
                     compass.compare(.map, trueHeading: mapHeading)
                     dismiss()
                 }
                 .disabled(!compass.canCheck)
+                .padding(22)
             }
-            .padding(Spacing.m)
-            .background(theme.background.ignoresSafeArea())
-            .navigationTitle(L("Haritayla karşılaştır"))
-            .navigationBarTitleDisplayMode(.inline)
+            .skySheet(L("Haritayla karşılaştır"), color: Sky.day)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { dismiss() } } }
         }
         .interactiveDismissDisabled()
@@ -786,7 +795,6 @@ struct VerifyMap: UIViewRepresentable {
 /// Pusula ayarı: telefonun havada çizeceği 8'i gösterir. Ölçüm düzelince ekran kendiliğinden kadrana döner.
 struct CalibrationGuide: View {
     let error: Double?
-    @Environment(\.kilitTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -801,10 +809,10 @@ struct CalibrationGuide: View {
                                 if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
                             }
                         }
-                        .stroke(theme.track, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
+                        .stroke(Color.white.opacity(0.35), style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
                         Image(systemName: "iphone")
                             .font(.system(size: 52))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(Sky.amber)
                             .rotationEffect(.degrees(35 * sin(t)))
                             .rotation3DEffect(.degrees(40 * cos(t)), axis: (x: 0, y: 1, z: 0))
                             .position(Self.point(t, in: geo.size))
@@ -817,7 +825,7 @@ struct CalibrationGuide: View {
 
             if let error {
                 Text(L("Şu anki sapma ±\(Int(error.rounded(.up)))°"))
-                    .font(.headline).monospacedDigit()
+                    .font(.sky(19, .heavy, relativeTo: .title3))
             }
         }
         .padding(.vertical, Spacing.m)

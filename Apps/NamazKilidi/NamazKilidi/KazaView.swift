@@ -13,39 +13,37 @@ struct KazaView: View {
     /// Son sıfırlamadan önceki kayıt; "Geri al" için. Sayılar yeniden değişince silinir.
     @State private var beforeReset: KazaLog?
 
+    private static let color = Sky.sunset
+
     var body: some View {
         ScrollView {
-            VStack(spacing: Spacing.m) {
-                VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 0) {
+                SkyBanner(color: Self.color) {
                     Text("\(model.kaza.total)")
-                        .font(.custom("Schibsted Grotesk", size: 80, relativeTo: .largeTitle).weight(.heavy))
-                        .tracking(-2)
+                        .font(.custom("Schibsted Grotesk", fixedSize: 96).weight(.heavy))
+                        .tracking(-3)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                    Text(L("Toplam kaza")).font(.sky(20, .semibold, relativeTo: .title3))
+                    Text(L("Toplam kaza")).font(.sky(22, .heavy, relativeTo: .title2))
                     Text(L("Kıldığınız her kazada eksiye dokunun. Sayıyı hızlıca değiştirmek için üstüne dokunup kaydırın. Bilgiler yalnızca telefonunuzda."))
                         .font(.sky(16, relativeTo: .callout))
-                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                VStack(spacing: 0) {
-                    ForEach(KazaLog.Kind.allCases, id: \.self) { kind in
-                        row(kind)
-                        Rectangle().fill(Sky.line).frame(height: 1)
+                ForEach(KazaLog.Kind.allCases, id: \.self) { row($0) }
+                VStack(spacing: Spacing.s) {
+                    if let saved = beforeReset {
+                        SkyButton(L("Sıfırlamayı geri al (\(saved.total.formatted()) kaza)"), on: true) {
+                            model.kaza = saved
+                            beforeReset = nil
+                        }
                     }
-                }
-
-                if let saved = beforeReset {
-                    SecondaryButton(L("Sıfırlamayı geri al (\(saved.total.formatted()) kaza)")) {
-                        model.kaza = saved
-                        beforeReset = nil
-                    }
-                }
-                SecondaryButton(L("Gün sayısıyla ekle")) { showAddDays = true }
-                if model.kaza.total > 0 {
-                    Button(L("Tümünü sıfırla"), role: .destructive) { confirmReset = true }
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                    SkyButton(L("Gün sayısıyla ekle")) { showAddDays = true }
+                    if model.kaza.total > 0 {
+                        Button(role: .destructive) { confirmReset = true } label: {
+                            Text(L("Tümünü sıfırla")).font(.sky(17, .bold))
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .contentShape(Rectangle())
+                        }
                         .confirmationDialog(L("Bütün kaza sayıları sıfırlansın mı?"), isPresented: $confirmReset, titleVisibility: .visible) {
                             Button(L("Tümünü sıfırla"), role: .destructive) {
                                 beforeReset = model.kaza
@@ -56,13 +54,12 @@ struct KazaView: View {
                         } message: {
                             Text(L("Toplam \(model.kaza.total) kaza silinir. Bu ekrandan ayrılmadan geri alabilirsiniz."))
                         }
+                    }
                 }
+                .padding(22)
             }
-            .padding(22)
         }
-        .background(Sky.paper.ignoresSafeArea())
-        .navigationTitle(L("Kaza"))
-        .navigationBarTitleDisplayMode(.inline)
+        .skyPage(L("Kaza"), color: Self.color)
         .sheet(isPresented: $showAddDays) { addDaysSheet }
         .sheet(item: $editing) { kind in
             KazaCountSheet(kind: kind, value: model.kaza[kind]) { model.kaza.set(kind, to: $0) }
@@ -107,28 +104,31 @@ struct KazaView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(L("\(kind.title) kazası ekle"))
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 8)
+        .padding(.leading, 22)
+        .padding(.trailing, 10)
+        .overlay(alignment: .bottom) { Rectangle().fill(Sky.line).frame(height: 1) }
     }
 
     private var addDaysSheet: some View {
         NavigationStack {
-            VStack(spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.m) {
                 Text(L("Kaç günlük namaz eklensin? Her güne 5 vakit ve vitir eklenir."))
-                    .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .font(.sky(18, .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                 Picker(L("Gün"), selection: $days) {
                     ForEach([1, 7, 15, 30, 60, 90, 180, 365, 730, 1095, 1825, 3650], id: \.self) { d in
                         Text(d >= 365 && d % 365 == 0 ? L("\(d / 365) yıl") : L("\(d) gün")).tag(d)
                     }
                 }
                 .pickerStyle(.wheel)
-                PrimaryButton(L("Ekle")) {
+                IntroButton(L("Ekle"), .aksam) {
                     model.kaza.addDays(days)
                     showAddDays = false
                 }
             }
-            .padding(Spacing.l)
-            .navigationTitle(L("Gün ekle"))
-            .navigationBarTitleDisplayMode(.inline)
+            .padding(22)
+            .skySheet(L("Gün ekle"), color: Self.color)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { showAddDays = false } }
             }
@@ -158,28 +158,27 @@ struct KazaCountSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.m) {
                 Text(L("\(value) kaza"))
-                    .font(.system(size: 34, weight: .light, design: .rounded))
-                    .monospacedDigit()
+                    .font(.sky(40, .heavy, relativeTo: .largeTitle))
+                    .tracking(-1)
                 DigitWheels(digits: $digits)
                 .frame(height: 170)
-                HStack {
-                    SecondaryButton(L("Sıfırla")) { withAnimation { digits = digits.map { _ in 0 } } }
-                    PrimaryButton(L("Kaydet")) {
+                VStack(spacing: Spacing.s) {
+                    SkyButton(L("Sıfırla")) { withAnimation { digits = digits.map { _ in 0 } } }
+                    IntroButton(L("Kaydet"), .aksam) {
                         onSave(value)
                         dismiss()
                     }
                 }
             }
-            .padding(Spacing.l)
-            .navigationTitle(L("\(kind.title) kazası"))
-            .navigationBarTitleDisplayMode(.inline)
+            .padding(22)
+            .skySheet(L("\(kind.title) kazası"), color: Sky.sunset)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { dismiss() } }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.height(460), .large])
     }
 }
 

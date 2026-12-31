@@ -10,11 +10,17 @@ struct NamazKilidiApp: App {
     @StateObject private var quran = QuranStore()
     @StateObject private var recitation = RecitationPlayer()
     @StateObject private var weather = WeatherModel()
-    @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
 
     init() {
         // Eski sürümlerin yaş sorusundan kalan kayıt; artık sorulmuyor.
         UserDefaults.standard.removeObject(forKey: "kilit.ageGate")
+        // @AppStorage noktalı anahtardaki değişiklikleri ekrana yansıtmıyor; eski kayıtlar noktasız adlara taşınır.
+        for (old, new) in [("kilit.kuran.fontSize", "kuranYaziBoyu"), ("kilit.kuran.verseList", "kuranAyetListesi"),
+                           ("kilit.kuran.showAllMeal", "kuranTumMealler"), ("kilit.kuran.place", "kuranYer")] {
+            guard let value = UserDefaults.standard.object(forKey: old) else { continue }
+            UserDefaults.standard.set(value, forKey: new)
+            UserDefaults.standard.removeObject(forKey: old)
+        }
         let model = AppModel()
         _model = StateObject(wrappedValue: model)
         _family = StateObject(wrappedValue: FamilyStore(model: model))
@@ -31,7 +37,7 @@ struct NamazKilidiApp: App {
                 .environment(\.kilitTheme, model.theme)
                 .tint(model.theme.accent)
                 .environment(\.locale, AppLanguage.locale)
-                .preferredColorScheme(Appearance(rawValue: appearance)?.colorScheme)
+                .preferredColorScheme(model.appearance.colorScheme)
         }
         .backgroundTask(.appRefresh(BackgroundRefresh.identifier)) { await BackgroundRefresh.run() }
     }

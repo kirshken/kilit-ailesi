@@ -177,24 +177,27 @@ private struct NewZikirSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                TextField(L("Zikrin adı"), text: $name)
-                Picker(L("Tesbih"), selection: $target) {
-                    ForEach([33, 99, 100, 300, 500, 1000], id: \.self) { Text("\($0)").tag($0) }
-                    Text(L("Serbest sayaç")).tag(0)
-                }
-            }
-            .navigationTitle(L("Yeni zikir ekle"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Ekle")) { onSave(name, target); dismiss() }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    SkyField(L("Zikrin adı"), text: $name)
+                    SectionLabel(L("Tesbih"))
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+                        ForEach([33, 99, 100, 300, 500, 1000], id: \.self) { n in
+                            SkyButton("\(n)", on: target == n) { target = n }
+                        }
+                    }
+                    SkyButton(L("Serbest sayaç"), on: target == 0) { target = 0 }
+                    IntroButton(L("Ekle"), .gunes) { onSave(name, target); dismiss() }
                         .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
+                .padding(22)
+            }
+            .skySheet(L("Yeni zikir ekle"), color: Sky.dawn)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { dismiss() } }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.height(500), .large])
     }
 }
 
@@ -217,11 +220,11 @@ private struct ZikirCountSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.m) {
                 if zikir.target > 0 {
-                    Text(L("Tamamlanan tesbih")).font(.headline)
+                    SectionLabel(L("Tamamlanan tesbih"))
                     DigitWheels(digits: $roundDigits).frame(height: 130)
-                    Text(L("Sayaç")).font(.headline)
+                    SectionLabel(L("Sayaç"))
                     Picker(L("Sayaç"), selection: $count) {
                         ForEach(0..<zikir.target, id: \.self) { Text("\($0)").tag($0) }
                     }
@@ -229,17 +232,16 @@ private struct ZikirCountSheet: View {
                     .frame(height: 130)
                     .clipped()
                 } else {
-                    Text(L("Sayaç")).font(.headline)
+                    SectionLabel(L("Sayaç"))
                     DigitWheels(digits: $countDigits).frame(height: 170)
                 }
-                PrimaryButton(L("Kaydet")) {
+                IntroButton(L("Kaydet"), .gunes) {
                     onSave(zikir.target > 0 ? count : DigitWheels.value(countDigits), DigitWheels.value(roundDigits))
                     dismiss()
                 }
             }
-            .padding(Spacing.l)
-            .navigationTitle(zikir.name)
-            .navigationBarTitleDisplayMode(.inline)
+            .padding(22)
+            .skySheet(zikir.name, color: Sky.dawn)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(L("Vazgeç")) { dismiss() } }
             }
