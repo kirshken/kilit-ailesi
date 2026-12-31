@@ -519,7 +519,7 @@ struct QiblaView: View {
 
     private var mapPage: some View {
         VStack(spacing: 0) {
-            QiblaMap(latitude: latitude, longitude: longitude, bearing: bearing,
+            QiblaMap(latitude: latitude, longitude: longitude,
                      isPrecise: compass.coordinate != nil, lineColor: UIColor(Sky.amber))
                 .ignoresSafeArea(edges: .top)
             VStack(alignment: .leading, spacing: Spacing.s) {
@@ -868,11 +868,10 @@ struct KaabaMark: View {
     }
 }
 
-/// Harita: konum kesinse yakın çevre ve kıble çizgisi, değilse Kâbe'ye kadar bütün yol.
+/// Harita: Kâbe'ye kadar kıble çizgisi. Konum kesinse yakın çevreden, değilse bütün yoldan açılır.
 struct QiblaMap: UIViewRepresentable {
     let latitude: Double
     let longitude: Double
-    let bearing: Double
     let isPrecise: Bool
     let lineColor: UIColor
 
@@ -899,15 +898,19 @@ struct QiblaMap: UIViewRepresentable {
         me.title = isPrecise ? L("Siz") : L("Şehir merkezi")
         map.addAnnotation(me)
 
+        // Çizgi hep Kâbe'ye kadar gider: yakında sokak yönünü, uzaklaşınca bütün yolu gösterir.
+        // Büyük daire yayı başlangıçta kıble açısıyla aynıdır (fark 0,2 dereceden az).
+        let kaaba = CLLocationCoordinate2D(latitude: Qibla.kaabaLatitude, longitude: Qibla.kaabaLongitude)
+        let k = MKPointAnnotation()
+        k.coordinate = kaaba
+        k.title = L("Kâbe")
+        map.addAnnotation(k)
+        let line = MKGeodesicPolyline(coordinates: [here, kaaba], count: 2)
+        let edge = MKGeodesicPolyline(coordinates: [here, kaaba], count: 2)
+        edge.title = "kenar"
+        map.addOverlays([edge, line])
+
         if isPrecise {
-            // Harita açıyı koruduğundan kısa çizgi gerçek kıble açısıyla görünür.
-            let km = 5.0, b = bearing * .pi / 180
-            let far = CLLocationCoordinate2D(
-                latitude: latitude + km * cos(b) / 111.32,
-                longitude: longitude + km * sin(b) / (111.32 * cos(latitude * .pi / 180)))
-            let edge = MKPolyline(coordinates: [here, far], count: 2)
-            edge.title = "kenar"
-            map.addOverlays([edge, MKPolyline(coordinates: [here, far], count: 2)])
             // Konum birkaç metre oynayınca kullanıcının yakınlaştırdığı ya da çevirdiği görünüm bozulmasın.
             let place = CLLocation(latitude: latitude, longitude: longitude)
             if let shown = context.coordinator.shown, shown.distance(from: place) < 100 { return }
@@ -915,15 +918,6 @@ struct QiblaMap: UIViewRepresentable {
             map.setRegion(MKCoordinateRegion(center: here, latitudinalMeters: 300, longitudinalMeters: 300), animated: false)
         } else {
             context.coordinator.shown = nil
-            let kaaba = CLLocationCoordinate2D(latitude: Qibla.kaabaLatitude, longitude: Qibla.kaabaLongitude)
-            let k = MKPointAnnotation()
-            k.coordinate = kaaba
-            k.title = L("Kâbe")
-            map.addAnnotation(k)
-            let line = MKGeodesicPolyline(coordinates: [here, kaaba], count: 2)
-            let edge = MKGeodesicPolyline(coordinates: [here, kaaba], count: 2)
-            edge.title = "kenar"
-            map.addOverlays([edge, line])
             map.setVisibleMapRect(line.boundingMapRect,
                                   edgePadding: UIEdgeInsets(top: 70, left: 50, bottom: 50, right: 50), animated: false)
         }
