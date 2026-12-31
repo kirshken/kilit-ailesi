@@ -13,6 +13,8 @@ struct NamazKilidiApp: App {
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
 
     init() {
+        // Eski sürümlerin yaş sorusundan kalan kayıt; artık sorulmuyor.
+        UserDefaults.standard.removeObject(forKey: "kilit.ageGate")
         let model = AppModel()
         _model = StateObject(wrappedValue: model)
         _family = StateObject(wrappedValue: FamilyStore(model: model))
@@ -62,16 +64,13 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = Tab.bugun
     @State private var welcomed = false
-    @AppStorage(AgeGate.storageKey) private var ageGate = AgeGate.Result.unknown.rawValue
 
     enum Tab { case bugun, kuran, kible, hedef, kilit }
 
     var body: some View {
         Group {
-            if ageGate == AgeGate.Result.unknown.rawValue, !model.hasCompletedOnboarding, !welcomed {
+            if !model.hasCompletedOnboarding, !welcomed {
                 WelcomeView { welcomed = true }
-            } else if ageGate != AgeGate.Result.allowed.rawValue {
-                AgeGateView()
             } else if model.hasCompletedOnboarding {
                 VStack(spacing: 0) {
                     TabView(selection: $tab) {
@@ -97,6 +96,8 @@ struct RootView: View {
                 OnboardingView()
             }
         }
+        // Veriler silinince giriş yeniden karşılama ekranından başlasın.
+        .onChange(of: model.hasCompletedOnboarding) { if !$0 { welcomed = false } }
         .onChange(of: scenePhase) { phase in
             if phase == .active {
                 model.refresh()

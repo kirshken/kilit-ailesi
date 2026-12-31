@@ -17,7 +17,6 @@ Fatih Sağlam · [adres] · thefatihsaglam@gmail.com
 | Seçilen uygulamaların şifreli belirteçleri | Vakitlerde kilitleme | Yalnızca telefonda |
 | Uygulama ayarları | Uygulamanın çalışması | Yalnızca telefonda |
 | Şehir araması metni ve yaklaşık koordinat | Şehri bulmak | Apple'ın harita servisine iletilir |
-| 13 yaşın doldurulup doldurulmadığı | Yaş sınırı; doğum tarihi saklanmaz | Yalnızca telefonda |
 | IP adresi | Kur'an, meal, harita ve hava durumu bağlantısı | İlgili hizmet sağlayıcıda |
 
 Namaz, kaza ve zikir kayıtları dini inanca ilişkin olduğundan KVKK'nın 6. maddesindeki özel nitelikli kişisel veri kapsamına girebilir. Bu kayıtlar geliştiriciye ya da başka bir hizmete gönderilmez; kendi iCloud ya da bilgisayar yedeğinizde yer alabilir.

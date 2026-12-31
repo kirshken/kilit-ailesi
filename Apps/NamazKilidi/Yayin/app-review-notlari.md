@@ -12,7 +12,7 @@ Vakit Geldi shows Islamic prayer times and, if the user chooses, blocks apps the
 - Family mode (optional): a parent can manage the prayer lock of their child aged 13 to 17 who is a child account in the parent's Apple Family Sharing group. On the child's device the app requests `.child` authorization, which the parent approves with their own Apple Account. The parent only sets the lock schedule (which prayers, how long before and after prayer time, strict mode, pause); app selection stays on the child's device.
 
 **Age**
-- The app is for users aged 13 and over. An age screen is shown on first launch; the date of birth is not stored. Family mode is also limited to children aged 13 to 17.
+- The app is for users aged 13 and over. The app does not ask for the user's age or date of birth. Family mode is also limited to children aged 13 to 17.
 
 **Data, accounts and deletion**
 - There is no account and no sign-up. The developer runs no server and uses no analytics, tracking or advertising.

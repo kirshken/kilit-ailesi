@@ -13,9 +13,10 @@ struct LockExplainerView: View {
 
     /// Kurulum dışında açılınca ilerleme çizgileri gizlenir.
     var showsProgress = true
+    private var slot: TimeSlot { showsProgress ? .ikindi : .aksam }
 
     var body: some View {
-        IntroPage(slot: .aksam, showsProgress: showsProgress, title: L("Kilit nasıl çalışır?"),
+        IntroPage(slot: slot, showsProgress: showsProgress, title: L("Kilit nasıl çalışır?"),
                   message: L("Dört kısa madde, sonra Apple izin isteyecek.")) {
             IntroPoint(title: L("Sadece seçtiğiniz uygulamalar"),
                        text: L("Sosyal medya, oyun ya da istediğiniz uygulamalar. Telefon ve Mesajlar açık kalır."))
@@ -31,7 +32,7 @@ struct LockExplainerView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(22)
         } footer: {
-            IntroButton(primaryTitle, .aksam, action: primaryAction)
+            IntroButton(primaryTitle, slot, action: primaryAction)
             if let secondaryTitle, let secondaryAction { IntroLink(secondaryTitle, action: secondaryAction) }
         }
     }

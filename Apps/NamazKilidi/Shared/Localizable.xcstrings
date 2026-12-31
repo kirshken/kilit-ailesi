@@ -3844,65 +3844,6 @@
         }
       }
     },
-    "13 yaş sınırı için doğum tarihinizi, şehriniz için konum iznini, vakitleri haber vermek için bildirim iznini soracağız. Konumu ve bildirimi atlayabilirsiniz.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سنسألك عن تاريخ ميلادك (13 عامًا فأكثر)، وعن إذن الموقع لتحديد مدينتك، وإذن الإشعارات لتنبيهك بالمواقيت. يمكنك تخطي الموقع والإشعارات."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wir fragen nach deinem Geburtsdatum (ab 13 Jahren), dem Standort für deine Stadt und Mitteilungen für die Gebetszeiten. Standort und Mitteilungen kannst du überspringen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "We'll ask for your date of birth (13+), location access for your city, and notification access to alert you at prayer times. You can skip location and notifications."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Te pediremos tu fecha de nacimiento (a partir de 13 años), la ubicación para tu ciudad y las notificaciones para avisarte de los rezos. Puedes omitir la ubicación y las notificaciones."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nous demanderons votre date de naissance (13 ans et plus), la localisation pour votre ville et les notifications pour les heures de prière. Vous pouvez passer la localisation et les notifications."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kami akan menanyakan tanggal lahir (13 tahun ke atas), izin lokasi untuk kota Anda, dan izin notifikasi untuk waktu salat. Lokasi dan notifikasi boleh dilewati."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "13 yaş sınırı için doğum tarihinizi, şehriniz için konum iznini, vakitleri haber vermek için bildirim iznini soracağız. Konumu ve bildirimi atlayabilirsiniz."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ہم آپ کی تاریخِ پیدائش (13 سال یا زیادہ)، شہر کے لیے مقام کی اجازت اور نماز کے اوقات کی اطلاع کے لیے نوٹیفکیشن کی اجازت پوچھیں گے۔ مقام اور نوٹیفکیشن چھوڑے جا سکتے ہیں۔"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "我们会询问你的出生日期（须满 13 岁）、用于确定城市的位置权限，以及用于提醒礼拜时间的通知权限。位置和通知可以跳过。"
-          }
-        }
-      }
-    },
     "13-17 yaş çocuklar için": {
       "extractionState": "manual",
       "localizations": {
@@ -6300,65 +6241,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ils diffèrent de %@°. Vérifiez à nouveau si vous changez de lieu."
-          }
-        }
-      }
-    },
-    "Ay": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الشهر"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Monat"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Month"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mois"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bulan"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ay"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مہینہ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "月"
           }
         }
       }
@@ -11260,183 +11142,6 @@
         }
       }
     },
-    "Doğum tarihini düzelt": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تصحيح تاريخ الميلاد"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geburtsdatum korrigieren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Correct date of birth"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Corregir fecha de nacimiento"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Corriger la date de naissance"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Perbaiki tanggal lahir"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doğum tarihini düzelt"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تاریخِ پیدائش درست کریں"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "更正出生日期"
-          }
-        }
-      }
-    },
-    "Doğum tarihiniz": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تاريخ ميلادك"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Geburtsdatum"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your date of birth"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu fecha de nacimiento"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre date de naissance"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tanggal lahir Anda"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doğum tarihiniz"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "آپ کی تاریخِ پیدائش"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的出生日期"
-          }
-        }
-      }
-    },
-    "Doğum yılınızı seçin": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اختر سنة ميلادك"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geburtsjahr wählen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose your birth year"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige tu año de nacimiento"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez votre année de naissance"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pilih tahun lahir Anda"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doğum yılınızı seçin"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اپنا سالِ پیدائش منتخب کریں"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "选择出生年份"
-          }
-        }
-      }
-    },
     "Dubai (BAE)": {
       "extractionState": "manual",
       "localizations": {
@@ -13085,65 +12790,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "如确有需要，请等待 %@ 秒后点按“解锁”。今天剩余次数：%@。"
-          }
-        }
-      }
-    },
-    "Girdiğiniz tarihe göre şu an bu uygulamayı kullanamazsınız. Tarihi yanlış seçtiyseniz düzeltebilirsiniz.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حسب التاريخ الذي أدخلته لا يمكنك استخدام التطبيق الآن. إن كان التاريخ خاطئًا يمكنك تصحيحه."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nach dem eingegebenen Datum kannst du diese App derzeit nicht nutzen. Wenn das Datum falsch ist, kannst du es korrigieren."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Based on the date you entered, you cannot use this app right now. If you chose the wrong date, you can correct it."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Según la fecha indicada, ahora no puedes usar esta app. Si la fecha es incorrecta, puedes corregirla."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "D'après la date indiquée, vous ne pouvez pas utiliser cette app pour le moment. Si la date est erronée, vous pouvez la corriger."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Berdasarkan tanggal yang dimasukkan, Anda belum bisa memakai aplikasi ini. Jika tanggalnya salah, Anda bisa memperbaikinya."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Girdiğiniz tarihe göre şu an bu uygulamayı kullanamazsınız. Tarihi yanlış seçtiyseniz düzeltebilirsiniz."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "درج کردہ تاریخ کے مطابق آپ ابھی یہ ایپ استعمال نہیں کر سکتے۔ تاریخ غلط ہو تو درست کر سکتے ہیں۔"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "根据你输入的日期，目前还不能使用此应用。如果日期选错了，可以更正。"
           }
         }
       }
@@ -31354,124 +31000,6 @@
         }
       }
     },
-    "Vakit Geldi 13 yaş ve üzeri içindir": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حان الوقت لمن بلغ 13 سنة فأكثر"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gebetszeit ist ab 13 Jahren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Time to Pray is for ages 13 and over"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hora de Orar es para mayores de 13 años"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heure de Prière s'adresse aux 13 ans et plus"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waktu Salat untuk usia 13 tahun ke atas"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vakit Geldi 13 yaş ve üzeri içindir"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "وقتِ نماز 13 سال اور اس سے زیادہ عمر کے لیے ہے"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“礼拜时间到”适用于 13 岁及以上"
-          }
-        }
-      }
-    },
-    "Vakit Geldi 13 yaş ve üzeri içindir. Doğum tarihiniz saklanmaz, yalnızca yaş sınırı için sorulur.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حان الوقت لمن بلغ 13 سنة فأكثر. لا يُحفظ تاريخ ميلادك، ونسأل عنه للتحقق من العمر فقط."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gebetszeit ist ab 13 Jahren. Dein Geburtsdatum wird nicht gespeichert, sondern nur für die Altersgrenze abgefragt."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Time to Pray is for ages 13 and over. Your date of birth is not stored; it is only asked for the age limit."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hora de Orar es para mayores de 13 años. Tu fecha de nacimiento no se guarda; solo se pide por el límite de edad."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heure de Prière s'adresse aux 13 ans et plus. Votre date de naissance n'est pas conservée ; elle sert uniquement à vérifier l'âge."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waktu Salat untuk usia 13 tahun ke atas. Tanggal lahir Anda tidak disimpan; hanya ditanyakan untuk batas usia."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vakit Geldi 13 yaş ve üzeri içindir. Doğum tarihiniz saklanmaz, yalnızca yaş sınırı için sorulur."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "وقتِ نماز 13 سال اور اس سے زیادہ عمر کے لیے ہے۔ آپ کی تاریخِ پیدائش محفوظ نہیں ہوتی، صرف عمر کی حد کے لیے پوچھی جاتی ہے۔"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“礼拜时间到”适用于 13 岁及以上。你的出生日期不会保存，仅用于确认年龄。"
-          }
-        }
-      }
-    },
     "Vakit Geldi'ye hoş geldiniz": {
       "extractionState": "manual",
       "localizations": {
@@ -33822,65 +33350,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "高纬度"
-          }
-        }
-      }
-    },
-    "Yıl": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "السنة"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jahr"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Year"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Año"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Année"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tahun"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yıl"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سال"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年"
           }
         }
       }
@@ -37893,6 +37362,65 @@
           "stringUnit": {
             "state": "translated",
             "value": "更改城市"
+          }
+        }
+      }
+    },
+    "Şehriniz için konum iznini, vakitleri haber vermek için bildirim iznini soracağız. İkisini de atlayabilirsiniz.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سنطلب إذن الموقع لمعرفة مدينتك وإذن الإشعارات لتنبيهك عند دخول الوقت. يمكنك تخطي كليهما."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir fragen nach dem Standort für deine Stadt und nach Mitteilungen, um dich an die Gebetszeiten zu erinnern. Beides kannst du überspringen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We'll ask for location access to find your city and for notification permission to alert you at prayer times. You can skip both."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te pediremos permiso de ubicación para tu ciudad y de notificaciones para avisarte de las horas de oración. Puedes omitir ambos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous vous demanderons l'accès à la position pour votre ville et l'autorisation de notifications pour vous prévenir des heures de prière. Vous pouvez passer les deux."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kami akan meminta izin lokasi untuk kota Anda dan izin notifikasi untuk memberi tahu waktu salat. Keduanya bisa dilewati."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şehriniz için konum iznini, vakitleri haber vermek için bildirim iznini soracağız. İkisini de atlayabilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہم آپ کے شہر کے لیے مقام کی اجازت اور نماز کے اوقات کی اطلاع کے لیے نوٹیفکیشن کی اجازت مانگیں گے۔ آپ دونوں کو چھوڑ سکتے ہیں۔"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我们会请求位置权限以确定你的城市，并请求通知权限以便在礼拜时间提醒你。两项都可以跳过。"
           }
         }
       }

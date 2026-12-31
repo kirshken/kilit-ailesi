@@ -19,12 +19,12 @@
 
 ## 3. Yaş sınırı
 
-**Hedef sonuç: 13+.** Uygulama ilk açılışta 13 yaş sınırı uyguluyor. Hesaplanan sınır daha düşük çıkarsa son adımda "Override to Higher Age Rating: 13+" seçilecek.
+**Hedef sonuç: 13+.** Uygulama yaş sormuyor (2026-12-31'de kaldırıldı); sınır yalnızca mağaza sayfasında. Hesaplanan sınır daha düşük çıkarsa son adımda "Override to Higher Age Rating: 13+" seçilecek.
 
 | Soru | Yanıt | Dayanak |
 |---|---|---|
 | Parental Controls | **Evet** | Ebeveyn, aile modunda çocuğun namaz kilidini yönetiyor. |
-| Age Assurance | **Hayır** ⚠️ | Doğum tarihi soruluyor ama doğrulanmıyor. Apple'ın örnekleri kimlik ya da yaş aralığı doğrulaması. |
+| Age Assurance | **Hayır** | Uygulama yaş ya da doğum tarihi sormuyor. Yayından önce Teksas yasası için Declared Age Range gereğine bakılacak. |
 | Unrestricted Web Access | Hayır | Uygulamada tarayıcı yok; bağlantılar Safari'de açılıyor. |
 | User-Generated Content | Hayır | Aile, çocuk ve hatim adları yalnızca davetli aile üyelerine görünüyor, geniş yayım yok. |
 | Social Media | Hayır | Akış, beğeni ya da yorum yok. |

@@ -81,4 +81,4 @@ Simülatörde Ekran Süresi ve paylaşım çalışmaz.
 - [ ] Çocuk hesabıyla (Aile Paylaşımı'nda 13-17): "Ebeveyn onayını iste" ebeveyn şifresini soruyor, onaydan sonra uygulama silinemiyor.
 - [ ] Ebeveyn planı değiştirince çocuk telefonunda birkaç dakika içinde uygulanıyor (uygulama kapalıyken de).
 - [ ] İftar sofrası: Ramazan dışında denemek için geçici olarak bir test sürümünde tarih değiştirilmeli; kilit ekranında "İftar sofrası" yazıyor, "Tamam" kilidi açmıyor.
-- [ ] Verilerimi sil: kilitler kalkıyor, Ekran Süresi izni geri alınıyor, uygulama yaş ekranına dönüyor; kurucuda aile iCloud'dan siliniyor.
+- [ ] Verilerimi sil: kilitler kalkıyor, Ekran Süresi izni geri alınıyor, uygulama karşılama ekranına dönüyor; kurucuda aile iCloud'dan siliniyor.

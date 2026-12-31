@@ -201,7 +201,6 @@ private struct DataSettingsPage: View {
     @State private var confirmErase = false
     @State private var isErasing = false
     @State private var eraseMessage: String?
-    @AppStorage(AgeGate.storageKey) private var ageGate = AgeGate.Result.unknown.rawValue
     @AppStorage(Appearance.storageKey) private var appearance = Appearance.system.rawValue
 
     var body: some View {
@@ -247,7 +246,6 @@ private struct DataSettingsPage: View {
         }
         recitation.erase()
         appearance = Appearance.system.rawValue
-        ageGate = AgeGate.Result.unknown.rawValue
         eraseMessage = notes.isEmpty ? nil : notes.joined(separator: " ")
     }
 }

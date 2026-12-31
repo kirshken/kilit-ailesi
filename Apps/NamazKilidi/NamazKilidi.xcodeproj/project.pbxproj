@@ -67,7 +67,6 @@
 		68A52E4EEC96FBD8FC9F6C57 /* KazaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B8F547FCF483CC942FBF076 /* KazaView.swift */; };
 		6A8FF75DB0046EF37C060031 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 70B55F488B368574B68C74E4 /* Localizable.xcstrings */; };
 		6CD620CE1B73E0309BE4C865 /* MealSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54C899C43320453694A31C14 /* MealSettingsSection.swift */; };
-		6ECFEEDBFDB2772C5EA2E062 /* AgeGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F0FC10E453F03159A3CE818 /* AgeGateView.swift */; };
 		78179A04C631AC135DCB4DB8 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 392A533715B435C7D1FDC78F /* InfoPlist.xcstrings */; };
 		7BF5B275C2EB4567D605251C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 52E43B085EE7716C1FCE2A48 /* PrivacyInfo.xcprivacy */; };
 		89AFF062870B2583B95DC07D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0ED06EC4F11DA886F941246F /* PrivacyInfo.xcprivacy */; };
@@ -101,7 +100,6 @@
 		B358925220E1548500D761EC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0B7FA6E2E10D7DC73D164884 /* PrivacyInfo.xcprivacy */; };
 		BA4BCE613DC98DA77D0C35F4 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C2E27DB27B2BCB00FBE1328 /* SettingsView.swift */; };
 		BBA09492F6E4C04144E123D4 /* KazaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B8F547FCF483CC942FBF076 /* KazaView.swift */; };
-		C8BCECB6BE26BA0B306E4143 /* AgeGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F0FC10E453F03159A3CE818 /* AgeGateView.swift */; };
 		CAF4A02F5851344A6A6C3DF1 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1936ED71208825D6F906655 /* AppConfig.swift */; };
 		CD57D97B69F5FE15C6CF6C44 /* RamadanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB84B1D206FF2449F89EE6E4 /* RamadanView.swift */; };
 		CF6E0B3DBA27460F8150DCB6 /* PrayerSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4AF81EE93676EDC478F2D19 /* PrayerSchedule.swift */; };
@@ -217,7 +215,6 @@
 		61F703C8DBD6D6C548448D7F /* NamazKilidi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NamazKilidi.entitlements; sourceTree = "<group>"; };
 		62F471EC6BC368B61C857A21 /* Monitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Monitor.entitlements; sourceTree = "<group>"; };
 		66CADF4A9BCBBA708EB171FE /* Shield.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Shield.entitlements; sourceTree = "<group>"; };
-		6F0FC10E453F03159A3CE818 /* AgeGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgeGateView.swift; sourceTree = "<group>"; };
 		70B55F488B368574B68C74E4 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		7394230B79B7C78F2563A7F7 /* KilitWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KilitWidget.swift; sourceTree = "<group>"; };
 		76219C812BCA2D4655F31995 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -376,7 +373,6 @@
 		3D3A4B7FA8788B1C346AA8F2 /* NamazKilidi */ = {
 			isa = PBXGroup;
 			children = (
-				6F0FC10E453F03159A3CE818 /* AgeGateView.swift */,
 				0FF19F0BED10F5872367F7E7 /* AppModel.swift */,
 				C35B1A9CFB9416675FCD8248 /* Assets.xcassets */,
 				59C4AD3F3CB3D812D68FAB7A /* Fonts */,
@@ -807,7 +803,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C8BCECB6BE26BA0B306E4143 /* AgeGateView.swift in Sources */,
 				0B547DF908E612F2FDDE6BC9 /* AppConfig.swift in Sources */,
 				1A1266C65FC9709402DE870B /* AppModel.swift in Sources */,
 				D6890BA954E3FF5BAC3509AA /* CalculationSettingsSection.swift in Sources */,
@@ -873,7 +868,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6ECFEEDBFDB2772C5EA2E062 /* AgeGateView.swift in Sources */,
 				D1A76225C206387059D39DBC /* AppConfig.swift in Sources */,
 				FEFF9E5BB5B487CC3E2765E3 /* AppModel.swift in Sources */,
 				3D2E62D04D989305A6A77DB8 /* CalculationSettingsSection.swift in Sources */,

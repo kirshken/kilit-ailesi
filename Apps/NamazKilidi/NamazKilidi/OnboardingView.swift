@@ -25,7 +25,7 @@ struct WelcomeView: View {
             .padding(22)
             .overlay(alignment: .bottom) { Rectangle().fill(Sky.line).frame(height: 1) }
             IntroPoint(title: L("Sırada ne var?"),
-                       text: L("13 yaş sınırı için doğum tarihinizi, şehriniz için konum iznini, vakitleri haber vermek için bildirim iznini soracağız. Konumu ve bildirimi atlayabilirsiniz."))
+                       text: L("Şehriniz için konum iznini, vakitleri haber vermek için bildirim iznini soracağız. İkisini de atlayabilirsiniz."))
         } footer: {
             IntroButton(L("Başlayalım"), .imsak, action: start)
             VStack(spacing: 2) {
@@ -44,7 +44,7 @@ struct WelcomeView: View {
     }
 }
 
-/// Yaş sorusundan sonraki adımlar: şehir, bildirim, kilit (atlanabilir), uygulamalar, ilk hedefler.
+/// Karşılamadan sonraki adımlar: şehir, bildirim, kilit (atlanabilir), uygulamalar, ilk hedefler.
 /// Kural: izin penceresi açılmadan önce nedeni yazılır, her adımda tek ana düğme vardır.
 struct OnboardingView: View {
     @EnvironmentObject private var model: AppModel
@@ -100,7 +100,7 @@ struct OnboardingView: View {
     }
 
     private var cityStep: some View {
-        IntroPage(slot: .ogle, title: L("Hangi şehirdesiniz?"),
+        IntroPage(slot: .gunes, title: L("Hangi şehirdesiniz?"),
                   message: L("Vakitler şehre göre değişir. Konumunuz yalnızca hesap için kullanılır ve telefonda kalır.")) {
             if model.hasChosenLocation {
                 IntroPoint(title: model.location.name,
@@ -112,10 +112,10 @@ struct OnboardingView: View {
             if let message = finder.message { Text(message).font(.sky(16)).padding(22) }
         } footer: {
             if model.hasChosenLocation {
-                IntroButton(L("Devam"), .ogle) { step = .notifications }
+                IntroButton(L("Devam"), .gunes) { step = .notifications }
                 IntroLink(L("Şehri değiştir")) { showLocations = true }
             } else {
-                IntroButton(finder.isSearching ? L("Konum bulunuyor…") : L("Konumumu kullan"), .ogle) {
+                IntroButton(finder.isSearching ? L("Konum bulunuyor…") : L("Konumumu kullan"), .gunes) {
                     finder.find { model.setLocation($0) }
                 }
                 IntroLink(L("Listeden seç")) { showLocations = true }
@@ -124,14 +124,14 @@ struct OnboardingView: View {
     }
 
     private var notificationStep: some View {
-        IntroPage(slot: .ikindi, title: L("Vakit girince haber verelim mi?"),
+        IntroPage(slot: .ogle, title: L("Vakit girince haber verelim mi?"),
                   message: L("Telefonunuz bildirim izni soracak. Reklam ya da duyuru göndermeyiz.")) {
             IntroPoint(title: L("Vakit bildirimleri"),
                        text: L("Her vakit için ayrı ayrı açıp kapatabilir, 5 ile 45 dakika önceye alabilirsiniz."))
             IntroPoint(title: L("İstediğiniz zaman değişir"),
                        text: L("Ayarlar'da Vakit bildirimleri bölümünde."))
         } footer: {
-            IntroButton(L("Haber ver"), .ikindi) {
+            IntroButton(L("Haber ver"), .ogle) {
                 Task {
                     await NotificationScheduler.requestAuthorizationIfNeeded()
                     afterNotifications()
