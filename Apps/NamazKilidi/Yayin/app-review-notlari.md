@@ -1,31 +1,45 @@
 # App Review notları
 
-App Store Connect > Uygulama > Sürüm > "App Review Information" > Notes alanına yapıştırılacak metin (İngilizce). Köşeli parantezleri gönderimden önce doldurun.
+App Store Connect > Uygulama > Sürüm > "App Review Information" > Notes alanına yapıştırılacak metin (İngilizce, en fazla 4000 karakter). Derleme 7'nin ekranlarına ve düğme adlarına göre yazıldı. İletişim bilgileri ayrı alanlarda.
 
----
+```text
+Vakit Geldi ("Time to Pray" in English) shows Islamic prayer times, the Qibla direction, the Quran and daily goals. If the user chooses, it also blocks apps they pick around each prayer time. No account or sign-in is needed. All features are free.
 
-Vakit Geldi shows Islamic prayer times and, if the user chooses, blocks apps they pick during each prayer time so they can pray.
+CHANGED SINCE THE BUILDS WE WITHDREW
+- New interface with five tabs: Today, Quran, Qibla, Target, Lock.
+- New: Quran recitation audio and daily goals.
+- The Qibla tab now opens on a map.
+- The app no longer asks for a date of birth.
 
-**Screen Time / Family Controls**
-- The app uses the Family Controls, Managed Settings and Device Activity frameworks only to shield apps the user selects with FamilyActivityPicker during prayer-time windows. The app never sees which apps were selected (opaque tokens) and no Screen Time data leaves the device.
-- Individual use: authorization with `.individual`. The user can unlock early by marking the prayer as done, or with a limited emergency unlock.
-- Family mode (optional): a parent can manage the prayer lock of their child aged 13 to 17 who is a child account in the parent's Apple Family Sharing group. On the child's device the app requests `.child` authorization, which the parent approves with their own Apple Account. The parent only sets the lock schedule (which prayers, how long before and after prayer time, strict mode, pause); app selection stays on the child's device.
+SCREEN TIME / FAMILY CONTROLS
+- Family Controls, Managed Settings and Device Activity are used only to shield the apps the user selects with FamilyActivityPicker. The app receives opaque tokens, cannot see which apps were selected, and no Screen Time data leaves the device.
+- Individual use: .individual authorization. To unlock early, tap "I prayed" on the shield once the prayer time has begun, or use the emergency unlock (3 a day after a 10-second wait; in Strict mode 1 a day after 30 seconds).
+- Family mode (optional): a parent manages the prayer lock of their child aged 13 to 17, who has a child account in the parent's Apple Family Sharing group. The child's device requests .child authorization, which the parent approves with their own Apple Account. The parent sets only the schedule (prayers, minutes before and after, Strict mode, pause) and whether the child may change the app selection. The selection itself stays on the child's device.
 
-**Age**
-- The app is for users aged 13 and over. The app does not ask for the user's age or date of birth. Family mode is also limited to children aged 13 to 17.
+HOW TO REVIEW THE LOCK
+- Use a real device; shields do not work in the Simulator.
+- Lock tab > "Set up the lock" > allow Screen Time > "Choose apps". This step is also offered, and can be skipped, during onboarding.
+- The shield appears during the window shown in the Lock tab: up to 30 minutes before and 15 to 60 minutes after each prayer time. The Today tab lists the day's times.
+- Before the prayer time begins, the shield's main button is "OK" and the lock stays on. This is intended.
 
-**Data, accounts and deletion**
-- There is no account and no sign-up. The developer runs no server and uses no analytics, tracking or advertising.
-- Prayer records, settings and the selected apps stay on the device. For weather, maps and city search, approximate coordinates or the typed city name go only to Apple services. Optional family mode (family name, display names, child lock schedules, shared Quran reading (hatim) progress, iftar lock setting) is shared only between invited family members through Apple's iCloud sharing (CloudKit private and shared databases). The developer cannot access this data.
-- Users can delete all their data in the app: Settings > "Delete my data". This deletes all local data, removes all shields and schedules, revokes Screen Time authorization, and deletes the user's own family records in iCloud (and closes the family if they created it).
+HOW TO REVIEW FAMILY MODE
+- Needs two devices signed in to iCloud and a Family Sharing group with a child account aged 13 to 17.
+- Parent: Lock tab > "Family mode" > "Set up family" > "Add child", then "Invite to family".
+- Child: accept the invite, choose "Child (13–17)" and the name, tap "Join", then "Request parental approval".
 
-**How to review**
-- The lock needs a real device; Screen Time shields do not work in the Simulator.
-- Individual lock: Settings > "Set up the lock" > allow Screen Time > pick apps. The shield appears during the window set in Settings > "Lock window" (up to 30 minutes before and up to 60 minutes after each prayer time). The Times tab shows the next prayer time.
-- Family mode needs two devices and an Apple Family Sharing group with a child account aged 13 to 17: Settings > "Family mode" > "Set up family" > "Add child", then "Invite to family". On the child's device accept the invite, choose "Child (13–17)", then "Request parental approval".
+QIBLA
+- The map shows a line from the user's location, or the chosen city, to the Kaaba. "Open compass" shows the live compass, which needs location permission and works best outdoors. Near metal or a computer it still shows the arrow and warns that it is approximate. This is expected. "Check with the Sun" works only in daytime.
+
+AUDIO
+- Quran tab > open a surah > "Listen". Playback continues in the background, which is why the app uses the audio background mode. The recordings are CC0 (public domain); they are streamed, or downloaded if the user chooses.
+
+AGE
+- For users aged 13 and over. The app does not ask for age or date of birth.
+
+DATA AND DELETION
+- No analytics, tracking or advertising, and the developer runs no server.
+- Prayer records, settings and selected apps stay on the device. Approximate coordinates or a typed city name go only to Apple for weather, maps and city search. Quran text, translations and audio are downloaded from api.alquran.cloud and GitHub; no user information is included.
+- Family data is shared only between invited members through CloudKit. The developer cannot access it.
+- Settings > "Your data" > "Delete my data" erases local data, removes shields, revokes Screen Time authorization and deletes the user's family records in iCloud.
 - Privacy policy (9 languages): https://kirshken.github.io/kilit-ailesi/gizlilik/
-
-**Qibla compass**
-- The Qibla tab opens on a map with a line from the user's location to the Kaaba; the compass is the second option. The compass works best outdoors and needs location permission. Near metal or a computer the app still shows the arrow but warns that the direction is approximate. This is expected; move a few meters away. "Check with the Sun" works only in daytime.
-
-Contact: [ad soyad, telefon, e-posta]
+```
