@@ -180,6 +180,7 @@ private struct JoinFamilySections: View {
                             ForEach(family.openChildSlots) { Text($0.name).tag(ChildLockPlan?.some($0)) }
                         }
                         .tint(.primary)
+                        .fixedSize()
                     }
                 }
             }
@@ -243,7 +244,7 @@ struct PlanSummary: View {
 
     var body: some View {
         let prayers = Prayer.allCases.filter { settings.enabledPrayers.contains($0) }.map(\.displayName)
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Spacing.lines(4)) {
             Text(prayers.isEmpty ? L("Kilitli vakit yok") : prayers.joined(separator: ", "))
             Text(settings.withinLimits.rangeText).font(.sky(15, relativeTo: .subheadline)).foregroundStyle(.secondary)
             if settings.strictMode { Text(L("Katı mod açık")).font(.sky(15, relativeTo: .subheadline)).foregroundStyle(.secondary) }
@@ -417,6 +418,7 @@ private struct IftarFamilySection: View {
                 ForEach(options, id: \.self) { Text(text($0)).tag($0) }
             }
             .tint(.primary)
+            .fixedSize()
         }
     }
 }

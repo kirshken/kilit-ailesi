@@ -188,7 +188,7 @@ struct HomeView: View {
         let isRamadan = RamadanCalendar.isRamadan(model.today)
         let target: Date? = isCurrent ? moment.nextDate : start > now ? start : nil
         let aim = isCurrent ? moment.next : slot
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: .leading, spacing: Spacing.lines(2)) {
             if let target {
                 Text(timerInterval: now...max(now, target), countsDown: true)
                     .environment(\.locale, AppLanguage.timerLocale)
@@ -206,7 +206,7 @@ struct HomeView: View {
             }
             Spacer(minLength: Spacing.m)
             HStack(alignment: .bottom, spacing: Spacing.m) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.lines(2)) {
                     Text(TurkishDate.gregorian(now, calendar: model.calendar))
                     Text(model.hijriToday)
                 }

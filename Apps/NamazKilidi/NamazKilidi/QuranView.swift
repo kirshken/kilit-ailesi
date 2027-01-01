@@ -67,7 +67,7 @@ struct QuranView: View {
 
     private var placeHeader: some View {
         let spot = Mushaf.location(of: current)
-        return VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: Spacing.lines(4)) {
             Text(place < 0 ? L("Okumaya başlayın") : L("Kaldığınız yer")).font(.sky(17))
             Text("\(Surahs.names[spot.surah - 1]) \(spot.number)")
                 .font(.sky(54, .heavy, relativeTo: .largeTitle))
@@ -314,7 +314,7 @@ struct MealCredit: View {
     let pack: QuranStore.MealPack
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Spacing.lines(2)) {
             Text(L("Meal") + ": " + pack.name)
             Link(pack.credit, destination: URL(string: "https://quranenc.com")!)
         }

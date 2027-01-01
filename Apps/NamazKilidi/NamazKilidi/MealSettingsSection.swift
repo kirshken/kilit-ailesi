@@ -1,5 +1,6 @@
 import KilitCore
 import SwiftUI
+import KilitDesign
 
 /// Ayarlar: meal seçimi. Uygulama yalnızca Arapça metinle gelir; mealler istenince iner.
 /// İndirilebilir meal yoksa bölüm hiç gösterilmez (liste Ayarlar açılınca yenilenir).
@@ -26,7 +27,7 @@ struct MealSettingsSection: View {
     private func row(title: String, id: String?, installed: Bool, pack: QuranStore.MealPack? = nil) -> some View {
         let selected = quran.selectedMeal == id
         return HStack {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.lines(2)) {
                 Text(title)
                 if let pack {
                     Text([AppLanguage.locale.localizedString(forLanguageCode: pack.language), pack.note]

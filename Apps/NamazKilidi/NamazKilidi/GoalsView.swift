@@ -190,7 +190,7 @@ struct GoalsView: View {
                 options(goal)
                 Button(L("Hedefi kaldır"), role: .destructive) { model.goals.remove(goal.id) }
             } label: {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Spacing.lines(4)) {
                     Text(sentence(goal)).fixedSize(horizontal: false, vertical: true)
                     if let note = note(goal) {
                         Text(note).font(.sky(15, relativeTo: .subheadline)).foregroundStyle(.secondary)

@@ -10,7 +10,7 @@ struct WeatherSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Spacing.lines(4)) {
                 if let w = weather.current {
                     HStack(alignment: .center) {
                         Text("\(w.temperature)°")
@@ -89,7 +89,7 @@ struct NotificationSettingsSection: View {
                             Rectangle()
                                 .fill(slot == .imsak || slot == .yatsi ? Sky.nightMark : slot.color)
                                 .frame(width: 8, height: 38)
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Spacing.lines(2)) {
                                 Text(slot.title).foregroundStyle(.primary)
                                 Text(subtitle(pref)).font(.sky(15, relativeTo: .subheadline)).foregroundStyle(.secondary)
                             }

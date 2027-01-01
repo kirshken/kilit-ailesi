@@ -37,6 +37,8 @@ struct NamazKilidiApp: App {
                 .environment(\.kilitTheme, model.theme)
                 .tint(model.theme.accent)
                 .environment(\.locale, AppLanguage.locale)
+                // Urduca nestâlik yazının harfleri satırdan taşar; satırlar birbirine değmesin.
+                .environment(\.lineSpacing, AppLanguage.code == "ur" ? 9 : 0)
                 .preferredColorScheme(model.appearance.colorScheme)
         }
         .backgroundTask(.appRefresh(BackgroundRefresh.identifier)) { await BackgroundRefresh.run() }

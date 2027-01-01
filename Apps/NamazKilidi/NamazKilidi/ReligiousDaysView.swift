@@ -37,7 +37,7 @@ struct ReligiousDaysView: View {
 
     private func row(_ item: ReligiousDay) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.m) {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: Spacing.lines(3)) {
                 Text(item.name).font(.sky(19, .bold, relativeTo: .title3))
                 Text(date(item)).font(.sky(15, relativeTo: .subheadline)).foregroundStyle(.secondary)
             }

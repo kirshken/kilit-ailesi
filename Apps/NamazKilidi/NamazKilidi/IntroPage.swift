@@ -74,7 +74,7 @@ struct IntroPoint: View {
     let text: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Spacing.lines(4)) {
             Text(title).font(.sky(20, .bold, relativeTo: .title3))
             Text(text).font(.sky(16, relativeTo: .callout)).foregroundStyle(.secondary)
         }

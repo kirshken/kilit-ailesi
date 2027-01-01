@@ -157,7 +157,7 @@ struct OnboardingView: View {
                     if on { goals.remove(kind) } else { goals.insert(kind) }
                 } label: {
                     HStack(spacing: 14) {
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: Spacing.lines(4)) {
                             Text(kind.title).font(.sky(20, .bold, relativeTo: .title3))
                             Text(kind.summary).font(.sky(16, relativeTo: .callout)).foregroundStyle(.secondary)
                         }

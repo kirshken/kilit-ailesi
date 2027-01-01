@@ -78,6 +78,9 @@ public enum Spacing {
     public static let l: CGFloat = 24
     public static let xl: CGFloat = 32
     public static let radius: CGFloat = 22
+
+    /// Başlıkla altındaki açıklamanın arası. Urduca harfler satırdan taştığı için orada daha geniş.
+    public static func lines(_ base: CGFloat) -> CGFloat { AppLanguage.code == "ur" ? base + 7 : base }
 }
 
 private struct ThemeKey: EnvironmentKey {

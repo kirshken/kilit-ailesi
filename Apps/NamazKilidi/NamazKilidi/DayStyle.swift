@@ -68,7 +68,7 @@ struct SkyRow<Content: View>: View {
 
     var body: some View {
         HStack(spacing: Spacing.m) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Spacing.lines(4)) {
                 Text(title).font(.sky(22, .bold, relativeTo: .title2)).foregroundStyle(.primary)
                 content
                     .font(.sky(16, relativeTo: .callout))
@@ -150,7 +150,7 @@ struct SkyBanner<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) { content }
+        VStack(alignment: .leading, spacing: Spacing.lines(4)) { content }
             .font(.sky(17, .semibold))
             .padding(.horizontal, 22)
             .padding(.top, 8)

@@ -81,7 +81,7 @@ public struct InfoRow: View {
                 .foregroundStyle(theme.accent)
                 .frame(width: 40, height: 40)
                 .background(theme.accentSoft, in: RoundedRectangle(cornerRadius: 12))
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.lines(2)) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(message).font(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

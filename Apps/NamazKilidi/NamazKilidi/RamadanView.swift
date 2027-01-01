@@ -79,7 +79,7 @@ struct RamadanView: View {
     /// Sayacın ait olduğu gün: iftardan sonra yarının imsağı ve iftarı.
     private func today(_ day: Int) -> some View {
         let times = model.ramadanTimes()
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: .leading, spacing: Spacing.lines(2)) {
             Text(L("\(day). gün · Hayırlı Ramazanlar"))
             if times.indices.contains(day - 1) {
                 let t = times[day - 1]
@@ -130,6 +130,7 @@ struct RamadanView: View {
                         ForEach([20, 30, 45, 60, 90], id: \.self) { Text(L("\($0) dk önce")).tag($0) }
                     }
                     .tint(.primary)
+                    .fixedSize()
                 }
             }
             Toggle(L("Kadir Gecesi hatırlatması"), isOn: $model.ramadanNotifications.kadirReminder)
@@ -196,7 +197,7 @@ struct RamadanView: View {
                 .font(.sky(20, .heavy, relativeTo: .title3))
                 .monospacedDigit()
                 .frame(minWidth: 32, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.lines(2)) {
                 Text(TurkishDate.short(t.day, calendar: model.calendar)).font(.sky(16, .semibold, relativeTo: .callout))
                 Text(AppLanguage.timeRange(TurkishDate.time(t.imsak, calendar: model.calendar), TurkishDate.time(t.aksam, calendar: model.calendar)))
                     .font(.sky(15, relativeTo: .subheadline))
