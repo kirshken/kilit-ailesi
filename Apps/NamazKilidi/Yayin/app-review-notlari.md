@@ -1,6 +1,6 @@
 # App Review notları
 
-App Store Connect > Uygulama > Sürüm > "App Review Information" > Notes alanına yapıştırılacak metin (İngilizce, en fazla 4000 karakter). Derleme 8'in ekranlarına ve düğme adlarına göre yazıldı. İletişim bilgileri ayrı alanlarda.
+App Store Connect > Uygulama > Sürüm > "App Review Information" > Notes alanına yapıştırılacak metin (İngilizce, en fazla 4000 karakter). Derleme 9'un ekranlarına ve düğme adlarına göre yazıldı. İletişim bilgileri ayrı alanlarda.
 
 ```text
 Vakit Geldi ("Time to Pray" in English) shows Islamic prayer times, the Qibla direction, the Quran and daily goals. If the user chooses, it also blocks apps they pick around each prayer time. No account or sign-in is needed. All features are free.
