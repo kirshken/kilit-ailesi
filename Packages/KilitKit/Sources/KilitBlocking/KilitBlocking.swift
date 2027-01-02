@@ -8,10 +8,31 @@ import DeviceActivity
 import KilitCore
 
 /// Ekran Süresi izni. Kullanıcı kendi cihazı için izin verir (.individual).
+/// Aile modunda 13-17 yaş çocuğun telefonunda ebeveyn onayıyla `.child` izni alınır:
+/// ebeveyn kendi Apple hesabıyla onaylar, çocuk izni ve uygulamayı tek başına kaldıramaz.
 public enum KilitAuthorization {
     @MainActor
     public static func request() async throws {
         try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
+    }
+
+    /// Çocuk telefonunda ebeveyn onayı ister. Çocuk hesabı Apple Aile Paylaşımı'nda olmalıdır.
+    @MainActor
+    public static func requestForChild() async throws {
+        try await AuthorizationCenter.shared.requestAuthorization(for: .child)
+    }
+
+    /// Ekran Süresi iznini geri alır ("Verilerimi sil"). Çocuk izninde Apple ebeveyn onayı isteyebilir.
+    @MainActor
+    public static func revoke() async -> Bool {
+        await withCheckedContinuation { continuation in
+            AuthorizationCenter.shared.revokeAuthorization { result in
+                switch result {
+                case .success: continuation.resume(returning: true)
+                case .failure: continuation.resume(returning: false)
+                }
+            }
+        }
     }
 
     @MainActor
@@ -89,6 +110,18 @@ public final class LockScheduler {
 
     public func stopAll() {
         center.stopMonitoring()
+    }
+
+    /// Vakitleri tazeler ve önümüzdeki kilitleri yeniden kaydeder. Arka planda ve eklentide kullanılır.
+    /// Ekran Süresi iznini çağıran denetler. Uygulama seçilmediyse dokunmaz.
+    public static func planAhead(state: KilitState, calendar: Calendar) {
+        guard state.hasCompletedOnboarding else { return }
+        let selection = SelectionStore(store: state.store).load()
+        guard !selection.applicationTokens.isEmpty || !selection.categoryTokens.isEmpty
+                || !selection.webDomainTokens.isEmpty else { return }
+        let now = Date()
+        let times = PrayerTimeUpdater(state: state).update(today: DayKey(now, calendar: calendar), calendar: calendar)
+        try? LockScheduler().schedule(state.plannedWindows(times: times, now: now), calendar: calendar)
     }
 }
 #endif

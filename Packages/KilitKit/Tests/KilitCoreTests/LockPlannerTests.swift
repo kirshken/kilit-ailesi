@@ -2,6 +2,43 @@ import XCTest
 @testable import KilitCore
 
 final class LockPlannerTests: XCTestCase {
+    func testSavedLongLocksAreShortened() {
+        let state = KilitState(store: InMemoryStore())
+        var long = LockSettings()
+        long.delayMinutes = -120
+        long.maxLockMinutes = 180
+        state.settings = long
+        XCTAssertEqual([state.settings.minutesBefore, state.settings.minutesAfter], [30, 60])
+        XCTAssertLessThanOrEqual(state.settings.maxLockMinutes, 90)
+
+        long.delayMinutes = 10
+        long.maxLockMinutes = 30
+        state.settings = long
+        XCTAssertEqual([state.settings.minutesBefore, state.settings.minutesAfter], [0, 40])
+    }
+
+    func testRangeAroundPrayerTime() {
+        var settings = LockSettings(enabledPrayers: [.ogle])
+        settings.setRange(before: 15, after: 30)
+        XCTAssertEqual([settings.minutesBefore, settings.minutesAfter], [15, 30])
+        XCTAssertEqual([settings.delayMinutes, settings.maxLockMinutes], [-15, 45])
+
+        let day = Fixtures.times(Fixtures.d1)
+        let window = LockPlanner().windows(from: [day], settings: settings, now: day.imsak).first
+        XCTAssertEqual(window?.start, day.ogle.addingTimeInterval(-15 * 60))
+        XCTAssertEqual(window?.end, day.ogle.addingTimeInterval(30 * 60))
+
+        // Sınırların dışındaki değerler en yakın geçerli değere çekilir.
+        settings.setRange(before: 500, after: 0)
+        XCTAssertEqual([settings.minutesBefore, settings.minutesAfter], [30, 15])
+        for before in LockSettings.beforeChoices {
+            for after in LockSettings.afterChoices {
+                settings.setRange(before: before, after: after)
+                XCTAssertEqual([settings.minutesBefore, settings.minutesAfter], [before, after])
+            }
+        }
+    }
+
     private let planner = LockPlanner()
 
     func testWindowsStartAtPrayerAndAreCappedByMaxDuration() {
@@ -62,6 +99,47 @@ final class LockPlannerTests: XCTestCase {
         XCTAssertEqual(windows[0].end, Fixtures.date(Fixtures.d1, 13, 47))
     }
 
+    func testNegativeDelayStartsBeforePrayer() {
+        let days = [Fixtures.times(Fixtures.d1), Fixtures.times(Fixtures.d2)]
+        let settings = LockSettings(enabledPrayers: [.ogle], delayMinutes: -15, maxLockMinutes: 45)
+
+        let windows = planner.windows(from: days, settings: settings, now: Fixtures.date(Fixtures.d1, 0, 0))
+
+        XCTAssertEqual(windows[0].start, Fixtures.date(Fixtures.d1, 12, 52))
+        XCTAssertEqual(windows[0].end, Fixtures.date(Fixtures.d1, 13, 37))
+    }
+
+    func testEarlyLockStillCoversStartOfPrayer() {
+        var settings = LockSettings(enabledPrayers: [.ogle], delayMinutes: -30, maxLockMinutes: 15)
+        XCTAssertEqual(settings.maxLockMinutes, 45)
+        settings.maxLockMinutes = 15
+
+        let windows = planner.windows(from: [Fixtures.times(Fixtures.d1)], settings: settings,
+                                      now: Fixtures.date(Fixtures.d1, 0, 0))
+
+        XCTAssertEqual(windows[0].end, Fixtures.date(Fixtures.d1, 13, 22))
+    }
+
+    func testEarlyLockCutsPreviousWindowInsteadOfOverlapping() {
+        let days = [Fixtures.times(Fixtures.d1), Fixtures.times(Fixtures.d2)]
+        let settings = LockSettings(delayMinutes: -20, maxLockMinutes: 180)
+
+        let windows = planner.windows(from: days, settings: settings, now: Fixtures.date(Fixtures.d1, 0, 0), limit: 100)
+
+        for (a, b) in zip(windows, windows.dropFirst()) { XCTAssertLessThanOrEqual(a.end, b.start) }
+        let aksam = windows.first { $0.prayer == .aksam }!
+        XCTAssertEqual(aksam.end, Fixtures.date(Fixtures.d1, 18, 55), "Akşam kilidi yatsı kilidi başlayınca bitmeli")
+    }
+
+    func testPrayerHasNotStartedDuringEarlyLock() {
+        let state = KilitState(store: InMemoryStore())
+        PrayerTimeCache(store: state.store).replace(with: [Fixtures.times(Fixtures.d1)])
+        let lock = ActiveLock(prayer: .ogle, day: Fixtures.d1, activityName: "kilit.ogle.2027-01-10")
+
+        XCTAssertFalse(state.hasPrayerStarted(lock, now: Fixtures.date(Fixtures.d1, 13, 0)))
+        XCTAssertTrue(state.hasPrayerStarted(lock, now: Fixtures.date(Fixtures.d1, 13, 7)))
+    }
+
     func testPausedWindowsAreSkipped() {
         let days = [Fixtures.times(Fixtures.d1), Fixtures.times(Fixtures.d2)]
         let settings = LockSettings(pausedUntil: Fixtures.date(Fixtures.d2, 0, 0))
@@ -89,5 +167,10 @@ final class LockPlannerTests: XCTestCase {
         XCTAssertEqual(parsed?.prayer, .ikindi)
         XCTAssertEqual(parsed?.day, Fixtures.d1)
         XCTAssertNil(LockWindow.parse(activityName: "baska.bir.sey"))
+    }
+
+    func testStartsAtMostHalfAnHourBefore() {
+        XCTAssertEqual(LockSettings(delayMinutes: -30).delayMinutes, -30)
+        XCTAssertEqual(LockSettings(delayMinutes: -120).delayMinutes, -30)
     }
 }

@@ -20,7 +20,7 @@ public extension KeyValueStore {
 }
 
 /// UserDefaults tabanlı depo. `suiteName` App Group kimliği olmalı
-/// (örnek: "group.com.ornek.kilit").
+/// (örnek: "group.com.saglam.kilit").
 public final class UserDefaultsStore: KeyValueStore {
     private let defaults: UserDefaults
 

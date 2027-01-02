@@ -16,7 +16,7 @@ let package = Package(
     targets: [
         .target(name: "KilitCore"),
         .target(name: "KilitBlocking", dependencies: ["KilitCore"]),
-        .target(name: "KilitDesign"),
+        .target(name: "KilitDesign", dependencies: ["KilitCore"]),
         .testTarget(name: "KilitCoreTests", dependencies: ["KilitCore"]),
     ]
 )

@@ -11,8 +11,8 @@ packages:
 settings:
   base:
     DEVELOPMENT_TEAM: ""
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "9"
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1,2"
 targets:
@@ -22,6 +22,8 @@ targets:
     sources:
       - path: NamazKilidi
       - path: Shared
+      - path: Privacy/App/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - package: KilitKit
         product: KilitCore
@@ -32,21 +34,95 @@ targets:
       - target: KilitMonitor
       - target: KilitShield
       - target: KilitShieldAction
+      - target: KilitWidget
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ornek.namazkilidi
+        PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi
     info:
       path: NamazKilidi/Info.plist
       properties:
-        CFBundleDisplayName: Namaz Kilidi
-        CFBundleDevelopmentRegion: tr
+        CFBundleDisplayName: Vakit Geldi
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Desteklenmeyen dilde İngilizce gösterilir; metinler Shared/Localizable.xcstrings içinde.
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
         UILaunchScreen: {}
+        UIAppFonts: [SchibstedGrotesk.ttf, AmiriQuran.ttf]
+        # remote-notification: aile verisi iCloud'da değişince (sessiz bildirim) kilit planı tazelenir.
+        UIBackgroundModes: [audio, fetch, remote-notification]
+        BGTaskSchedulerPermittedIdentifiers: [com.saglam.namazkilidi.refresh]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için. Hesap telefonda yapılır.
+        # Aile daveti (iCloud paylaşım bağlantısı) uygulamada açılsın.
+        CKSharingSupported: true
+    # Yayın sürümü budur: Ekran Süresi (Family Controls) dağıtım izni bu hedefte ve 3 eklentide.
+    # Aile modu için iCloud (CloudKit) ve sessiz bildirim (aps-environment) gerekir.
+    # aps-environment "development" yazılır; App Store'a gönderirken Xcode "production" yapar.
     entitlements:
       path: NamazKilidi/NamazKilidi.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.com.ornek.namazkilidi]
+        com.apple.developer.weatherkit: true
+        com.apple.developer.declared-age-range: true
+        com.apple.security.application-groups: [group.com.saglam.namazkilidi]
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.saglam.namazkilidi]
+        aps-environment: development
+
+
+  # YEDEK: Kilitsiz sürüm. Ekran Süresi dağıtım izni 29 Aralık 2026'da geldi; yayın "NamazKilidi" hedefinden yapılır.
+  # Bu hedef yalnız izin bir sebeple geri alınırsa diye duruyor. Aynı kimlikle derlenir;
+  # Ekran Süresi eklentileri, aile modu ve iCloud yoktur; widget vardır.
+  NamazKilidiLite:
+    type: application
+    platform: iOS
+    sources:
+      - path: NamazKilidi
+        excludes:
+          - "Info.plist"
+          - "*.entitlements"
+      - path: Shared
+      - path: Privacy/App/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - package: KilitKit
+        product: KilitCore
+      - package: KilitKit
+        product: KilitBlocking
+      - package: KilitKit
+        product: KilitDesign
+      - target: KilitWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi
+        PRODUCT_NAME: NamazKilidi
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) KILITSIZ"
+    info:
+      path: Lite/Info.plist
+      properties:
+        CFBundleDisplayName: Vakit Geldi
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Desteklenmeyen dilde İngilizce gösterilir; metinler Shared/Localizable.xcstrings içinde.
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
+        UILaunchScreen: {}
+        UIAppFonts: [SchibstedGrotesk.ttf, AmiriQuran.ttf]
+        UIBackgroundModes: [audio, fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.saglam.namazkilidi.refresh]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+        ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: Namaz vakitlerini ve kıble yönünü bulunduğunuz yere göre hesaplamak için. Hesap telefonda yapılır.
+    entitlements:
+      path: Lite/NamazKilidiLite.entitlements
+      properties:
+        com.apple.developer.weatherkit: true
+        com.apple.developer.declared-age-range: true
+        com.apple.security.application-groups: [group.com.saglam.namazkilidi]
 
   KilitMonitor:
     type: app-extension
@@ -54,6 +130,8 @@ targets:
     sources:
       - path: Extensions/Monitor
       - path: Shared
+      - path: Privacy/Monitor/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - package: KilitKit
         product: KilitCore
@@ -61,11 +139,15 @@ targets:
         product: KilitBlocking
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ornek.namazkilidi.monitor
+        PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi.monitor
     info:
       path: Extensions/Monitor/Info.plist
       properties:
         CFBundleDisplayName: KilitMonitor
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).MonitorExtension
@@ -73,7 +155,7 @@ targets:
       path: Extensions/Monitor/Monitor.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.com.ornek.namazkilidi]
+        com.apple.security.application-groups: [group.com.saglam.namazkilidi]
 
   KilitShield:
     type: app-extension
@@ -81,16 +163,22 @@ targets:
     sources:
       - path: Extensions/Shield
       - path: Shared
+      - path: Privacy/Shield/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - package: KilitKit
         product: KilitCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ornek.namazkilidi.shield
+        PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi.shield
     info:
       path: Extensions/Shield/Info.plist
       properties:
         CFBundleDisplayName: KilitShield
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
@@ -98,7 +186,7 @@ targets:
       path: Extensions/Shield/Shield.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.com.ornek.namazkilidi]
+        com.apple.security.application-groups: [group.com.saglam.namazkilidi]
 
   KilitShieldAction:
     type: app-extension
@@ -106,6 +194,8 @@ targets:
     sources:
       - path: Extensions/ShieldAction
       - path: Shared
+      - path: Privacy/ShieldAction/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - package: KilitKit
         product: KilitCore
@@ -113,11 +203,15 @@ targets:
         product: KilitBlocking
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ornek.namazkilidi.shieldaction
+        PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi.shieldaction
     info:
       path: Extensions/ShieldAction/Info.plist
       properties:
         CFBundleDisplayName: KilitShieldAction
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldActionExtension
@@ -125,4 +219,39 @@ targets:
       path: Extensions/ShieldAction/ShieldAction.entitlements
       properties:
         com.apple.developer.family-controls: true
-        com.apple.security.application-groups: [group.com.ornek.namazkilidi]
+        com.apple.security.application-groups: [group.com.saglam.namazkilidi]
+
+  KilitWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extensions/Widget
+      - path: Shared
+      - path: NamazKilidi/Fonts
+        buildPhase: resources
+      - path: Privacy/Widget/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - package: KilitKit
+        product: KilitCore
+      - package: KilitKit
+        product: KilitDesign
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.saglam.namazkilidi.widget
+    info:
+      path: Extensions/Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Vakit Geldi
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Desteklenmeyen dilde İngilizce gösterilir; metinler Shared/Localizable.xcstrings içinde.
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [tr, en, ar, es, zh-Hans, de, id, ur, fr]
+        UIAppFonts: [SchibstedGrotesk.ttf, AmiriQuran.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Extensions/Widget/Widget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.saglam.namazkilidi]

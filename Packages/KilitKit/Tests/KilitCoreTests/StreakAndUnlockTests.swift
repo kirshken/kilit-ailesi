@@ -69,6 +69,48 @@ final class EmergencyUnlockTests: XCTestCase {
         XCTAssertTrue(state.useEmergencyUnlock(now: nextDay, calendar: cal))
     }
 
+    func testEmergencyWaitsBeforeUnlocking() {
+        let cal = Fixtures.calendar
+        let state = KilitState(store: InMemoryStore())
+        let now = Fixtures.date(Fixtures.d1, 13, 10)
+        let lock = ActiveLock(prayer: .ogle, day: Fixtures.d1, activityName: "kilit.ogle.test")
+        state.activeLock = lock
+
+        XCTAssertEqual(state.emergencyStage(now: now, calendar: cal), .idle)
+        XCTAssertFalse(state.pressEmergency(now: now, calendar: cal))
+        XCTAssertEqual(state.emergencyStage(now: now, calendar: cal), .waiting(seconds: 10))
+        // Erken basmak ne açar ne süreyi baştan başlatır ne de hak harcar.
+        XCTAssertFalse(state.pressEmergency(now: now.addingTimeInterval(6), calendar: cal))
+        XCTAssertEqual(state.emergencyStage(now: now.addingTimeInterval(6), calendar: cal), .waiting(seconds: 4))
+        XCTAssertEqual(state.emergencyRemaining(now: now, calendar: cal), 3)
+
+        XCTAssertEqual(state.emergencyStage(now: now.addingTimeInterval(10), calendar: cal), .ready)
+        XCTAssertTrue(state.pressEmergency(now: now.addingTimeInterval(10), calendar: cal))
+        XCTAssertNil(state.activeLock)
+        XCTAssertEqual(state.emergencyUnlockedActivity, lock.activityName)
+        XCTAssertEqual(state.emergencyRemaining(now: now, calendar: cal), 2)
+    }
+
+    func testEmergencyRequestExpiresAndBelongsToOneLock() {
+        let cal = Fixtures.calendar
+        let state = KilitState(store: InMemoryStore())
+        state.settings = LockSettings(strictMode: true)
+        let now = Fixtures.date(Fixtures.d1, 13, 10)
+        state.activeLock = ActiveLock(prayer: .ogle, day: Fixtures.d1, activityName: "a")
+        XCTAssertFalse(state.pressEmergency(now: now, calendar: cal))
+        XCTAssertEqual(state.emergencyStage(now: now.addingTimeInterval(29), calendar: cal), .waiting(seconds: 1))
+        XCTAssertEqual(state.emergencyStage(now: now.addingTimeInterval(30), calendar: cal), .ready)
+        XCTAssertEqual(state.emergencyStage(now: now.addingTimeInterval(3600), calendar: cal), .idle)
+        XCTAssertEqual(state.emergencyStage(now: now.addingTimeInterval(-60), calendar: cal), .idle)
+
+        state.activeLock = ActiveLock(prayer: .ikindi, day: Fixtures.d1, activityName: "b")
+        XCTAssertEqual(state.emergencyStage(now: now.addingTimeInterval(40), calendar: cal), .idle)
+        XCTAssertFalse(state.pressEmergency(now: now.addingTimeInterval(40), calendar: cal))
+        XCTAssertTrue(state.pressEmergency(now: now.addingTimeInterval(70), calendar: cal))
+        XCTAssertEqual(state.emergencyStage(now: now.addingTimeInterval(80), calendar: cal), .exhausted)
+        XCTAssertFalse(state.pressEmergency(now: now.addingTimeInterval(80), calendar: cal))
+    }
+
     func testStrictModeAllowsOne() {
         let cal = Fixtures.calendar
         let state = KilitState(store: InMemoryStore())

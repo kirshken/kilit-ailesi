@@ -17,8 +17,8 @@ public struct PrimaryButton: View {
             Text(title)
                 .font(.headline)
                 .frame(maxWidth: .infinity, minHeight: 52)
-                .foregroundStyle(.white)
-                .background(theme.accent, in: RoundedRectangle(cornerRadius: Spacing.radius))
+                .foregroundStyle(theme.card)
+                .background(theme.accent, in: Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -43,7 +43,7 @@ public struct SecondaryButton: View {
     }
 }
 
-/// Yumuşak arka planlı kart.
+/// Kartsız bölüm: içerik doğrudan zeminde durur, altında ince bir çizgi vardır.
 public struct Card<Content: View>: View {
     @Environment(\.kilitTheme) private var theme
     private let content: Content
@@ -54,46 +54,40 @@ public struct Card<Content: View>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) { content }
-            .padding(Spacing.m)
+            .padding(.vertical, Spacing.m)
+            .padding(.horizontal, Spacing.xs)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.accentSoft, in: RoundedRectangle(cornerRadius: Spacing.radius))
+            .overlay(alignment: .bottom) { Rectangle().fill(theme.track).frame(height: 1) }
     }
 }
 
-/// Karşılama ekranlarının ortak düzeni: başlık, açıklama, tek ana düğme.
-public struct OnboardingPage: View {
+/// Simgeli bilgi satırı: küçük renkli simge, kalın başlık, kısa açıklama.
+public struct InfoRow: View {
+    @Environment(\.kilitTheme) private var theme
     private let systemImage: String
     private let title: String
     private let message: String
-    private let buttonTitle: String
-    private let action: () -> Void
-    @Environment(\.kilitTheme) private var theme
 
-    public init(systemImage: String, title: String, message: String, buttonTitle: String, action: @escaping () -> Void) {
+    public init(systemImage: String, title: String, message: String) {
         self.systemImage = systemImage
         self.title = title
         self.message = message
-        self.buttonTitle = buttonTitle
-        self.action = action
     }
 
     public var body: some View {
-        VStack(spacing: Spacing.l) {
-            Spacer()
+        HStack(alignment: .top, spacing: Spacing.m) {
             Image(systemName: systemImage)
-                .font(.system(size: 56))
+                .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(theme.accent)
-            Text(title)
-                .font(.title.bold())
-                .multilineTextAlignment(.center)
-            Text(message)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Spacer()
-            PrimaryButton(buttonTitle, action: action)
+                .frame(width: 40, height: 40)
+                .background(theme.accentSoft, in: RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: Spacing.lines(2)) {
+                Text(title).font(.subheadline.weight(.semibold))
+                Text(message).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
         }
-        .padding(Spacing.l)
     }
 }
 #endif

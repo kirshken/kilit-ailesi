@@ -6,6 +6,26 @@ on:
   workflow_dispatch:
 
 jobs:
+  gizli-bilgi-taramasi:
+    # Her güncellemede: anahtar, şifre, sertifika gibi gizli bilgiler depoya girmesin.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: İmza dosyası kontrolü
+        run: |
+          if git ls-files | grep -E -i '\.(p12|cer|pem|p8|mobileprovision|provisionprofile)$|(^|/)\.env'; then
+            echo "İmza ya da gizli bilgi dosyası depoda bulundu" >&2; exit 1
+          fi
+
   core-tests:
     # Ortak çekirdek (KilitCore) Linux'ta test edilir: ucuz ve hızlı.
     runs-on: ubuntu-latest
@@ -16,12 +36,16 @@ jobs:
         run: swift test --package-path Packages/KilitKit
 
   ios-build:
+    permissions:
+      contents: write
     # iPhone'a özel kodun (Ekran Süresi, SwiftUI, eklentiler) derlenmesi.
     # macOS makineleri özel depolarda dakika kotasını hızlı harcar; bu yüzden elle çalıştırılır.
     if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: XcodeGen
         run: brew install xcodegen && cd Apps/NamazKilidi && xcodegen generate
       - name: Paket (iOS)
@@ -29,4 +53,47 @@ jobs:
         run: xcodebuild -scheme KilitKit-Package -destination 'generic/platform=iOS' -skipPackagePluginValidation build CODE_SIGNING_ALLOWED=NO
       - name: Uygulama ve eklentiler (iOS)
         working-directory: Apps/NamazKilidi
-        run: xcodebuild -project NamazKilidi.xcodeproj -scheme NamazKilidi -destination 'generic/platform=iOS' build CODE_SIGNING_ALLOWED=NO
+        run: xcodebuild -project NamazKilidi.xcodeproj -scheme NamazKilidi -destination 'generic/platform=iOS' -skipPackagePluginValidation build CODE_SIGNING_ALLOWED=NO
+      - name: Kilitsiz sürüm (iOS)
+        working-directory: Apps/NamazKilidi
+        run: xcodebuild -project NamazKilidi.xcodeproj -scheme NamazKilidiLite -destination 'generic/platform=iOS' -skipPackagePluginValidation build CODE_SIGNING_ALLOWED=NO
+      - name: Uygulama boyutu (Release, iPhone)
+        working-directory: Apps/NamazKilidi
+        run: |
+          xcodebuild -project NamazKilidi.xcodeproj -scheme NamazKilidi -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build -skipPackagePluginValidation build CODE_SIGNING_ALLOWED=NO > /dev/null
+          APP=build/Build/Products/Release-iphoneos/NamazKilidi.app
+          echo "UYGULAMA_BOYUTU_KURULU $(du -sk "$APP" | cut -f1) KB"
+          (cd build/Build/Products/Release-iphoneos && zip -qr -9 /tmp/app.zip NamazKilidi.app)
+          echo "UYGULAMA_BOYUTU_SIKISTIRILMIS $(du -sk /tmp/app.zip | cut -f1) KB"
+          du -sk "$APP"/* "$APP"/PlugIns/* 2>/dev/null | sort -rn | head -12
+      - name: Uygulama (iOS Simulator)
+        working-directory: Apps/NamazKilidi
+        run: xcodebuild -project NamazKilidi.xcodeproj -scheme NamazKilidi -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation build CODE_SIGNING_ALLOWED=NO
+      - name: Xcode projesini sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NamazKilidi-xcodeproj
+          path: |
+            Apps/NamazKilidi/NamazKilidi.xcodeproj
+            Apps/NamazKilidi/**/Info.plist
+            Apps/NamazKilidi/**/*.entitlements
+      - name: Üretilen proje dosyalarını depoya ekle
+        # Mac'te kurulum komutu çalıştırmadan projeyi açabilmek için.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f Apps/NamazKilidi/NamazKilidi.xcodeproj Apps/NamazKilidi/NamazKilidi/Info.plist Apps/NamazKilidi/NamazKilidi/NamazKilidi.entitlements Apps/NamazKilidi/Extensions/*/Info.plist Apps/NamazKilidi/Extensions/*/*.entitlements Apps/NamazKilidi/Lite
+          git reset -q -- 'Apps/NamazKilidi/NamazKilidi.xcodeproj/xcuserdata' 'Apps/NamazKilidi/NamazKilidi.xcodeproj/project.xcworkspace/xcuserdata' 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok"
+          else
+            git commit -m "Xcode projesini üret (xcodegen)"
+            # Aynı dala başka oturumlar da gönderiyor: önce güncelini alıp üstüne koy, birkaç kez dene.
+            for i in 1 2 3 4; do
+              git push origin HEAD:${GITHUB_REF_NAME} && exit 0
+              git pull --rebase -X theirs origin ${GITHUB_REF_NAME} || { git rebase --abort; exit 1; }
+              sleep $((i * 5))
+            done
+            exit 1
+          fi
