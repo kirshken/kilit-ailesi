@@ -1,12 +1,12 @@
 # App Review notları
 
-App Store Connect > Uygulama > Sürüm > "App Review Information" > Notes alanına yapıştırılacak metin (İngilizce, en fazla 4000 karakter). Derleme 7'nin ekranlarına ve düğme adlarına göre yazıldı. İletişim bilgileri ayrı alanlarda.
+App Store Connect > Uygulama > Sürüm > "App Review Information" > Notes alanına yapıştırılacak metin (İngilizce, en fazla 4000 karakter). Derleme 8'in ekranlarına ve düğme adlarına göre yazıldı. İletişim bilgileri ayrı alanlarda.
 
 ```text
 Vakit Geldi ("Time to Pray" in English) shows Islamic prayer times, the Qibla direction, the Quran and daily goals. If the user chooses, it also blocks apps they pick around each prayer time. No account or sign-in is needed. All features are free.
 
 CHANGED SINCE THE BUILDS WE WITHDREW
-- New interface with five tabs: Today, Quran, Qibla, Target, Lock.
+- New interface with five tabs: Today, Quran, Qibla, Goals, Lock.
 - New: Quran recitation audio and daily goals.
 - The Qibla tab now opens on a map.
 - The app no longer asks for a date of birth.
@@ -34,7 +34,7 @@ AUDIO
 - Quran tab > open a surah > "Listen". Playback continues in the background, which is why the app uses the audio background mode. The recordings are CC0 (public domain); they are streamed, or downloaded if the user chooses.
 
 AGE
-- For users aged 13 and over. The app does not ask for age or date of birth.
+- For users aged 13 and over. The app does not ask for age or date of birth. Where the system reports that age assurance applies, it requests the age range from Apple's Declared Age Range API with a single age gate of 13. Users under 13 see an explanation screen instead of the app. The result stays on the device.
 
 DATA AND DELETION
 - No analytics, tracking or advertising, and the developer runs no server.

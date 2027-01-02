@@ -62,7 +62,7 @@ struct HatimListView: View {
                 TextField(L("Adı (ör. Ramazan hatmi)"), text: $title)
                 Toggle(L("Bitirme hedefi"), isOn: $hasTarget)
                 if hasTarget {
-                    DatePicker(L("Hedef"), selection: $target, in: Date()..., displayedComponents: .date)
+                    DatePicker(L("Bitirme hedefi"), selection: $target, in: Date()..., displayedComponents: .date)
                 }
             }
             .navigationTitle(L("Yeni hatim"))

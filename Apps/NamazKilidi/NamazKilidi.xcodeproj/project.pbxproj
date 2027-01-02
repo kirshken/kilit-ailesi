@@ -80,6 +80,7 @@
 		9D015E88E1608235F964D1CE /* KilitBlocking in Frameworks */ = {isa = PBXBuildFile; productRef = 961B334A5C2111037A17261B /* KilitBlocking */; };
 		9F606E2D6007D5E9BE9C0375 /* WeatherSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2C5DAED140C164343CF7552 /* WeatherSheet.swift */; };
 		30E6E0ECD951F9644F3CFD67 /* IntroPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7910D6436256FFD77E392F8 /* IntroPage.swift */; };
+		A8E0000000000000000000A1 /* AgeGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E0000000000000000000A3 /* AgeGate.swift */; };
 		299C0D31024ED0DE0AB8EB19 /* Recitation.swift in Sources */ = {isa = PBXBuildFile; fileRef = D99FC91F3446835DF415C20D /* Recitation.swift */; };
 		A11C3EC74A15499563224F13 /* RecitationBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07E7BD3EEE9C92A8CCF26AB9 /* RecitationBar.swift */; };
 		A47BA2F8E0A7B514A44AB1B4 /* ReadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E251D76AD0A48C67C3B13896 /* ReadingView.swift */; };
@@ -92,6 +93,7 @@
 		B00AA795947CAE9E345AC98C /* QiblaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BEAEF93694AEAB2E60C8FD /* QiblaView.swift */; };
 		B237365EEFF9E918383555D8 /* WeatherSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2C5DAED140C164343CF7552 /* WeatherSheet.swift */; };
 		363DBDF24CF0F6E1FF3BE638 /* IntroPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7910D6436256FFD77E392F8 /* IntroPage.swift */; };
+		A8E0000000000000000000A2 /* AgeGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E0000000000000000000A3 /* AgeGate.swift */; };
 		72E57C962B838505CF10C721 /* Recitation.swift in Sources */ = {isa = PBXBuildFile; fileRef = D99FC91F3446835DF415C20D /* Recitation.swift */; };
 		3FB26360B17FE8A20DF16C7F /* RecitationBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07E7BD3EEE9C92A8CCF26AB9 /* RecitationBar.swift */; };
 		467D64BEF17A6309BBC7CC08 /* ReadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E251D76AD0A48C67C3B13896 /* ReadingView.swift */; };
@@ -244,6 +246,7 @@
 		CB84B1D206FF2449F89EE6E4 /* RamadanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RamadanView.swift; sourceTree = "<group>"; };
 		D2C5DAED140C164343CF7552 /* WeatherSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherSheet.swift; sourceTree = "<group>"; };
 		F7910D6436256FFD77E392F8 /* IntroPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntroPage.swift; sourceTree = "<group>"; };
+		A8E0000000000000000000A3 /* AgeGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgeGate.swift; sourceTree = "<group>"; };
 		D99FC91F3446835DF415C20D /* Recitation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recitation.swift; sourceTree = "<group>"; };
 		07E7BD3EEE9C92A8CCF26AB9 /* RecitationBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecitationBar.swift; sourceTree = "<group>"; };
 		E251D76AD0A48C67C3B13896 /* ReadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingView.swift; sourceTree = "<group>"; };
@@ -402,6 +405,7 @@
 				F6D5857F0BD597FE55CDCF1F /* GoalsView.swift */,
 				D2C5DAED140C164343CF7552 /* WeatherSheet.swift */,
 				F7910D6436256FFD77E392F8 /* IntroPage.swift */,
+				A8E0000000000000000000A3 /* AgeGate.swift */,
 				BD8A426C0ACAF61CF87C6364 /* gunun-ayetleri.json */,
 				D99FC91F3446835DF415C20D /* Recitation.swift */,
 				07E7BD3EEE9C92A8CCF26AB9 /* RecitationBar.swift */,
@@ -828,6 +832,7 @@
 				3EB4C8F2890607BDCE9EA4A5 /* GoalsView.swift in Sources */,
 				B237365EEFF9E918383555D8 /* WeatherSheet.swift in Sources */,
 				363DBDF24CF0F6E1FF3BE638 /* IntroPage.swift in Sources */,
+				A8E0000000000000000000A2 /* AgeGate.swift in Sources */,
 				72E57C962B838505CF10C721 /* Recitation.swift in Sources */,
 				3FB26360B17FE8A20DF16C7F /* RecitationBar.swift in Sources */,
 				467D64BEF17A6309BBC7CC08 /* ReadingView.swift in Sources */,
@@ -893,6 +898,7 @@
 				DB7AAA469A32A6C70FABF3AB /* GoalsView.swift in Sources */,
 				9F606E2D6007D5E9BE9C0375 /* WeatherSheet.swift in Sources */,
 				30E6E0ECD951F9644F3CFD67 /* IntroPage.swift in Sources */,
+				A8E0000000000000000000A1 /* AgeGate.swift in Sources */,
 				299C0D31024ED0DE0AB8EB19 /* Recitation.swift in Sources */,
 				A11C3EC74A15499563224F13 /* RecitationBar.swift in Sources */,
 				A47BA2F8E0A7B514A44AB1B4 /* ReadingView.swift in Sources */,
@@ -1026,7 +1032,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1218,7 +1224,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

@@ -10,6 +10,7 @@ struct NamazKilidiApp: App {
     @StateObject private var quran = QuranStore()
     @StateObject private var recitation = RecitationPlayer()
     @StateObject private var weather = WeatherModel()
+    @StateObject private var age = AgeGate()
 
     init() {
         // Eski sürümlerin yaş sorusundan kalan kayıt; artık sorulmuyor.
@@ -34,6 +35,7 @@ struct NamazKilidiApp: App {
                 .environmentObject(quran)
                 .environmentObject(recitation)
                 .environmentObject(weather)
+                .environmentObject(age)
                 .environment(\.kilitTheme, model.theme)
                 .tint(model.theme.accent)
                 .environment(\.locale, AppLanguage.locale)
@@ -69,6 +71,7 @@ enum Appearance: String, CaseIterable, Identifiable {
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var family: FamilyStore
+    @EnvironmentObject private var age: AgeGate
     @Environment(\.scenePhase) private var scenePhase
     @State private var tab = Tab.bugun
     @State private var welcomed = false
@@ -77,7 +80,9 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if !model.hasCompletedOnboarding, !welcomed {
+            if age.isTooYoung {
+                TooYoungView()
+            } else if !model.hasCompletedOnboarding, !welcomed {
                 WelcomeView { welcomed = true }
             } else if model.hasCompletedOnboarding {
                 VStack(spacing: 0) {
@@ -109,6 +114,7 @@ struct RootView: View {
         .onChange(of: scenePhase) { phase in
             if phase == .active {
                 model.refresh()
+                Task { await age.check() }
                 if family.membership != nil { Task { await family.refresh() } }
             }
             if phase == .background { BackgroundRefresh.scheduleNext() }

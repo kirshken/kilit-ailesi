@@ -24,7 +24,7 @@
 | Soru | Yanıt | Dayanak |
 |---|---|---|
 | Parental Controls | **Evet** | Ebeveyn, aile modunda çocuğun namaz kilidini yönetiyor. |
-| Age Assurance | **Hayır** | Uygulama yaş ya da doğum tarihi sormuyor. Yayından önce Teksas yasası için Declared Age Range gereğine bakılacak. |
+| Age Assurance | **Evet** (derleme 8 ile) | Yasanın gerektirdiği yerlerde Apple'ın Declared Age Range aracıyla "13 yaş ve üzeri mi" bilgisi isteniyor. Apple bu aracı Age Assurance sayıyor. Derleme 7 ve öncesinde yok. |
 | Unrestricted Web Access | Hayır | Uygulamada tarayıcı yok; bağlantılar Safari'de açılıyor. |
 | User-Generated Content | Hayır | Aile, çocuk ve hatim adları yalnızca davetli aile üyelerine görünüyor, geniş yayım yok. |
 | Social Media | Hayır | Akış, beğeni ya da yorum yok. |
@@ -65,7 +65,7 @@ Apple'a göre "toplamak", veriyi geliştiricinin ya da iş ortaklarının isteğ
 | Aile adları, çocuk kilit planı, hatim | Aileyi kuranın iCloud'u (CloudKit) | Gerekmez, geliştirici erişemiyor |
 | Kilit için seçilen uygulamalar | Telefonda kalıyor (şifreli belirteç) | Gerekmez |
 | Arapça metin ve meal indirme | api.alquran.cloud ve GitHub Pages | Gerekmez ⚠️ |
-| Doğum tarihi | Saklanmıyor, yalnızca sonuç telefonda | Gerekmez |
+| Yaş aralığı (yalnızca yasanın gerektirdiği yerlerde) | Apple'dan gelir; yalnızca "13 yaş ve üzeri mi" sonucu telefonda kalır | Gerekmez |
 
 ⚠️ Arapça metin ve meal indirilirken telefonun internet adresi bu iki sunucuya ulaşır. Biz bu kayıtları görmüyoruz ve ek bir bilgi göndermiyoruz. Politikada da yazıyor.
 
